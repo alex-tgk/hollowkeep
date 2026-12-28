@@ -39,7 +39,7 @@ is not a promise to implement it or a description of the current rules.
 
 ## Interface redesign
 
-See the [UI audit](UI-AUDIT.md) and its [faithful visual prototype](design/hollowkeep-ui-prototype.png).
+See the [UI audit](UI-AUDIT.md) and its [command-room prototype](design/hollowkeep-ui-command-prototype.png).
 The proposed overhaul changes layout and information priority, not the map,
 sprites, visual identity, or gameplay. Only the tech-tree reduction has shipped
 from this redesign pass.

@@ -7,12 +7,16 @@ recommendation has shipped.
 
 ## Prototype
 
-[Open the map-first desktop mockup](design/hollowkeep-ui-prototype.png).
-This screenshot is from a real Hollowkeep Day 2 run with a temporary layout
-overlay: the game's actual map, sprites, routes, colors, and typography are
-unchanged. It previews a compact HUD, a contextual bottom build tray, one
-wave summary, and an always-visible Start night action. The mockup is not live
-and its Camp button is a visual placeholder for the proposed decision queue.
+[Open the command-room prototype](design/hollowkeep-ui-command-prototype.png).
+It keeps the game's map, sprites, routes, colors, and typography and gives
+the board a slimmer command rail: campaign progress, the next wave, the
+selected tower and its next rank, route summaries, and battle orders.
+Construction still uses one categorized tray; Start night stays next to the
+board. The rail shows decision-making context rather than another full palette.
+
+[Compare the sparser map-first version](design/hollowkeep-ui-prototype.png).
+Both are screenshots from a real Day 2 run with a temporary layout overlay.
+Neither layout is shipped.
 
 ## Measured baseline
 
