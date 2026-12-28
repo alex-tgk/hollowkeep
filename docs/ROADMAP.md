@@ -46,6 +46,26 @@ is not a promise to implement it or a description of the current rules.
   full mill income: [the no-mill benchmark](PLAYTESTS.md) still clears most runs.
   Check Charcoal pits and other recurring bonuses for the same problem.
 
+## More excitement, fewer rules
+
+- **Switchgate (first prototype):** one lever swaps two nearby gates so one is
+  always open. Preview both routes by day. Pull once per night, optionally
+  while paused. Reject a swap that would seal the route or close on a troop.
+  Measure whether the swap produces two useful kill zones rather than a
+  stalling trick. Keep towers automatic.
+- **Boss phase changes:** at half health, use an unmistakable visual tell and
+  one familiar mechanic. For example, a Warden calls a pack from a forecasted
+  second entrance. No new building-targeting attacks or structure damage.
+- **A useful dawn replay:** mark where leaks happened and spotlight the tower
+  that stopped the most enemies. One optional map overlay, not a stats dashboard.
+- **One optional wager:** rotate the existing Blood Moon slot between simple
+  forecasted challenges, such as extra flyers or a second entrance, for a
+  visible one-time timber reward. No new currencies or passive income.
+
+Test one idea per build. Start with the switchgate: a player should be able to
+predict what the lever does from the paths alone. If it needs constant timing
+or a tutorial longer than one sentence, simplify it before adding more gates.
+
 ## Next playtest priorities
 
 1. **Keep the full map visible.** 100% shows all 32 columns without zooming.
