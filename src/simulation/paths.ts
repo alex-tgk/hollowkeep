@@ -39,7 +39,7 @@ export const PATHS: Record<TowerKind, Record<"a" | "b", PathOption>> = {
     b: { label: "Refraction", info: "Split a second beam for 60% of charged damage.", material: "aether", cost: 3 }
   },
   sky: {
-    a: { label: "Horizon", info: "+1 range and +50% damage to ground foes.", material: "fang", cost: 4 },
+    a: { label: "Horizon", info: "+1 range and +25% damage.", material: "fang", cost: 4 },
     b: { label: "Starburst", info: "Air hits splash 60% damage to flyers within 1.5 tiles.", material: "iron", cost: 2 }
   },
   repeater: {
@@ -48,8 +48,8 @@ export const PATHS: Record<TowerKind, Record<"a" | "b", PathOption>> = {
   }
 };
 
-// Permanent stats for the inspector and combat. Conditional hits (e.g. sky
-// vs. flyers) and temporary cooldown bonuses are resolved on the battlefield.
+// Permanent stats for the inspector and combat. Temporary modifiers are
+// resolved on the battlefield.
 export function towerStats(structure: Structure, state: GameState) {
   const { kind, level, path } = structure;
   if (kind === "mill") return { range: 0, damage: 0, interval: 0 };
@@ -61,7 +61,7 @@ export function towerStats(structure: Structure, state: GameState) {
   if (kind === "tower" && state.research.has("eagle")) range += 1.5;
   if (path === "a") {
     if (kind === "tower" || kind === "sky") range += 1;
-    if (kind === "tower") damage *= 1.25;
+    if (kind === "tower" || kind === "sky") damage *= 1.25;
     if (kind === "frost") range += 1.25;
   }
   if (path === "b" && (kind === "tower" || kind === "cannon")) interval /= 1.5;

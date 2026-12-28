@@ -35,7 +35,7 @@ export const research = {
     { id: "livewire", label: "Live wire", info: "Storm Spire arcs jump up to 3 tiles and retain 90% damage per jump." }
   ],
   15: [
-    { id: "downdraft", label: "Downdraft", info: "Skywatch hits on flyers splash 40% damage to ground foes within 1.5 tiles." },
+    { id: "downdraft", label: "Downdraft", info: "Skywatch splashes 25% damage to other flyers within 1.5 tiles. Stacks with Starburst." },
     { id: "barbs", label: "Barbed quarrels", info: "Repeaters deal 60% more damage to poisoned targets and Runners." }
   ],
   19: [

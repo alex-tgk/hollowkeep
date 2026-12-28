@@ -121,20 +121,16 @@ export function createSpecialists(state: GameState, effect: EmitEffect, strike: 
   }
 
   function sky(tower: Structure, origin: Point, target: Enemy, damage: number) {
-    const air = ENEMY_TYPES[target.kind].flying;
-    const hit = damage * (air ? 2 : tower.path === "a" ? 1.5 : 1);
     const shot = { fromX: origin.x, fromY: origin.y, source: "sky" };
     effect("bolt", target.x, target.y, 0.26, shot);
-    strike(target, hit, "tower", "sky");
-    const downdraft = state.research.has("downdraft");
-    if (!air || (!downdraft && tower.path !== "b")) return;
+    strike(target, damage, "tower", "sky");
+    const splash = (tower.path === "b" ? 0.6 : 0) + (state.research.has("downdraft") ? 0.25 : 0);
+    if (!splash) return;
     const radius = 1.5;
     effect("flak", target.x, target.y, 0.42, { ...shot, radius });
     for (const enemy of state.enemies) {
       if (enemy === target || Math.hypot(enemy.x - target.x, enemy.y - target.y) > radius) continue;
-      if (ENEMY_TYPES[enemy.kind].flying) {
-        if (tower.path === "b") strike(enemy, hit * 0.6, "tower", "sky");
-      } else if (downdraft) strike(enemy, hit * 0.4, "tower", "sky");
+      if (ENEMY_TYPES[enemy.kind].flying) strike(enemy, damage * splash, "tower", "sky");
     }
   }
 

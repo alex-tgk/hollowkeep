@@ -46,7 +46,7 @@ export const BUILD_ITEMS = defineItems({
   cannon: { label: "Siege Cannon", cost: 13, description: "Heavy area damage against ground troops only", range: 4.6, radius: 1.45, damage: 32, interval: 1.95 },
   venom: { label: "Venom", cost: 9, description: "Poisons foes for 3 seconds. Favors fresh targets", range: 3.2, damage: 8, interval: 0.85 },
   prism: { label: "Prism", cost: 11, description: "Sustained beams ramp up to triple damage on one target", range: 3.3, damage: 4, interval: 0.36 },
-  sky: { label: "Skywatch", cost: 9, description: "Prioritizes flying enemies and deals double damage to them", range: 4.7, damage: 12, interval: 0.8 },
+  sky: { label: "Skywatch", cost: 9, description: "Fires heavy bolts at flying enemies only", range: 4.7, damage: 36, interval: 0.8 },
   repeater: { label: "Repeater", cost: 8, description: "Rapid fire for cutting down runners at close range", range: 2.8, damage: 5, interval: 0.26 },
   mill: { label: "Timber Mill", cost: 7, description: "+3 timber at dawn, up to 2 mills", income: 3, limit: 2 }
 });

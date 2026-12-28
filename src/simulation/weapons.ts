@@ -23,12 +23,12 @@ export function createWeapons(state: GameState, effect: EmitEffect) {
     for (const enemy of state.enemies) {
       if (enemy.hp <= 0 || enemy === exclude) continue;
       const flying = ENEMY_TYPES[enemy.kind].flying;
-      if (kind === "cannon" && flying) continue;
+      if ((kind === "cannon" && flying) || (kind === "sky" && !flying)) continue;
       const distance = Math.hypot(enemy.x - x, enemy.y - y);
       if (distance > range) continue;
       // Specialist priorities take precedence over player preferences.
       // Apply the usual targeting rule within the preferred group.
-      const preferred = (kind === "sky" && !!flying) || (kind === "venom" && !enemy.poisoned);
+      const preferred = kind === "venom" && !enemy.poisoned;
       if (hasPreferred && !preferred) continue;
       let score = distance;
       if (state.priority === "heavy") score = -enemy.maxHp;

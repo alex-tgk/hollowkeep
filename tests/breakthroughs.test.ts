@@ -49,8 +49,8 @@ test("Downdraft works alongside Starburst; barbs do not stack twice against pois
   const air = sky.foe(2, "wisp");
   const ground = sky.foe(1.5);
   sky.fire(0);
-  near(1000 - air.hp, BUILD_ITEMS.sky.damage * 2 * 0.6);
-  near(1000 - ground.hp, BUILD_ITEMS.sky.damage * 2 * 0.4);
+  near(1000 - air.hp, BUILD_ITEMS.sky.damage * 0.85);
+  near(ground.hp, 1000);
 
   const repeater = arena("repeater", "b");
   repeater.state.research.add("barbs");

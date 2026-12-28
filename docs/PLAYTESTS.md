@@ -1,5 +1,16 @@
 # Hollowkeep playtest log
 
+## Skywatch: dedicated anti-air
+
+Rank I deals 36 damage to flyers per shot (was 24), but never fires at ground
+targets. Horizon boosts range and damage; Starburst and Downdraft splash
+only flyers. The air-only role makes ground coverage a separate purchase.
+
+On the same 10 benchmark seeds, idle and cluster results were unchanged.
+The switchback still cleared 10/10 on each of Casual, Normal and Hard; on
+Nightmare it went from 10/10 to 8/10, with seeds 0 and 1 falling on night 15.
+This holds the build order fixed; it does not test adapting ground coverage.
+
 ## 2026-12-28 · Mill comparison, support enemies and Expert
 
 Run `npm run balance -- --mills` on the support-enemy build. Standard rules,

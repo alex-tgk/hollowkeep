@@ -134,7 +134,7 @@ test("prisms maintain focus, split charged damage and reset after switching", ()
   }
 });
 
-test("Skywatch prefers air over heavy ground; Starburst splashes flyers only", () => {
+test("Skywatch only targets flyers; both paths stay air-only", () => {
   const { state, fire, foe } = arena("sky", "b");
   state.priority = "heavy";
   const ground = foe();
@@ -142,12 +142,15 @@ test("Skywatch prefers air over heavy ground; Starburst splashes flyers only", (
   const air = [foe(1.5, "wisp"), foe(2, "wisp")];
   fire(0);
   near(ground.hp, 1000);
-  near(air[0].hp, 976);
-  near(air[1].hp, 1000 - 24 * 0.6);
+  near(air[0].hp, 964);
+  near(air[1].hp, 1000 - 36 * 0.6);
   const horizon = arena("sky", "a");
-  const far = horizon.foe(5.5);
+  const groundOnly = horizon.foe(1);
   horizon.fire(0);
-  near(far.hp, 982);
+  near(groundOnly.hp, 1000);
+  const far = horizon.foe(5.5, "wisp");
+  horizon.fire(0);
+  near(far.hp, 955);
 });
 
 test("Deadeye triples every fourth shot; Twinshot fires at a second target", () => {

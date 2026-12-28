@@ -26,7 +26,7 @@ rank keeps it. Look for changes in the tower art, rank pips and A/B marks.
 | Ember (e) | 9 | — | Firestorm: wider blast | White Heat: heavier direct hit |
 | Repeater (x) | 8 | 4 Fang | Deadeye: triple every fourth shot | Twinshot: hit a second target |
 | Venom (o) | 9 | 16 Fang | Contagion: spread poison | Nightshade: longer poison |
-| Skywatch (y) | 9 | 8 Iron | Horizon: range and ground damage | Starburst: splash against flyers |
+| Skywatch (y) | 9 | 8 Iron | Horizon: range and damage | Starburst: splash against flyers |
 | Siege Cannon (c) | 13 | 30 Iron | Sunder: remove March Guard | Salvo: faster reload |
 | Storm Spire (d) | 12 | 24 Aether | Conduit: arc to five enemies | Overload: heavier first two hits |
 | Prism (i) | 11 | 80 Aether | Sun Lance: stronger beam ramp | Refraction: split a second beam |
@@ -34,6 +34,10 @@ rank keeps it. Look for changes in the tower art, rank pips and A/B marks.
 Towers can stand side by side. Undo (z) restores the last daytime transaction,
 including materials. Salvage (s) returns half the timber rounded down, not the
 materials. At dusk the undo history clears. A new run starts with no materials.
+
+Skywatch only shoots flyers. Rank I deals 36 damage per hit before other
+modifiers, up from 24. Downdraft adds 25% splash to other nearby flyers,
+stacking with Starburst for 85% splash.
 
 ## Build the maze with towers
 
