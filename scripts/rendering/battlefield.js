@@ -5,7 +5,7 @@
     palettes, drawGeography, drawGrid, watchLight, drawMists, drawAtmosphere, sceneryTime,
     wallSpans, paintPalisade, drawTimberStake, drawBulwark, drawWall,
     decorations, drawDecoration, drawBeacon, drawStructure, drawEnemy, drawEffects,
-    drawRoutes, drawApproaches, drawBreachWarnings, drawEliteCrown, drawSiegeAura, drawBossHealth } = window.FortRendering;
+    drawRoutes, drawFlightRoutes, drawApproaches, drawBreachWarnings, drawEliteCrown, drawSiegeAura, drawBossHealth } = window.FortRendering;
 
   const wholeMap = { x: 0, y: 0, width: WIDTH, height: HEIGHT };
 
@@ -69,15 +69,20 @@
     const sx = ctx.canvas.width / camera.width;
     const sy = ctx.canvas.height / camera.height;
     ctx.setTransform(sx, 0, 0, sy, -camera.x * sx, -camera.y * sy);
-    const painted = drawGeography(ctx, state.terrain, night, time, camera);
+    const { act } = window.FortSimulation.campaignAct(state.wave);
+    const painted = drawGeography(ctx, state.terrain, night, time, camera, act);
     if (night) drawMists(ctx, time);
-    drawAtmosphere(ctx, state, time);
+    drawAtmosphere(ctx, state, time, act);
     drawGrid(ctx, night ? palettes.night : palettes.day, night, painted);
     const {beacon, walls, enemies, structures, approaches} = state;
     const routes = hover?.routes ?? state.routes;
     const showRoutes = !night && state.showRoutes;
-    if (showRoutes) drawRoutes(ctx, routes, time, state.mission.guard);
-    drawApproaches(ctx, approaches, time, night, sx);
+    if (showRoutes) {
+      const roads = routes.filter(route => !route.flying);
+      drawRoutes(ctx, roads, time, state.mission.guard);
+      if (state.fortress) window.FortRendering.strongholdPlan(ctx, state, roads, hover, time);
+    }
+    if (!showRoutes) drawApproaches(ctx, approaches, time, night, sx);
     const visible = ({ col, row }) =>
       (col + 2) * TILE > camera.x && (col - 1) * TILE < camera.x + camera.width &&
       (row + 2) * TILE > camera.y && (row - 1) * TILE < camera.y + camera.height;
@@ -101,11 +106,12 @@
     items.sort((a, b) => a.y - b.y);
     for (const item of items) item.render();
     drawEffects(ctx, state.effects);
+    window.FortMaterials.drawLoot(ctx, state.effects);
     for (const enemy of enemies) {
       if (enemy.kind === 'warden') drawBossHealth(ctx, enemy);
       else if (enemy.elite) drawEliteCrown(ctx, enemy, time);
     }
-    watchLight(ctx, state, time, camera);
+    watchLight(ctx, state, time, camera, act);
     if (hover && !night) {
       if (hover.tiles) {
         for (const tile of hover.tiles) drawHover(ctx, tile, hover, time);
@@ -113,7 +119,11 @@
         drawHover(ctx, hover, state, time);
       }
     }
-    if (showRoutes) drawBreachWarnings(ctx, routes, hover?.walls ?? walls, time);
+    if (showRoutes) {
+      drawFlightRoutes(ctx, routes, time);
+      drawApproaches(ctx, approaches, time, night, sx);
+      drawBreachWarnings(ctx, routes, hover?.walls ?? walls, time);
+    }
     ctx.restore();
   }
 

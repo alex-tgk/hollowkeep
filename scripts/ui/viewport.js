@@ -70,7 +70,7 @@
     pan.setAttribute("aria-pressed", enabled);
   }
 
-  function magnify(requested, x = 0.5, y = 0.5) {
+  function magnify(requested, x = 0.5, y = 0.5, notify = true) {
     scale = Math.max(1, Math.min(4, requested));
     const anchorX = camera.x + x * camera.width;
     const anchorY = camera.y + y * camera.height;
@@ -82,7 +82,7 @@
     camera.height = HEIGHT / scale;
     camera.width = Math.min(WIDTH, camera.height * ratio);
     board.style.width = Math.min(100, 100 * camera.width / (camera.height * ratio)) + "%";
-    move(anchorX - x * camera.width, anchorY - y * camera.height);
+    move(anchorX - x * camera.width, anchorY - y * camera.height, notify);
     const enabled = scale > 1;
     minus.disabled = !enabled;
     plus.disabled = scale === 4;
@@ -189,7 +189,9 @@
   });
 
   function update(state, hover) {
-    if (frameWidth !== viewport.clientWidth || frameHeight !== viewport.clientHeight) magnify(scale);
+    // A reflow isn't a pan or zoom command. Keep captured wall strokes alive
+    // and project their next endpoint through the resized viewport.
+    if (frameWidth !== viewport.clientWidth || frameHeight !== viewport.clientHeight) magnify(scale, .5, .5, false);
     // Stay below the canvas pixel budget on large high-density displays.
     const ratio = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(10000000 / (board.clientWidth * board.clientHeight)));
     const width = Math.round(board.clientWidth * ratio);

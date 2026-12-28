@@ -3,11 +3,12 @@
 
   const { drawStructure, drawBulwark, drawTimberStake } = window.FortRendering;
 
-  function draw(canvas, kind) {
+  function draw(canvas, kind, level = 1, path) {
     const ctx = canvas.getContext("2d");
     function paint() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.save();
+      ctx.scale(canvas.width / 72, canvas.height / 72);
       ctx.shadowColor = "#100b08";
       ctx.shadowBlur = 5;
       if (kind === "wall") {
@@ -21,11 +22,13 @@
       } else if (kind === "bulwark") {
         drawBulwark(ctx, 36, 43, false);
       } else {
-        const scale = kind === "tower" ? 0.74 : 1;
-        ctx.translate(36, kind === "tower" ? 56 : 44);
+        const height = { tower: 74, storm: 65, cannon: 50, venom: 64, sky: 65, prism: 68,
+          repeater: 65, mill: 45, frost: 53, ember: 52 }[kind] ?? 60;
+        const scale = Math.min(1, 69 / (height + (level > 1 || path ? 30 : 22)));
+        ctx.translate(36, 2 + height * scale);
         ctx.scale(scale, scale);
         ctx.translate(-30, -30);
-        drawStructure(ctx, { col: 0, row: 0, kind }, false, 0);
+        drawStructure(ctx, { col: 0, row: 0, kind, level, path, icon: true }, false, 0);
       }
       ctx.restore();
     }

@@ -1,14 +1,23 @@
 (() => {
   'use strict';
 
-  const { TILE, ellipse, polygon, strokePath, painting, paintSprite, magic } = window.FortRendering;
-  const { colors, halo, glint, ring, sparks, tracer, drawLightning } = magic;
+  const { TILE, ellipse, polygon, strokePath, painting, paintSprite, magic, towerColors, muzzle } = window.FortRendering;
+  const { colors, halo, glint, ring, sparks, tracer } = magic;
+  Object.assign(colors, towerColors);
+
+  function drawLightning(ctx, effect, x, y, age) {
+    // The first link jumps from the spire; subsequent links connect enemy centers.
+    const origin = effect.source === 'storm'
+      ? { ...effect, fromY: effect.fromY - (muzzle.storm - 12) / TILE }
+      : effect;
+    magic.drawLightning(ctx, origin, x, y, age);
+  }
 
   function drawProjectile(ctx, effect, x, y, age) {
     const ember = effect.kind === 'ember';
     const color = colors[ember ? 'ember' : effect.source] ?? colors.beacon;
     const startX = effect.fromX * TILE;
-    const startY = effect.fromY * TILE - (ember ? 25 : effect.source === 'tower' ? 48 : 68);
+    const startY = effect.fromY * TILE - (ember ? 25 : muzzle[effect.source] ?? 68);
     const travelSeconds = ember ? 0.11 : 0.09;
     const elapsed = age * effect.duration;
     const flight = elapsed / travelSeconds;

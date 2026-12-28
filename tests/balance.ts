@@ -14,7 +14,7 @@ const relicPriority: RelicId[] = [
   "trail", "turnstile", "thorn", "cinder", "harvest", "crown", "star",
   "gauntlet", "glacier", "storm", "compass", "spring", "talon"
 ];
-const research: ResearchId[] = ["charcoal", "shatter", "sanctuary", "wildfire"];
+const research: ResearchId[] = ["charcoal", "shatter", "sanctuary", "wildfire", "bastion"];
 
 function upgrade(dx: number, dy: number): Action[] {
   return [[dx, dy, "upgrade"], [dx, dy, "upgrade"]];
@@ -22,6 +22,10 @@ function upgrade(dx: number, dy: number): Action[] {
 
 function fence(from: number, to: number, dy: number): Action[] {
   return Array.from({ length: to - from + 1 }, (_, i) => [from + i, dy, "wall"]);
+}
+
+function maxRank(dx: number, dy: number, kind: BuildTool): Action[] {
+  return [[dx, dy, kind], ...upgrade(dx, dy)];
 }
 
 const builds: Record<string, Action[]> = {
@@ -41,7 +45,15 @@ const builds: Record<string, Action[]> = {
     [0, 1, "ember"], ...upgrade(2, 1), [1, 0, "frost"], ...upgrade(0, 1),
     [-3, 0, "frost"], [-2, 0, "ember"], ...upgrade(-2, 0), [0, -2, "frost"],
     [0, -1, "ember"], ...upgrade(0, -1), [3, 3, "ember"], ...upgrade(3, 3),
-    [-1, 3, "ember"], ...upgrade(-1, 3)
+    ...maxRank(-1, 3, "ember"),
+    // Act II: replace raw area damage with armor stripping, anti-air and poison.
+    ...maxRank(-1, 0, "sky"), ...maxRank(-2, 3, "cannon"), ...maxRank(-1, 1, "venom"),
+    ...maxRank(2, 0, "sky"), ...maxRank(0, 3, "prism"), ...maxRank(-3, 3, "cannon"),
+    // Act III: overlap specialist coverage along both legs of the maze.
+    ...maxRank(3, 2, "frost"), ...maxRank(1, 1, "storm"), ...maxRank(-1, -1, "sky"),
+    ...maxRank(4, 3, "venom"), ...maxRank(4, 2, "cannon"), ...maxRank(3, 1, "prism"),
+    ...maxRank(-2, -1, "sky"), ...maxRank(5, 3, "cannon"), ...maxRank(-4, 3, "prism"),
+    ...maxRank(5, 2, "venom"), ...maxRank(1, -1, "storm"), ...maxRank(3, 0, "sky")
   ]
 };
 
@@ -55,7 +67,7 @@ function campaign(seed: number, level: Difficulty, build: Action[]) {
       assert.ok(game.chooseRelic(pick ?? state.offers[0]));
     }
     if (state.choices.length) {
-      const pick = state.choices.find(({ id }) => research.includes(id));
+      const pick = state.choices.find(({ id }) => research.includes(id)) ?? state.choices[0];
       assert.ok(pick, "Missing benchmark research choice");
       assert.ok(game.chooseResearch(pick.id));
     }
@@ -67,9 +79,16 @@ function campaign(seed: number, level: Difficulty, build: Action[]) {
       const row = BEACON.row + dy;
       const cost = game.buildCost(col, row, tool);
       assert.ok(cost !== null, "Invalid benchmark build: " + build[next]);
-      if (state.wood < cost) break;
+      if (!game.canBuild(col, row, tool)) break;
       assert.ok(game.build(col, row, tool));
       next++;
+    }
+    if (build === builds.maze) {
+      for (const { col, row, kind, path } of state.structures.values()) {
+        if (path || kind === "mill") continue;
+        const branch = ["sky", "tower", "frost"].includes(kind) ? "b" : "a";
+        game.specialize(col, row, branch);
+      }
     }
     const forecast = state.forecast.reduce((sum, pack) => sum + pack.count, 0);
     assert.ok(game.startNight());

@@ -3,6 +3,8 @@ import type { Power, ResearchChoice, ResearchId } from "./strategy.ts";
 import type { BUILD_ITEMS, ENEMY_TYPES } from "./rules.ts";
 import type { DIFFICULTIES } from "./game.ts";
 
+export type Material = "iron" | "fang" | "aether";
+export type Inventory = Record<Material, number>;
 export type Seed = string | number;
 export type Difficulty = keyof typeof DIFFICULTIES;
 export type Tile = { col: number; row: number };
@@ -15,15 +17,18 @@ export type Structure = Tile & {
   kind: Exclude<BuildKind, Wall["kind"]>;
   level: number;
   cooldown: number;
+  path?: "a" | "b";
 };
 export interface BuildHistoryEntry {
   index: number;
   wall: Wall | undefined;
   structures: Map<number, Structure> | null;
+  materials?: Inventory;
   cost: number;
 }
 
 export interface Route {
+  flying?: boolean;
   points: Point[];
   bends: Point[];
   label: string;
@@ -65,6 +70,7 @@ export interface Enemy extends Point {
   speed: number;
   slowed: boolean;
   hasted?: boolean;
+  poisoned?: boolean;
   attackDelay: number;
 }
 
@@ -80,9 +86,11 @@ export interface CombatEffect extends Point {
   fromY?: number;
   wallKind?: string;
   broken?: boolean;
+  material?: Material;
 }
 
 export interface BattleReport {
+  drops: Inventory;
   bloodMoon: boolean;
   beacon: number;
   tower: number;
@@ -105,6 +113,8 @@ export interface GameState {
   offers: RelicId[];
   relics: Partial<Record<RelicId, number>>;
   research: Set<ResearchId>;
+  fortress: "citadel" | "bastion" | null;
+  fortressCharge: number;
   choices: readonly ResearchChoice[];
   power: Power;
   priority: "air" | "support" | "heavy" | "nearest";
@@ -112,6 +122,7 @@ export interface GameState {
   weather: "clear" | "rain" | "snow" | "blood";
   bloodMoon: boolean;
   wood: number;
+  materials: Inventory;
   lastReward: number;
   beacon: Tile & { hp: number };
   terrain: Map<number, TerrainKind>;
@@ -120,7 +131,7 @@ export interface GameState {
   buildHistory: BuildHistoryEntry[][];
   showRoutes: boolean;
   routes: Route[];
-  approaches: (Tile & { label: string; count: number })[];
+  approaches: (Tile & { label: string; count: number; airCount?: number })[];
   mission: {
     title: string;
     description: string;

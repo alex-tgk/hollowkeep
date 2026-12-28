@@ -137,9 +137,9 @@
       }
     });
 
-    function reset(date, difficulty, seed) {
+    function reset(date, difficulty) {
       dailyDate = date;
-      game.reset(date ? Number(date.replaceAll("-", "")) : seed, difficulty);
+      game.reset(date ? Number(date.replaceAll("-", "")) : undefined, difficulty);
     }
     return { updatePhase, showVault, reset, retry: () => restart(dailyDate) };
   }

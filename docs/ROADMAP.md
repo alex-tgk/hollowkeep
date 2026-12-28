@@ -13,11 +13,11 @@ is not a promise to implement it or a description of the current rules.
 | Area | Playable now | Still missing |
 | --- | --- | --- |
 | Battlefield | 32 × 18 seeded 16:9 map, three timber bridges, mountain passes, three approaches and a 17 × 13 central fort | Harvesting, height advantages, starting location choice |
-| Mazes | Ground troops prefer open paths and breach sealed defenses. Wisps fly straight through. Preview routes, wall bends, tile counts and breaches while building. | Operable gates, traps and terrain interactions |
+| Mazes | Ground troops prefer open paths and breach sealed defenses. Violet paths show Wisps detouring around Bulwarks, ignoring wood. Preview routes, wall bends, tile counts and breaches while building. | Operable gates, traps and terrain interactions |
 | Construction | Drag palisades or bulwarks along either axis. Build also repairs. Replace wood with stone, salvage, upgrade or undo a stroke. | Crews, material logistics and construction time |
-| Combat | Bolt Towers, Ember Braziers, Frost Wards, beacon powers and targeting orders. Pause and 1×/2×/3× speed. | Troops, siege engines and multi-stage bosses |
+| Combat | [Nine towers](ARSENAL.md), 18 material paths, visible ranks, Storm Citadel and Frost Bastion. Pause and 1×/2×/3× speed. | Troops, siege engines and multi-stage bosses |
 | Threats | Prowlers, Runners, Brutes, Breakers, Wisps, Heralds and Wardens. Forecasts show incoming lanes and enemy abilities. | Enemies adapting to previous nights |
-| Progression | Ten campaign nights, then endless. Casual, Normal, Hard and Nightmare. Daily UTC seed, local best scores, achievements and relic discovery. | Resume a run, unlock alternative starting kits, deeper campaigns |
+| Progression | Thirty nights in three realms with six boss encounters, then Endless. Casual, Normal, Hard and Nightmare. Daily UTC seed, local best scores, achievements and relic discovery. | Resume a run, unlock alternative starting kits, deeper campaigns |
 | Presentation | Painted citadel and meadow, compass courtyard, interactive [tutorial](TUTORIAL.md), camera, minimap, nightfall, weather, Blood Moon and combat effects | Full animation sets, building destruction and soundscape |
 
 ### What rewards a maze?
@@ -30,16 +30,16 @@ is not a promise to implement it or a description of the current rules.
 - Seeded elite packs can be Swift, Fireproof, Icebound or Frenzied. Adapt to the
   forecast rather than relying on the same damage type for every lane.
 - Draft one of three relics at the start and on even nights. Duplicates stack;
-  one reroll is available per run. Research on nights 3, 5, 7 and 9 is a separate
-  choice. For example, Thermal shock doubles Ember damage against slowed targets.
+  one reroll is available per run. Research and fortress choices appear on nights 3, 5, 7, 9, 11,
+  13, 15, 19, 21, 25 and 29. For example, Thermal shock doubles Ember damage against slowed targets.
 
 ## Next playtest priorities
 
 1. **Keep the full map visible.** 100% shows all 32 columns without zooming.
    Keep this as the default on HD screens. Test touch placement, especially on
    the smallest phones, and keep zoom optional.
-2. **Teach the first bend.** The [eight-step tutorial](TUTORIAL.md) now guides
-   a real switchback. Watch whether first-time players can repeat it unaided.
+2. **Teach the first bend.** The [nine-step tutorial](TUTORIAL.md) now guides
+   a tower, mill and switchback with Captain Rowan. Watch whether first-time players can repeat it unaided.
    Test an optional extra lesson on March Guard and air defense at night 3.
 3. **Challenge without a single winning layout.** Compare a tower cluster, a
    switchback and a second viable maze across the same seeds and difficulties.
@@ -61,8 +61,8 @@ in the game are listed above; unchecked items below are experiments.
 - [ ] Reveal ruins, loot and enemy camps through scouting and fog of war.
 - [ ] Make forests harvestable. Cutting a shortcut should affect the next route
   forecast before the player commits.
-- [ ] Start with timber and one extra resource (stone for masonry). Test iron for
-  weapons, food for population and essence for magic separately before combining.
+- [x] Spend Iron, Fang and Aether from enemy drops on construction and tower paths.
+- [ ] Compare late-run stockpiles with additional sinks before introducing new resources.
 - [ ] Give a limited crew visible gathering, building and repair jobs. Let refugees
   bring specialist abilities; give injured villagers somewhere to heal.
 
@@ -82,8 +82,8 @@ in the game are listed above; unchecked items below are experiments.
   Siege Giants, tunnel-marking Burrowers and Assassins targeting the economy.
 - [ ] Try Necromancers raising fallen troops and Shieldbearers covering a formation.
   Give each an identifiable silhouette and a counter the player can afford.
-- [ ] Prototype a Dragon and a Swarm Queen with distinct phase changes. Expand
-  toward 30 nights only when later bosses demand genuinely different plans.
+- [x] Thirty nights with Warden formations and different traits every fifth night.
+- [ ] Prototype a Dragon and a Swarm Queen with distinct phase changes.
 
 ### 4. Relics and events
 
@@ -134,6 +134,9 @@ in the game are listed above; unchecked items below are experiments.
   Prefer focused modules around 100–200 lines; split before 400 where practical.
 - Extend data registries for items, enemies and relics. Keep seeded gameplay
   independent of visual randomness. Add repeatable simulations for new mechanics.
+- Repo agents: `game_designer` and `availability_tester` under .codex/agents.
+  The paired skills are `$hollowkeep-gameplay` and `$hollowkeep-availability`.
+  Run `npm run availability` to see first affordable days across 100 seeds.
 - Run `npm run build`, `npm test` and `npm run balance` after gameplay changes. Check
   keyboard hints, mouse and touch in a browser. Record the tested revision,
   scenarios, failures and open questions in the playtest log.

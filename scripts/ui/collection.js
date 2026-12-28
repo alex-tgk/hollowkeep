@@ -7,7 +7,7 @@
     blood: ["Red dawn", "Survive a Blood Moon."],
     stack: ["Resonance", "Reach rank 2 on a relic."],
     perfect: ["Unbroken", "Clear night 5 or later without beacon damage."],
-    victory: ["Keeper", "Complete the ten-night campaign."],
+    victory: ["Keeper", "Complete the 30-night campaign."],
     daily: ["Daybreak", "Complete a daily campaign."],
     all: ["Curator", `Collect all ${Object.keys(RELICS).length} relics across runs.`]
   };

@@ -1,7 +1,8 @@
 (() => {
   'use strict';
 
-  const { COLS, TILE, ellipse, polygon, strokePath, glow, painting, paintSprite, lightPool, fire } = window.FortRendering;
+  const { COLS, TILE, ellipse, polygon, strokePath, glow, painting, paintSprite, lightPool, fire,
+    towerColors, towerHeads, drawRank, drawBranchAura } = window.FortRendering;
 
   const { left, right, top, bottom } = window.FortSimulation.FORT;
   const decorations = [
@@ -92,11 +93,17 @@
     ctx.restore();
   }
 
-  function drawFrost(ctx, night, time) {
+  function drawFrost(ctx, night, time, level) {
     const pulse = Math.sin(time / 460);
     lightPool(ctx, 0, 3, 79, '#2e9df9cd');
     pedestal(ctx, night, '#67f5ff');
     for (const side of [-1, 1]) crystal(ctx, side * 15, -11 + side * pulse * 2, .65, side * .51, '#71ccec');
+    if (level > 1) {
+      for (const side of [-1,1]) {
+        crystal(ctx, side * 18, -23, .85, side * .61, '#b9faff');
+        if (level === 3) crystal(ctx, side * 11, -34, .98, side * .24, '#7cddff');
+      }
+    }
     glow(ctx, 0, -20, 42 + pulse * 5, '#39b9ffcb');
     crystal(ctx, 0, -23 + pulse * 3, 1.14, 0, '#56e7ff');
     glow(ctx, 0, -27 + pulse * 3, 14, '#e8fcffca');
@@ -108,13 +115,24 @@
     }
   }
 
-  function drawDefenseTower(ctx, night, time, cooldown) {
+  function drawDefenseTower(ctx, night, time, cooldown, level) {
     const tower = painting('tower', night);
     const beat = Math.sin(time / 350);
     if (tower) paintSprite(ctx, tower, 4, 21, 63, 95);
     else {
       polygon(ctx, [[-15,10],[-9,-35],[9,-35],[15,10]], '#705038', '#291e19', 2);
       polygon(ctx, [[-17,-31],[0,-51],[17,-31]], '#527875', '#232e34', 2);
+    }
+    if (level > 1) {
+      for (const side of [-1, 1]) {
+        const x = side * 22;
+        strokePath(ctx, [[x,-9],[x,-44]], '#442829', 8);
+        strokePath(ctx, [[x,-9],[x,-44]], '#e7ac5f', 4);
+        crystal(ctx, x, -43, .56, side * .22, '#54ffdd');
+        if (level === 3) {
+          polygon(ctx, [[0,-50],[x,-39],[x*1.33,-56],[x*.5,-52],[0,-68]], '#16736c', '#ffc461', 2.4);
+        }
+      }
     }
     const ready = 1 - Math.min(1, (cooldown ?? 0) * 1.4);
     glow(ctx, 0, -39, 33 + ready * 12 + beat * 3, '#22f1bf9c');
@@ -134,11 +152,17 @@
     }
     ellipse(ctx, 0, -10, 23, 7, '#e59046');
     ellipse(ctx, 0, -10, 19, 6, '#992924');
+    if (level > 1) {
+      for (const x of [-19,19]) {
+        polygon(ctx, [[x*.65,-5],[x,-32],[x*1.38,-29],[x*1.28,-9]], '#7e3521', '#ffcc5e', 2);
+        if (level === 3) fire(ctx, x, -29, time + x, .64, night);
+      }
+    }
     fire(ctx, 0, -10, time, 1.17 + (level - 1) * .12, night);
     polygon(ctx, [[-5,2],[0,-5],[5,2],[0,8]], '#ffc436', '#402124', 1.5);
   }
 
-  function drawStructure(ctx, { col, row, kind, level = 1, cooldown }, night, time) {
+  function drawStructure(ctx, { col, row, kind, level = 1, cooldown, path, icon }, night, time = 0) {
     const x = (col + .5) * TILE;
     const y = (row + .5) * TILE;
     ctx.save();
@@ -147,17 +171,16 @@
     lightPool(ctx, 6, 12, 41, '#130e17ed');
     ellipse(ctx, 1, 13, 26, 10, '#0d0e1d70');
     const clock = time + (x + y) * 2;
+    if (path) drawBranchAura(ctx, path, clock);
     if (kind === 'mill') drawMill(ctx, night, clock);
-    if (kind === 'frost') drawFrost(ctx, night, clock);
-    if (kind === 'tower') drawDefenseTower(ctx, night, clock, cooldown);
+    if (kind === 'frost') drawFrost(ctx, night, clock, level);
+    if (kind === 'tower') drawDefenseTower(ctx, night, clock, cooldown, level);
     if (kind === 'ember') drawEmberBrazier(ctx, night, clock, level);
-    if (level > 1) {
-      for (let rank = 0; rank < level; rank++) {
-        const dx = (rank - (level - 1) / 2) * 12;
-        polygon(ctx, [[dx-6,20],[dx,14],[dx+6,20],[dx,26]], '#ffb73f', '#341c1f', 2);
-        ellipse(ctx, dx - 1, 19, 2, 2, '#ffef9e');
-      }
+    if (towerHeads[kind]) {
+      pedestal(ctx, night, towerColors[kind]);
+      towerHeads[kind](ctx, level, clock, cooldown);
     }
+    if (kind !== 'mill' && (!icon || level > 1 || path)) drawRank(ctx, level, path);
     ctx.restore();
   }
 

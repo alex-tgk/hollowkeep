@@ -21,6 +21,7 @@ function randomSeed() {
 function initialState(runSeed: Seed, level: Difficulty): GameState {
   const settings = DIFFICULTIES[level];
   return {
+    materials: { iron: 0, fang: 0, aether: 0 },
     offers: [],
     relics: {},
     weather: "clear",
@@ -35,6 +36,8 @@ function initialState(runSeed: Seed, level: Difficulty): GameState {
     score: 0,
     bloodMoon: false,
     research: new Set(),
+    fortress: null,
+    fortressCharge: 0,
     choices: [],
     power: "barrage",
     priority: "nearest",
@@ -120,6 +123,12 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
     return true;
   }
 
+  function specialize(col: number, row: number, path: "a" | "b") {
+    if (!battlefield.specialize(col, row, path)) return false;
+    state.routes = battlefield.projectRoutes();
+    return true;
+  }
+
   function undoBuild() {
     if (!battlefield.undoBuild()) return false;
     state.routes = battlefield.projectRoutes();
@@ -174,7 +183,7 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
 
   startRun();
   return {
-    state, buildCost, canBuild, previewRoutes: battlefield.projectRoutes, build, buildRun, undoBuild, switchPower, chooseResearch,
+    state, buildCost, canBuild, previewRoutes: battlefield.projectRoutes, build, buildRun, specialize, undoBuild, switchPower, chooseResearch,
     chooseRelic: relics.choose, reroll, toggleBloodMoon, startNight, step, reset
   };
 }

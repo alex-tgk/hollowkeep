@@ -8,6 +8,15 @@ export { BEACON_CELL, CELLS, inBounds, indexOf } from "./cells.ts";
 // Drag previews only need a wall's material and whether it blocks travel.
 export type RouteWalls = ReadonlyMap<number, Pick<Wall, "hp" | "kind">>;
 
+export function blocksTravel(wall: Pick<Wall, "hp" | "kind"> | undefined, flying = false) {
+  return !!wall && wall.hp > 0 && (!flying || wall.kind === "bulwark");
+}
+
+// With no live stone the exact flight field is Manhattan distance. Preserve
+// the original tie-breaks and avoid a second flood fill on most builds.
+const openSky = Float64Array.from(CELLS, ({ col, row }) =>
+  Math.abs(col - BEACON.col) + Math.abs(row - BEACON.row));
+
 export function besideWall(tile: number, walls: RouteWalls) {
   return CELLS[tile].adjacent.some(index => (walls.get(index)?.hp ?? 0) > 0);
 }
@@ -39,8 +48,9 @@ interface RouteQueue {
 export function createBattlefield(state: GameState) {
   const engineering = createEngineering(state);
   let routeCosts: Float64Array;
+  let flightCosts = openSky;
 
-  function computeCosts(walls: RouteWalls) {
+  function computeCosts(walls: RouteWalls, flying = false) {
     const costs = new Float64Array(CELL_COUNT).fill(Infinity);
     costs[BEACON_CELL] = 0;
 
@@ -65,11 +75,11 @@ export function createBattlefield(state: GameState) {
       if (!cheapest) break;
       const current = cheapest.cells[cheapest.head++];
       for (const next of CELLS[current].adjacent) {
-        if (costs[next] !== Infinity || state.terrain.has(next)) continue;
+        if (costs[next] !== Infinity || (!flying && state.terrain.has(next))) continue;
         // Crossing one intact wall outweighs every possible open route.
         const wall = walls.get(next);
         let queue = ground;
-        if (wall && wall.hp > 0) queue = wall.kind === "bulwark" ? stone : timber;
+        if (wall && blocksTravel(wall, flying)) queue = wall.kind === "bulwark" ? stone : timber;
         costs[next] = cost + queue.toll;
         queue.cells.push(next);
       }
@@ -78,16 +88,14 @@ export function createBattlefield(state: GameState) {
   }
 
   function updateRoutes() {
-    routeCosts = computeCosts(state.walls);
+    state.routes = projectRoutes();
   }
 
-  function nextCell(index: number, type: EnemyType, costs = routeCosts): number | null {
+  function nextCell(index: number, type: EnemyType, costs = type.flying ? flightCosts : routeCosts): number | null {
     let nearest: number | null = null;
     let cost = Infinity;
     for (const neighbor of CELLS[index].adjacent) {
-      const { col, row } = CELLS[neighbor];
-      const score = type.flying ? Math.abs(col - BEACON.col) + Math.abs(row - BEACON.row) :
-        costs[neighbor];
+      const score = costs[neighbor];
       if (score < cost) {
         nearest = neighbor;
         cost = score;
@@ -98,30 +106,50 @@ export function createBattlefield(state: GameState) {
 
   function projectRoutes(walls: RouteWalls = state.walls): Route[] {
     // Keep speculative routes (for drag previews) separate from combat.
-    const costs = computeCosts(walls);
-    if (walls === state.walls) routeCosts = costs;
-    return state.approaches.map(({ col, row, label, count }) => {
+    const ground = computeCosts(walls);
+    let air = openSky;
+    for (const wall of walls.values()) {
+      if (blocksTravel(wall, true)) {
+        air = computeCosts(walls, true);
+        break;
+      }
+    }
+    if (walls === state.walls) {
+      routeCosts = ground;
+      flightCosts = air;
+    }
+
+    function trace(start: number, label: string, count: number, flying: boolean): Route {
       const points: Point[] = [];
       const bends: Point[] = [];
+      const type = flying ? ENEMY_TYPES.wisp : ENEMY_TYPES.prowler;
       let direction: number | null = null;
       let breaches = 0;
-      let index = indexOf(col, row);
+      let index = start;
       while (true) {
         const { x, y } = CELLS[index];
         points.push({ x, y });
         if (index === BEACON_CELL) break;
-        if ((walls.get(index)?.hp ?? 0) > 0) breaches++;
-        const next = nextCell(index, ENEMY_TYPES.prowler, costs);
+        if (blocksTravel(walls.get(index), flying)) breaches++;
+        const next = nextCell(index, type, flying ? air : ground);
         if (next === null) break;
         const heading = next - index;
-        if (direction !== null && heading !== direction && besideWall(index, walls)) {
+        if (!flying && direction !== null && heading !== direction && besideWall(index, walls)) {
           bends.push({ x, y });
         }
         direction = heading;
         index = next;
       }
-      return { points, count, label, bends, breaches, distance: points.length - 1 };
-    });
+      return { points, count, label, flying, bends, breaches, distance: points.length - 1 };
+    }
+
+    const routes: Route[] = [];
+    for (const { col, row, label, count, airCount = 0 } of state.approaches) {
+      const start = indexOf(col, row);
+      if (count > airCount) routes.push(trace(start, label, count - airCount, false));
+      if (airCount) routes.push(trace(start, label, airCount, true));
+    }
+    return routes;
   }
 
   return { ...engineering, updateRoutes, nextCell, projectRoutes };

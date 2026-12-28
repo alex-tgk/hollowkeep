@@ -2,13 +2,21 @@
 
 (() => {
   const { COLS, ROWS, BUILD_ITEMS } = window.FortCore;
+  const { availability } = window.FortAvailability;
   const { point } = window.FortViewport;
-  const { FORT } = window.FortSimulation;
+  const { FORT, PATHS, towerStats } = window.FortSimulation;
   const initialTile = { col: FORT.right - 2, row: FORT.bottom };
   const movement = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-  const shortcuts = { b: "wall", u: "bulwark", f: "frost", t: "tower", e: "ember", m: "mill", v: "upgrade", s: "salvage" };
+  const shortcuts = {
+    b: "wall", u: "bulwark", m: "mill",
+    t: "tower", f: "frost", e: "ember",
+    d: "storm", c: "cannon", o: "venom",
+    i: "prism", y: "sky", x: "repeater",
+    v: "upgrade", s: "salvage"
+  };
+  const names = { wall: "Build", mill: "Mill", tower: "Bolt", frost: "Frost", ember: "Ember", storm: "Storm", cannon: "Cannon" };
 
-  function createConstruction(board, palette, game, showFeedback) {
+  function createConstruction(board, palette, game, showFeedback, inspect) {
     const { state } = game;
     const cursor = { ...initialTile };
     let selectedTool = "wall";
@@ -17,8 +25,8 @@
 
     const drag = window.FortWallDrag.createWallDrag(board, game, tilePlan, showFeedback);
     const descriptions = {
-      upgrade: "Convert wood to stone for 4. Ward or weapon levels cost 6 / 10: +0.5 range and +50% base damage.",
-      salvage: "Remove walls or buildings for half timber, rounded down. Wood walls refund nothing."
+      upgrade: "Click a tower to raise its rank or bind a path. Wooden walls convert to stone for 4 timber.",
+      salvage: "Recover half the timber, rounded down. Bound materials are lost."
     };
     const workshop = document.querySelectorAll("#workshop [data-tool]");
     function selectTool(tool) {
@@ -40,21 +48,28 @@
       if (selectedTool === "upgrade" || selectedTool === "salvage") {
         const structure = state.structures.get(index);
         const kind = structure?.kind ?? wall?.kind;
-        const bonus = kind === "tower" && state.research.has("eagle") ? 1.5 : 0;
-        const range = BUILD_ITEMS[kind]?.range ? BUILD_ITEMS[kind].range + (structure?.level ?? 0) * 0.5 + bonus : 0;
-        return { action: selectedTool, kind, cost, range, valid: cost !== null && cost <= state.wood };
+        if (selectedTool === "upgrade" && PATHS[kind]) {
+          const { range } = towerStats(structure, state);
+          return { action: selectedTool, kind, cost, range, valid: true };
+        }
+        return { action: selectedTool, kind, cost, valid: cost !== null && cost <= state.wood };
       }
       const repairing = wall && (selectedTool === "wall" || selectedTool === wall.kind);
       const kind = repairing ? wall.kind : selectedTool;
       const action = repairing ? "repair" : "build";
       const range = kind === "tower" && state.research.has("eagle") ? BUILD_ITEMS.tower.range + 1.5 : undefined;
-      return { action, kind, cost, range, valid: cost !== null && cost <= state.wood };
+      return { action, kind, cost, range, valid: game.canBuild(col, row, selectedTool) };
     }
 
     function tileFeedback(tile, { action, kind, cost }) {
+      const tower = state.structures.get(tile.row * COLS + tile.col);
+      if (action !== "salvage" && PATHS[tower?.kind]) {
+        const name = tower.path ? PATHS[tower.kind][tower.path].label : BUILD_ITEMS[tower.kind].label;
+        return `${name} · Rank ${tower.level} · Enter to inspect`;
+      }
       if (cost === null) {
         if (action === "salvage") return "Select a wall, weapon, ward or mill.";
-        if (action === "upgrade") return "Select a wooden wall, weapon or ward below level 3.";
+        if (action === "upgrade") return "Select a wooden wall, weapon or ward.";
         if (tile.col === state.beacon.col && tile.row === state.beacon.row) {
           return "The beacon occupies this tile.";
         }
@@ -66,8 +81,11 @@
           const mills = [...state.structures.values()].filter(item => item.kind === "mill");
           if (mills.length >= BUILD_ITEMS.mill.limit) return "Timber mill limit reached.";
         }
-        if (kind === "tower") return `Keep towers at least ${BUILD_ITEMS.tower.spacing} tiles apart and off enemy entrances.`;
         return "Enemy entrances must stay clear.";
+      }
+      if (action === "build" && PATHS[kind]) {
+        const { price, reason } = availability(state, kind);
+        return reason || `Place ${BUILD_ITEMS[kind].label} · ${price}`;
       }
       if (cost > state.wood) return "Not enough timber.";
       if (action === "salvage") return `Salvage ${BUILD_ITEMS[kind].label} · +${-cost} timber`;
@@ -81,6 +99,8 @@
     }
 
     function place(tile) {
+      const structure = state.structures.get(tile.row * COLS + tile.col);
+      if (selectedTool !== "salvage" && PATHS[structure?.kind]) return inspect(tile);
       const plan = tilePlan(tile);
       const placed = plan.valid && game.build(tile.col, tile.row, selectedTool);
       showFeedback(placed ? null : tileFeedback(tile, plan));
@@ -88,6 +108,14 @@
 
     function chooseTool(kind, keyboard) {
       selectTool(kind);
+      if (PATHS[kind]) {
+        const { reason } = availability(state, kind);
+        if (reason) {
+          showFeedback(reason);
+          document.getElementById("tool-info").textContent = BUILD_ITEMS[kind].label + " · " + reason;
+          return;
+        }
+      }
       if (!keyboard) {
         showFeedback("");
         return;
@@ -105,10 +133,10 @@
     for (const [key, kind] of Object.entries(shortcuts)) {
       if (!BUILD_ITEMS[kind]) continue;
       const item = BUILD_ITEMS[kind];
-      const label = kind === "wall" ? "Build" : item.label;
+      const label = names[kind] ?? item.label;
       const description = kind === "wall"
         ? `Palisade or repair (${item.repairCost}–${BUILD_ITEMS.bulwark.repairCost} timber)`
-        : item.description;
+        : item.label + " · " + item.description + (PATHS[kind] ? " · " + availability(state, kind).price : "");
       descriptions[kind] = description;
       const button = document.createElement("button");
       button.title = description;
@@ -200,7 +228,10 @@
       if (cached?.base === state.routes && cached.index === index && cached.tool === selectedTool) {
         return cached.plan;
       }
-      const plan = { ...hover, ...tilePlan(hover) };
+      const placed = state.structures.get(index);
+      const plan = selectedTool !== "salvage" && PATHS[placed?.kind]
+        ? { ...hover, action: "upgrade", kind: placed.kind, range: towerStats(placed, state).range, valid: true }
+        : { ...hover, ...tilePlan(hover) };
       if (plan.valid && BUILD_ITEMS[plan.kind]?.hp) {
         const walls = new Map(state.walls);
         if (plan.action === "salvage") walls.delete(index);
@@ -219,7 +250,17 @@
       selectTool("wall");
     }
 
-    return { preview, reset, cancelDrag: drag.cancel };
+    const refreshCosts = window.FortAvailability.create(palette, state);
+    const update = () => refreshCosts(selectedTool);
+    function aim(tile) {
+      Object.assign(cursor, { col: tile.col, row: tile.row });
+      usingKeyboard = true;
+      hover = cursor;
+      window.FortViewport.reveal(cursor);
+      board.focus({ preventScroll: true });
+      describeCursor();
+    }
+    return { preview, reset, aim, place, update, cancelDrag: drag.cancel };
   }
 
   window.FortConstruction = { createConstruction };

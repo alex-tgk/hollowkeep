@@ -6,6 +6,7 @@
   function createOrders(game, elements, write) {
     const { state } = game;
     const { council, blueprints, priority, routes } = elements;
+    const campaign = window.FortCampaign.create(state, elements, write);
     const buttons = {};
     for (const [mode, power] of Object.entries(powers)) {
       const button = document.createElement("button");
@@ -19,7 +20,6 @@
     }
 
     priority.addEventListener("change", () => { state.priority = priority.value; });
-    routes.title = "Ground enemies take open routes and breach only when blocked. Wisps fly directly.";
     routes.addEventListener("click", () => {
       state.showRoutes = !state.showRoutes;
       routes.setAttribute("aria-pressed", state.showRoutes);
@@ -28,21 +28,26 @@
     function showCouncil() {
       const victory = state.victory;
       const pending = state.choices.length > 0;
-      write("council-title", victory ? "The ten nights are over" : pending ? "Choose a breakthrough" : "Research");
+      write("council-title", victory ? "Victory · Thirty nights held" : pending ? "Choose a breakthrough" : "Research");
       write("council-copy", victory
-        ? "The twin crowns fell. Your fort and research carry over into endless siege."
+        ? "The Six Crowns fell. Your fort and research carry over into endless siege."
         : pending ? "Choose one permanent improvement for this run." : "Active improvements for this run.");
+      campaign.councilHeader();
       blueprints.replaceChildren();
       const learned = Object.values(research).flat().filter(option => state.research.has(option.id));
       for (const choice of pending ? state.choices : learned) {
         const card = document.createElement(pending ? "button" : "div");
         const title = document.createElement("strong");
-        title.textContent = choice.label;
+        const key = String(blueprints.children.length + 1);
+        title.textContent = pending ? choice.label + " (" + key + ")" : choice.label;
+        if (pending) card.setAttribute("aria-keyshortcuts", key);
         card.append(title, choice.info);
+        campaign.decorate(card, choice.id);
         if (pending) {
           card.addEventListener("click", () => {
             if (game.chooseResearch(choice.id)) {
               council.close();
+              campaign.updatePhase();
               updateResearch();
             }
           });
@@ -63,6 +68,7 @@
     council.addEventListener("close", () => { state.victory = false; });
 
     function updatePhase() {
+      campaign.updatePhase();
       const day = state.phase === "day";
       elements.workshop.hidden = !day;
       elements["tool-info"].hidden = !day;
@@ -82,10 +88,12 @@
     }
 
     function update() {
+      campaign.charge();
       write("round-value", state.wave > CAMPAIGN_LENGTH ? `${state.wave} · Endless` : `${state.wave} / ${CAMPAIGN_LENGTH}`);
       if (state.report && elements.report.open) {
         const { beacon, tower, ember, thorns, breaches, damage } = state.report;
         write("report-kills", `Kills: Beacon ${beacon} · Towers ${tower} · Fire ${ember} · Thorns ${thorns}`);
+        write("report-loot", window.FortMaterials.list(state.report.drops));
         write("report-losses", `Walls lost: ${breaches} · Beacon damage: ${damage}`);
       }
       for (const [mode, button] of Object.entries(buttons)) {

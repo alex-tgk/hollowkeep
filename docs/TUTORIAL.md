@@ -1,49 +1,37 @@
 # First watch
 
-Choose **Play tutorial** on the title screen. It starts a repeatable Casual game
-(seed 42) with 42 timber. This is a real run: **Skip tutorial** removes the
-guide without removing your builds or spending timber. You can keep playing
-after the first dawn.
+**Show tutorial** starts checked in a new browser profile. Starting a run,
+even with the box unchecked, marks that browser as returning. Existing relic
+discoveries count too. Check it again on the title screen for a single replay.
+There is no account requirement. If persistent storage is blocked, the game
+tries session storage, then remembers only until the page reloads.
 
-## Build your first switchback
+Captain Rowan's opening conversation introduces a real run. Both **Start run**
+and **Daily challenge** respect your chosen difficulty and seed. Skip tutorial
+removes the dialogue and spotlights without restarting the game.
 
-1. Choose any relic (1–3). A relic lasts for this run; duplicates stack.
-2. Use Build (b) to fill both gold squares along the south wall. With the
-   entrance sealed, the route shows a breach: the enemy must break through.
-3. Undo (z) to open the entrance. A single drag counts as one build. If you
-   placed the two tiles separately, undo twice.
-4. Drag along the lower set of marks. Leave the passage on the left open.
-5. Add the upper wall, keeping its right end open. Check the new path length.
-   Ground enemies will walk the long way around rather than attack a wall.
-6. Place a Bolt Tower (t) beside the marked bend. The longer enemies stay
-   within its range, the more often it can fire.
-7. Place an Ember Brazier (e) between the two walls. It hits groups without
-   blocking the path. Following the guide leaves 7 timber.
-8. Start night (n). Weapons fire automatically. Pause (p) to inspect a
-   chokepoint, or change speed (1–3). At dawn, choose a new relic and check
-   the next wave's forecast.
+1. Choose any relic (1–3). It lasts for this run.
+2. Select Bolt Tower (t). The rest of the game dims. Tap the gold tile,
+   click **Build here** or press Enter to cover the road.
+3. Select Timber Mill (m) and place it on the next mark for +3 timber each dawn.
+4. Choose Build (b). Seal both gold squares in the south gate.
+5. The breach warning means the attackers will smash through. Undo (z) once
+   per drag or tap until the gate is open again.
+6. Drag across the seven lower marks to bend the road left.
+7. Drag across the five upper marks. The attackers have to turn back.
+8. Place an Ember Brazier (e) between the rows. The whole plan costs 36 timber.
+9. Start night (n). Weapons fire automatically. Pause (p) to inspect the
+   ambush or change speed (1–3). At dawn the first wave has earned you 2 Iron
+   and 4 Fang. Click the Bolt Tower to bind Longbow with the Iron or spend
+   the Fangs on a Repeater. See the [Arsenal](ARSENAL.md).
 
-**What changes later?** From night 3, each turn beside a wall removes a quarter
-of a ground enemy’s March Guard. Flying Wisps ignore walls, so keep some
-weapons near the beacon.
+From night 3, turns beside walls strip March Guard from ground enemies.
+Violet wings mark flying paths. Bulwarks (u) divert flyers; timber doesn't.
 
-## Controls and recovery
+## Maintaining the lesson
 
-- Use the guide's tool button to return to the fort and select the right tool.
-  Drag, tap tiles individually, or use the arrow keys and Enter. Coordinates
-  in the guide count from the upper left, starting at column 1, row 1.
-- If a tile is blocked or you overspend, undo recent builds. Guide markers
-  update as you build and undo. You can also start the night early.
-- Inspecting the fort before drafting a relic is fine. Use Relics (l) to
-  reopen the choices. To replay the lesson, choose New run → Play tutorial.
-
-## Maintaining the guide
-
-`scripts/ui/tutorial.js` reads the live routes, walls and structures; it calls
-the same controls as the player. It does not simulate extra inputs on the map
-or grant resources. Targets are relative to `BEACON` and `FORT` and projected
-through the current camera. Keep the overlay transparent to pointer input.
-
-When changing the map, prices or controls, check the eight steps on desktop
-and a narrow phone. Verify undo after a drag and after two separate taps,
-a misplaced building, skipping, an early night, and starting a fresh run.
+The guide in scripts/ui/tutorial.js reads real placements and routes. The
+spotlights follow the board camera. Dialogue and the placement buttons use
+the same controls and payment rules as normal play. Keep tests/tutorial.test.ts
+in sync with the real build plan. Check a first visit, opting out, a reload,
+opting back in, and Skip. Include keyboard and a narrow touch viewport.

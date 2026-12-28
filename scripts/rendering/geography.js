@@ -2,11 +2,11 @@
   'use strict';
 
   const { COLS, TILE, WIDTH, HEIGHT, painting, drawTerrain,
-    palettes, drawPine, drawRock, seededRandom, ellipse, glow, polygon } = window.FortRendering;
+    gradeRealm, drawChannel, drawCrags, palettes, drawPine, drawRock, seededRandom, ellipse, glow, polygon } = window.FortRendering;
   const cache = new Map();
 
   // Trace a single bank around the river network so contiguous tiles share a shoreline.
-  function riverBed(ctx, water, night, random) {
+  function riverBed(ctx, water, night, random, act) {
     const channel = new Path2D();
     const waterAt = new Map(water.map(tile => [tile.index, tile]));
     for (const { x, y, index } of water) {
@@ -73,6 +73,7 @@
         }
       }
     }
+    if (act > 1) drawChannel(ctx, channel, water, act, night);
     ctx.restore();
   }
 
@@ -89,12 +90,13 @@
     });
   }
 
-  function drawBlockers(ctx, land, night, random) {
+  function drawBlockers(ctx, land, night, random, act) {
     // Grade tiny stamps once rather than filtering hundreds of individual trees.
+    const canopy = act === 2 ? 'hue-rotate(110deg) brightness(1.34)' : act === 3 ? 'hue-rotate(-72deg)' : '';
     const sprites = {
       forest: variants(painting('forest', night), [
         'saturate(.75)', 'hue-rotate(24deg) brightness(.91)', 'hue-rotate(-17deg) saturate(.86)'
-      ]),
+      ].map(treatment => treatment + ' ' + canopy)),
       rock: variants(painting('rock', night), [
         'saturate(.66)', 'brightness(.82) hue-rotate(-12deg)', 'brightness(.93) contrast(.84)'
       ])
@@ -131,12 +133,12 @@
     }
   }
 
-  function landscape(terrain, night) {
+  function landscape(terrain, night, act) {
     const background = painting('meadow') || painting('clearing');
     const forest = painting('forest', night);
     const rock = painting('rock', night);
     const old = cache.get(night);
-    if (old && old.terrain === terrain && old.background === background &&
+    if (old && old.act === act && old.terrain === terrain && old.background === background &&
         old.forest === forest && old.rock === rock) return old;
 
     // Reuse the backing store while sprites decode, and across new runs.
@@ -150,6 +152,7 @@
     ctx.fillStyle = night ? '#061232b8' : '#14202f44';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     window.FortRendering.drawCourtyard(ctx, night);
+    if (act > 1) gradeRealm(ctx, act, night);
 
     const random = seededRandom(9274);
     const water = [];
@@ -160,18 +163,19 @@
       (kind === 'water' ? water : land).push({ x, y, index, kind });
     }
     const decks = window.FortRendering.bridgeTiles(terrain);
-    riverBed(ctx, water.concat(decks), night, random);
+    riverBed(ctx, water.concat(decks), night, random, act);
     for (const bridge of decks) window.FortRendering.drawBridge(ctx, bridge, night);
-    drawBlockers(ctx, land.sort((a, b) => a.y - b.y), night, random);
-    const result = { layer, terrain, background, water, forest, rock };
+    drawBlockers(ctx, land.sort((a, b) => a.y - b.y), night, random, act);
+    if (act > 1) drawCrags(ctx, land, act, night);
+    const result = { layer, terrain, background, water, forest, rock, act };
     cache.set(night, result);
     return result;
   }
 
   let lastLandscape;
   let changeTime;
-  function drawGeography(ctx, terrain, night, time, camera) {
-    const { layer, water, background } = landscape(terrain, night);
+  function drawGeography(ctx, terrain, night, time, camera, act = 1) {
+    const { layer, water, background } = landscape(terrain, night, act);
     const { x, y, width, height } = camera;
     ctx.save();
     ctx.imageSmoothingQuality = 'medium';
@@ -182,7 +186,7 @@
     }
     // Let daylight drain away behind the first incoming wave.
     const day = cache.get(false);
-    if (night && day?.terrain === terrain && time > 0 && time - changeTime < 1300) {
+    if (night && day?.terrain === terrain && day.act === act && time > 0 && time - changeTime < 1300) {
       ctx.globalAlpha = .88 * (1 - (time - changeTime) / 1300);
       ctx.drawImage(day.layer, x, y, width, height, x, y, width, height);
     }
@@ -201,7 +205,7 @@
       ctx.lineTo(u + size * .75, v + 4);
     }
     ctx.lineWidth = 1.7;
-    ctx.strokeStyle = night ? '#9eecff65' : '#caffef9c';
+    ctx.strokeStyle = act === 3 ? '#ffed9dba' : night ? '#9eecff65' : '#caffef9c';
     ctx.stroke();
     return Boolean(background);
   }

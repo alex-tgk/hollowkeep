@@ -1,5 +1,5 @@
 import { ENEMY_TYPES, SPAWNS } from "./rules.ts";
-import { indexOf, CELLS, BEACON_CELL, besideWall, type Battlefield } from "./battlefield.ts";
+import { indexOf, CELLS, BEACON_CELL, besideWall, blocksTravel, type Battlefield } from "./battlefield.ts";
 import { createWeapons, type EmitEffect } from "./weapons.ts";
 import type { Enemy, GameState, WavePlan } from "./model.ts";
 
@@ -20,8 +20,10 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
     const type = ENEMY_TYPES[kind];
     const { col, row } = SPAWNS[lane];
     const tile = indexOf(col, row);
-    const baseHp = type.health + state.wave * 3 + Math.max(0, state.wave - 6) * 5;
-    // Wisps skip the entire maze, so their HP grows more slowly.
+    // Wisps skip wood and terrain. Their late squadrons grow in size,
+    // so they stop gaining the extra siege health after Act I.
+    const siegeWave = type.flying ? Math.min(state.wave, 10) : state.wave;
+    const baseHp = type.health + state.wave * 3 + Math.max(0, siegeWave - 6) * 5;
     const growth = type.flying ? 1 + 0.065 * (state.wave - 1) : 1.5 + 0.28 * (state.wave - 1);
     const health = Math.round(baseHp * growth * (state.difficultyMultiplier ?? 1));
     const speed = type.speed + Math.min(state.wave - 1, 8) * 0.035;
@@ -50,7 +52,10 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
 
   function start(plan: WavePlan) {
     wavePlan = plan;
-    state.report = { bloodMoon: state.bloodMoon, beacon: 0, tower: 0, ember: 0, thorns: 0, breaches: 0, damage: 0 };
+    state.report = {
+      bloodMoon: state.bloodMoon, beacon: 0, tower: 0, ember: 0, thorns: 0,
+      breaches: 0, damage: 0, drops: { iron: 0, fang: 0, aether: 0 }
+    };
     state.incoming = plan.length;
     weapons.reset();
     spawned = 0;
@@ -70,6 +75,10 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
     if (enemy.direction !== null && enemy.direction !== direction && besideWall(enemy.tile, state.walls)) {
       enemy.guard = Math.max(0, enemy.guard - state.mission.guard / 4);
       enemy.stall = (state.relics.turnstile ?? 0) * 0.35;
+      if (state.fortress === "bastion") {
+        enemy.stall += 0.6;
+        effect("freeze", enemy.x, enemy.y, 0.6, {});
+      }
     }
     enemy.direction = direction;
   }
@@ -89,7 +98,7 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
     const wall = state.walls.get(destination);
     const isBeacon = destination === BEACON_CELL;
 
-    if ((wall && wall.hp > 0 && !type.flying) || isBeacon) {
+    if (blocksTravel(wall, type.flying) || isBeacon) {
       if (enemy.attackDelay > 0 || !state.report) return;
       enemy.attackDelay = type.interval * (enemy.elite === "frenzied" ? 0.5 : 1);
       const damageFactor = (state.difficultyMultiplier ?? 1) * (state.power === "aegis" ? 0.5 : 1);

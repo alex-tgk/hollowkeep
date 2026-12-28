@@ -1,5 +1,40 @@
 # Hollowkeep playtest log
 
+## 2026-12-28 · Thirty nights, strongholds and the Arsenal
+
+The previous ten-night results below are historical. The benchmark now runs
+30 nights across ten seeds (0–7, 42, 89) and all four difficulties. No Blood
+Moon. Run `npm run balance` for exact nights cleared.
+
+| Strategy | Casual | Normal | Hard | Nightmare |
+| --- | ---: | ---: | ---: | ---: |
+| Idle | 0/10 | 0/10 | 0/10 | 0/10 |
+| Basic cluster | 0/10 | 0/10 | 0/10 | 0/10 |
+| Winter switchback | 10/10 | 10/10 | 10/10 | 6/10 |
+
+The maze uses early economy, Frost Bastion and specialized towers; the cluster
+does not buy the same upgrades. This checks campaign viability, not human win
+rates or the isolated effect of either fortress. Compare equal-spend Citadel
+and Bastion layouts in the next balance pass.
+
+- `npm run availability`: across seeds 0–99, if all enemies die and no prior
+  materials are spent, Repeater first has enough drops on day 2, Venom on 3,
+  Skywatch on 4, Cannon on 6–8, Storm on 8, and Prism on 11–12. No Blood Moon.
+- Simulation tests cover one-time recipe charges, refunds, path/rank combinations,
+  damage interactions, 30 missions, air/ground counts, air detours and sealed
+  breaches. The real tutorial build survives for all three picks across three
+  seeds and all four difficulty settings.
+- Browser checks: first-run checkbox, opt-in replay and Skip; a Hard daily run
+  through the guided first dawn; collection, spending and undo for Longbow
+  and Repeater; desktop and narrow-screen spotlights. Checked all 81 combinations
+  of tower, rank and path (including unbound) in the renderer. Used staged
+  nights for the fortress choice and ascension visuals.
+- Fence regression cases: short vertical stroke crossing a column boundary,
+  viewport resize during construction, Shift at 100%, dragging in both directions,
+  changing axis, and grouped undo. Dragged both ways on four screen widths,
+  checked a zoomed Bulwark stroke, and enclosed three sides of the beacon
+  with stone. Both Night 4 air routes changed from 23 to 27 tiles.
+
 ## 2026-12-28 · Citadel, tutorial and full-map view
 
 The new **32 × 18** map fits a 16:9 field at 100% zoom. The 17 × 13 fort

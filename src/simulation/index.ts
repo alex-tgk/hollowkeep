@@ -9,3 +9,8 @@ export * from "./weapons.ts";
 export * from "./combat.ts";
 export * from "./waves.ts";
 export * from "./game.ts";
+export * from "./materials.ts";
+export * from "./paths.ts";
+export { campaignAct } from "./campaign.ts";
+export { findRelays } from "./fortress.ts";
+export { wallStroke } from "./stroke.ts";

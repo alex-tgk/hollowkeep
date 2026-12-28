@@ -6,6 +6,8 @@
   const tints = new Map();
   const colors = {
     clear: ['#fffba439', '#ffce6711', '#ffae3d00', '#32220c25'],
+    frost: ['#94fff940', '#b3fcff14', '#aec7ff00', '#1812526b'],
+    eclipse: ['#ff772e6b', '#ff842911', '#af273809', '#2d042c8b'],
     night: ['#97d5ff32', '#4b7ea808', '#1a0d3600', '#160f3855'],
     rain: ['#a4ceef33', '#49708f20', '#16264339', '#0e18486b'],
     snow: ['#f5fdff77', '#bce4ff3d', '#aacff82a', '#c8def860'],
@@ -45,7 +47,8 @@
     ctx.translate(Math.sin(time * .31) * 40, 0);
     ctx.transform(1, 0, -.53, 1, 0, 0);
     const sun = ctx.createLinearGradient(0, 0, 0, HEIGHT * .76);
-    const color = weather === 'blood' ? '#ff643c' : night ? '#a2d9ff' : '#fff7a9';
+    const color = weather === 'blood' || weather === 'eclipse' ? '#ff643c'
+      : night || weather === 'frost' ? '#a2d9ff' : '#fff7a9';
     sun.addColorStop(0, color + '42');
     sun.addColorStop(1, color + '00');
     ctx.fillStyle = sun;
@@ -81,7 +84,8 @@
   function drawMotes(ctx, weather, night, time) {
     const snowy = weather === 'snow';
     const fiery = weather === 'blood';
-    const color = snowy ? '#f4fdff' : fiery ? '#ff994b' : night ? '#f5ff94' : '#fff3ac';
+    const color = snowy ? '#f4fdff' : fiery ? '#ff994b'
+      : weather === 'frost' ? '#d7ffff' : night ? '#f5ff94' : '#fff3ac';
     const count = snowy ? particles.length : fiery ? 96 : 48;
     ctx.fillStyle = color;
     for (let i = 0; i < count; i++) {
@@ -92,7 +96,7 @@
       const radius = 1 + depth * 2.7;
       ctx.globalAlpha = (.59 + .4 * Math.sin(time * 2 + phase)) * (night || snowy ? .95 : .8);
       if (!snowy && depth > .62) {
-        glow(ctx, left, top, radius * 4, fiery ? '#ff692ebe' : '#fbff8b8c');
+        glow(ctx, left, top, radius * 4, fiery ? '#ff692ebe' : weather === 'frost' ? '#76f4ffbb' : '#fbff8b8c');
         ctx.fillStyle = color;
       }
       ctx.beginPath();
@@ -121,14 +125,15 @@
     ctx.restore();
   }
 
-  function drawAtmosphere(ctx, state, time) {
+  function drawAtmosphere(ctx, state, time, act = 1) {
     const night = state.phase !== 'day';
     const seconds = time / (night ? 2400 : 1000);
     const weather = state.weather || 'clear';
     ctx.save();
-    drawLight(ctx, weather, night, seconds);
+    const light = [null, 'clear', 'frost', 'eclipse'][act];
+    drawLight(ctx, weather === 'clear' ? light : weather, night, seconds);
     if (weather === 'rain') drawRain(ctx, seconds);
-    else drawMotes(ctx, weather, night, seconds);
+    else drawMotes(ctx, weather === 'clear' ? (act === 3 ? 'blood' : light) : weather, night, seconds);
     ctx.restore();
     for (const enemy of state.enemies) {
       if (enemy.kind === 'warden') drawWardenSeal(ctx, enemy, seconds);

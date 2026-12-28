@@ -55,15 +55,15 @@
     ctx.restore();
   }
 
-  function air(ctx, state, time) {
+  function air(ctx, state, time, act) {
     const t = time / 1000;
     ctx.save();
-    if (state.weather === "clear" && state.phase === "day") {
+    if (act === 1 && state.weather === "clear" && state.phase === "day") {
       sunbeams(ctx, t);
       if (!reduced.matches) hawks(ctx, t);
     }
     const night = state.phase === "night";
-    const tint = state.bloodMoon ? "#ff5730" : night ? "#8ffce5" : "#ffe791";
+    const tint = state.bloodMoon || act === 3 ? "#ff5730" : act === 2 ? "#abfbff" : night ? "#8ffce5" : "#ffe791";
     for (const mote of pollen) {
       const a = t * mote.speed + mote.phase;
       const intensity = Math.max(0, Math.sin(a));
@@ -103,8 +103,8 @@
     ctx.restore();
   }
 
-  function watchLight(ctx, state, time, camera) {
-    air(ctx, state, time);
+  function watchLight(ctx, state, time, camera, act = 1) {
+    air(ctx, state, time, act);
     twilight(ctx, state, time);
     const { x, y, width, height } = camera;
     ctx.save();

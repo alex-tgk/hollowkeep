@@ -1,0 +1,85 @@
+body { --realm: #91e2be; }
+body[data-act="2"] { --realm: #90dfff; }
+body[data-act="3"] { --realm: #ffa982; }
+#campaign-track {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px 5px;
+  color: var(--realm);
+  font: 600 .88rem Georgia, serif;
+}
+#siege { font: 500 .72rem system-ui, sans-serif; color: #cbd4e4; }
+.boss #siege { color: #ffab8d; }
+#campaign-track div {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 9px repeat(4, 1fr) 9px;
+  align-items: center;
+  gap: 5px;
+}
+#campaign-track i { height: 4px; border-radius: 1px; background: #485973; }
+#campaign-track i:nth-child(5n) { width: 7px; height: 7px; transform: rotate(45deg); outline: 1px solid #eab988; }
+#campaign-track .won { background: var(--realm); }
+#campaign-track .here { background: #fff1b5; box-shadow: 0 0 6px #ffe092; }
+#spell-charge { display: flex; align-items: center; gap: 8px; color: var(--realm); font-size: .87rem; }
+#charge-meter { flex: 1; width: 0; accent-color: var(--realm); }
+#relic-strip { max-width: 19vw; flex-wrap: nowrap; overflow: hidden; }
+#relic-strip span { flex-shrink: 0; }
+#council {
+  max-height: 91svh;
+  overflow: auto;
+  background: radial-gradient(ellipse at top, #293d52, #0a1423 72%);
+  box-shadow: inset 0 0 0 4px #0d1824, inset 0 0 0 5px #aa8956, 0 24px 90px #0009;
+}
+#council::backdrop { background: #060e19c9; backdrop-filter: blur(4px); }
+#council-realm { color: var(--realm); font: 650 .76rem system-ui, sans-serif; text-transform: uppercase; letter-spacing: .13em; margin-bottom: 10px; }
+#council.evolve { width: min(745px, 94vw); text-align: center; }
+#council.evolve h2 { font: 600 clamp(1.65rem, 3.5vw, 2.5rem) Georgia, serif; color: var(--gold); }
+#council-realm canvas, #blueprints canvas { display: block; margin: 0 auto 4px; width: min(92%, 210px); }
+#blueprints [data-form] {
+  --light: #e8a35250;
+  background: radial-gradient(ellipse at 50% 28%, var(--light), transparent 60%), #0b1424;
+  border: 1px solid #926f43;
+  border-radius: 6px;
+  text-align: center;
+}
+#blueprints [data-form="bastion"] { --light: #3cbef350; border-color: #447a9c; }
+#blueprints [data-form] small { display: block; padding-top: .8em; margin-top: .85em; color: #ffdaa3; border-top: 1px solid var(--light); }
+#blueprints [data-form="bastion"] :is(strong, small) { color: #95e5ff; }
+#blueprints button:hover { border-color: var(--gold); box-shadow: inset 0 0 18px #ffcc7333; }
+@media (max-width: 600px), (max-height: 640px) {
+  #council { padding: 16px; }
+  #blueprints canvas, #council-realm canvas { width: 120px; }
+  #blueprints [data-form] { font-size: .84rem; padding: 10px; }
+}
+
+
+#route-meter > div { display: grid; justify-items: center; }
+#route-meter .flight:not(.gain, .danger), #air-guide { color: #e3bcff; }
+#route-meter .flight::before, #air-guide::before {
+  content: "";
+  display: inline-block;
+  width: 1.45em;
+  height: .9em;
+  background: #e3bcff;
+  margin-right: .4em;
+  vertical-align: -.06em;
+  clip-path: polygon(0 0, 39% 20%, 50% 48%, 61% 20%, 100% 0, 83% 49%, 68% 54%, 50% 95%, 32% 54%, 17% 49%);
+}
+#air-guide { margin-top: 5px; }
+@media (max-width: 650px) {
+  #route-meter > div { flex: 1; }
+}
+
+@media (min-width: 841px) {
+  .command-panel :is(#start-night, #pause) {
+    box-shadow: 0 18px 0 5px #101a2b, 0 -6px 12px #101a2b;
+  }
+}
+@media (min-width: 841px) and (max-aspect-ratio: 2/1) {
+  .board-column:has(#route-meter:not([hidden]) .flight) #map-viewport {
+    max-height: calc(var(--map-height) - 19px);
+  }
+}

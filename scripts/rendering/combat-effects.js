@@ -2,7 +2,7 @@
   'use strict';
 
   const { TILE, WIDTH, ellipse, polygon, strokePath, painting, magic,
-    drawProjectile, drawBlast, drawLightning, drawImpact, drawKill } = window.FortRendering;
+    signature, freeze, drawTowerStrike, drawProjectile, drawBlast, drawLightning, drawImpact, drawKill } = window.FortRendering;
   const { halo, glint, ring, reduced, colors } = magic;
   const pelts = {
     prowler: { size: 61, color: '#c37aff' },
@@ -90,6 +90,13 @@
     const radius = heavy ? 22 : kind === 'warden' ? 35 : 16;
     halo(ctx, x - face * 5, y + 6, radius * 1.8 + bob, '#080917', 12 + bob);
     ellipse(ctx, x, y + 6, radius, 6, '#09071996');
+    if (enemy.poisoned) {
+      ring(ctx, x, y + 8, radius + 6, colors.venom, 2.5, .45);
+      for (const side of [-1, 1]) {
+        const lift = (time / 36 + enemy.id + side * 9) % 31;
+        ellipse(ctx, x + side * (radius + bob), y - lift, 3, 3, colors.venom);
+      }
+    }
     if (enemy.slowed) {
       ring(ctx, x, y + 4, radius + 4, '#8deaff', 2, 0.5);
       for (const [dx, dy] of [[-12,5],[9,11],[4,2]]) {
@@ -115,6 +122,8 @@
   }
 
   const renderers = {
+    freeze, blizzard: signature, tempest: signature,
+    prism: drawTowerStrike, cannon: drawTowerStrike, flak: drawTowerStrike,
     bolt: drawProjectile, ember: drawProjectile, lightning: drawLightning,
     shatter: drawBlast, hit: drawImpact, kill: drawKill
   };

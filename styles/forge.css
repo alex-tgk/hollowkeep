@@ -1,0 +1,163 @@
+#stockpile, .ore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+#stockpile {
+  color: var(--gold);
+  background: #0c1826;
+  padding-inline: 10px;
+  gap: 10px;
+}
+.mineral { width: 21px; height: 21px; }
+.ore { font-variant-numeric: tabular-nums; font-size: .91rem; font-weight: 650; }
+#build-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#build-tools .tool { padding-block: 3px; }
+#build-tools .tool-copy strong { font-size: clamp(.71rem, .74vw, .86rem); }
+#build-tools .tool-cost { right: 4px; top: 3px; font-size: .74rem; }
+#build-tools .tool-cost::before { display: none; }
+#build-tools .tool-icon { width: 41px; }
+#tool-info { min-height: 2.8em; }
+#forge {
+  width: min(860px, 95vw);
+  max-height: 92svh;
+  padding: clamp(16px, 2.2vw, 32px);
+  border: 1px solid #cea569;
+  border-radius: 11px;
+  background: radial-gradient(ellipse at top, #253d50, #0c1625 70%);
+  color: var(--ink);
+  box-shadow: 0 0 0 4px #081121, inset 0 0 0 4px #0b1725, inset 0 0 0 5px #c398515e, 0 12px 80px #010408;
+}
+#forge::backdrop { background: #040912b8; backdrop-filter: blur(4px); }
+#forge header { display: flex; gap: 8px; align-items: center; }
+#forge-title { margin-right: auto; font: 500 clamp(1.65rem, 3.25vw, 2.5rem) Georgia, serif; }
+#forge-body { display: grid; gap: 14px; margin-top: 1em; }
+#forge-body p { font: 400 .92rem/1.45 system-ui, sans-serif; color: #d5e0ec; }
+#forge-body small { font: 400 .82rem/1.45 system-ui, sans-serif; color: #c1d1e8; }
+#forge-body strong { font: 600 1.17rem Georgia, serif; color: var(--gold); }
+#forge-body canvas:not(.mineral) {
+  display: block;
+  width: 90px;
+  height: auto;
+  filter: drop-shadow(0 3px 5px #0305159e);
+}
+.forge-stock, .tower-catalog, .forge-paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.forge-stock {
+  gap: 1px;
+  background: #364051;
+  border: 1px solid #364051;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.forge-stock > div {
+  background: #0b1524;
+  padding: 10px;
+  text-align: center;
+}
+.forge-stock small { display: block; }
+.tower-catalog button, .forge-paths > *, .forge-current {
+  border: 1px solid #515b6c;
+  border-radius: 6px;
+  color: var(--ink);
+  background: radial-gradient(ellipse at top left, #20364a, #101b2b 78%);
+}
+#forge-body button:enabled:hover { border-color: var(--gold); }
+.tower-catalog button {
+  text-align: left;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 30% 1fr;
+  padding: 9px;
+  gap: 4px 10px;
+}
+#forge-body .tower-catalog canvas { width: 100%; grid-row: span 2; }
+#forge-body .tower-catalog small { display: block; font-size: .77rem; margin-top: 3px; }
+.tower-catalog button > span { color: #efc492; font-size: .76rem; }
+.forge-current, .forge-paths > * {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 15px;
+}
+.forge-current { background: linear-gradient(125deg, #354d50, #122034 55%); }
+.forge-current > div { flex: 1; }
+.forge-current button { padding: 12px; border-color: #9c7541; background: linear-gradient(#473521,#2b211d); }
+.forge-current button small { display: block; margin-top: 5px; }
+.forge-current p, .forge-paths p { margin-block: 5px; }
+.forge-paths { grid-template-columns: 1fr 1fr; }
+.forge-paths > :first-child { background: radial-gradient(ellipse at left, #46382c, #151e2e); }
+.forge-paths > :last-child { background: radial-gradient(ellipse at left, #253e52, #151e2e); }
+.forge-paths button:disabled { opacity: 1; }
+.forge-paths .affordable { border-color: #c9a05a; box-shadow: inset 0 0 18px #ffce7630; }
+.forge-rank { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#forge-body .forge-rank canvas { width: 56px; }
+#forge-body .forge-rank:disabled { opacity: .72; }
+.forge-paths .bound { border-color: #80eed7; box-shadow: inset 0 0 16px #3bdeb52b; }
+.forge-paths .sealed { opacity: .6; }
+.forge-paths .ore { font-size: .82rem; }
+@media (min-width: 1550px) {
+  #stockpile { margin-inline: -1.3vw; }
+}
+@media (min-width: 841px) and (max-height: 850px) {
+  #build-tools .tool-icon { width: 32px; }
+  #build-tools .tool { padding-block: 2px; }
+  #build-tools { gap: 3px; }
+  #tool-info { min-height: 0; }
+  .command-panel { gap: 5px; }
+}
+@media (min-width: 841px) and (max-width: 1140px) {
+  #stockpile { gap: 4px; padding: 6px; font-size: .76rem; }
+  .hud h1 svg { display: none; }
+  .hud { gap: 3px; padding-inline: 6px; }
+  .hud .resource { gap: 1px; font-size: .78rem; }
+  .hud .resource img { width: 26px; }
+  .hud #speed-controls button { padding-inline: 4px; }
+}
+@media (max-width: 840px) {
+  #stockpile { order: 1; }
+  #build-tools .tool-icon { width: 38px; }
+  .tower-catalog { grid-template-columns: 1fr 1fr; }
+  .forge-current { flex-wrap: wrap; }
+  .forge-current button { flex-basis: 100%; }
+  .forge-paths > * { flex-direction: column; align-items: center; text-align: center; }
+}
+@media (max-width: 600px) {
+  #stockpile { order: 4; width: 100%; padding: 4px 8px; gap: 7vw; }
+  #forge-body { gap: 10px; }
+  #forge-body .tower-catalog canvas { width: 54px; }
+  .tower-catalog { grid-template-columns: 1fr; gap: 5px; }
+  .tower-catalog button { grid-template-columns: 55px 1fr auto; padding: 6px; }
+  #forge-body .tower-catalog canvas { grid-row: auto; }
+  #forge-body canvas:not(.mineral) { width: 66px; }
+  #forge-body p, #forge-body small { font-size: .81rem; }
+  .forge-stock > div { padding: 6px 2px; }
+  .forge-stock .ore { font-size: .8rem; gap: 1px; }
+  .forge-paths { grid-template-columns: 1fr; }
+  .forge-current, .forge-paths > * { padding: 9px; gap: 9px; flex-direction: row; text-align: left; }
+  #forge header { flex-wrap: wrap; }
+  #forge header button { font-size: .75rem; }
+}
+
+#build-tools .tool > .ore {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  gap: 0;
+  font-size: .71rem;
+  line-height: 1;
+  text-shadow: 0 1px 3px #000;
+}
+#build-tools .tool .mineral { width: 14px; height: 15px; }
+#build-tools .unfunded .tool-icon, #forge-body .unfunded > canvas:not(.mineral) {
+  filter: grayscale(.75) brightness(.4);
+}
+#build-tools .unfunded { background-color: #0b111d; border-color: #333c4c; }
+#build-tools .unfunded strong { color: #b0bdcf; }
+#build-tools .short { text-decoration: underline dotted #ff9375 2px; text-underline-offset: 2px; }
+#build-tools .unfunded:hover { border-color: #c19270; }

@@ -80,6 +80,23 @@
     ellipse(ctx, 0, 11, 51, 18, "#040c1acc");
     // Reveal the tile behind the keep when placing a structure there.
     if (hover?.row === beacon.row - 1 && hover.col === beacon.col) ctx.globalAlpha = .34;
+    if (standing && state.fortress) {
+      const occupied = (col, row) => {
+        const tile = row * window.FortCore.COLS + col;
+        return structures.has(tile) || walls.get(tile)?.hp > 0;
+      };
+      const sides = [beacon.col - 1, beacon.col + 1];
+      const crowded = sides.some(col => occupied(col, beacon.row) || occupied(col, beacon.row - 1));
+      const distant = [beacon.col, ...sides].some(col => occupied(col, beacon.row - 2));
+      const scale = compact ? .5 : crowded ? .62 : distant ? .78 : 1.02;
+      if (hover && Math.abs(hover.col - beacon.col) <= 1 &&
+          hover.row <= beacon.row && hover.row >= beacon.row - 2) ctx.globalAlpha = .34;
+      ctx.translate(0, 28);
+      ctx.scale(scale, scale);
+      window.FortRendering.castle(ctx, state.fortress, state.wave >= 21, t, state.fortressCharge);
+      ctx.restore();
+      return;
+    }
     const size = compact ? 78 : 115;
     if (sprite) paintSprite(ctx, sprite, 0, 28, size, standing ? size : 62);
     else glow(ctx, 0, 0, 50, "#ffffbc");

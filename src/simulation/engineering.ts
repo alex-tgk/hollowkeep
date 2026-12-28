@@ -1,5 +1,7 @@
 import { BEACON_CELL, inBounds, indexOf } from "./cells.ts";
 import type { BuildHistoryEntry, BuildKind, BuildTool, GameState, Structure, Wall } from "./model.ts";
+import { constructionCost, MATERIALS } from "./materials.ts";
+import { PATHS } from "./paths.ts";
 import { BUILD_ITEMS, SPAWNS } from "./rules.ts";
 
 export const UPGRADE_COSTS = [6, 10];
@@ -30,9 +32,12 @@ function isWall(kind: BuildKind): kind is Wall["kind"] {
 }
 
 export function createEngineering(state: GameState) {
+  function canEdit(col: number, row: number) {
+    return state.phase === "day" && Number.isInteger(col) && Number.isInteger(row) && inBounds(col, row);
+  }
+
   function buildPlan(col: number, row: number, tool: BuildTool): BuildPlan | null {
-    if (state.phase !== "day" || !Number.isInteger(col) || !Number.isInteger(row) ||
-        !inBounds(col, row)) return null;
+    if (!canEdit(col, row)) return null;
     const index = indexOf(col, row);
     if (state.terrain.has(index)) return null;
     const structure = state.structures.get(index);
@@ -56,7 +61,6 @@ export function createEngineering(state: GameState) {
       const built = [...state.structures.values()].filter(structure => structure.kind === tool);
       if (built.length >= item.limit) return null;
     }
-    if (item.spacing && !hasRoomForTower(col, row, item.spacing)) return null;
     return { action: "place", kind: tool, cost: item.cost };
   }
 
@@ -64,18 +68,10 @@ export function createEngineering(state: GameState) {
     return buildPlan(col, row, tool)?.cost ?? null;
   }
 
-  function hasRoomForTower(col: number, row: number, spacing: number) {
-    for (const structure of state.structures.values()) {
-      if (structure.kind === "tower" && Math.hypot(col - structure.col, row - structure.row) < spacing) {
-        return false;
-      }
-    }
-    return true;
-  }
-
   function canBuild(col: number, row: number, tool: BuildTool = "wall") {
-    const cost = buildCost(col, row, tool);
-    return cost !== null && state.wood >= cost;
+    const plan = buildPlan(col, row, tool);
+    return !!plan && state.wood >= plan.cost &&
+      (plan.action !== "place" || !constructionCost(state, plan.kind)?.missing);
   }
 
   function build(col: number, row: number, tool: BuildTool = "wall", history: BuildHistoryEntry[] = []) {
@@ -87,11 +83,18 @@ export function createEngineering(state: GameState) {
       return false;
     }
     const index = indexOf(col, row);
+    const recipe = plan.action === "place" ? constructionCost(state, kind) : undefined;
+    if (recipe?.missing) {
+      state.notice = `Need ${recipe.missing} more ${MATERIALS[recipe.material].label}.`;
+      return false;
+    }
     const { label } = BUILD_ITEMS[kind];
     // Restoring the map also restores firing order after a salvage is undone.
     const structures = isWall(kind) ? null : new Map(state.structures);
     if (!history.length) state.buildHistory.push(history);
-    history.push({ index, wall: state.walls.get(index), structures, cost });
+    const materials = recipe ? { ...state.materials } : undefined;
+    history.push({ index, wall: state.walls.get(index), structures, cost, materials });
+    if (recipe) state.materials[recipe.material] -= recipe.amount;
     state.wood -= cost;
     if (plan.action === "salvage") {
       if (isWall(kind)) state.walls.delete(index);
@@ -113,22 +116,45 @@ export function createEngineering(state: GameState) {
     return true;
   }
 
+  function specialize(col: number, row: number, path: "a" | "b"): boolean {
+    if (!canEdit(col, row) || (path !== "a" && path !== "b")) return false;
+    const index = indexOf(col, row);
+    const structure = state.structures.get(index);
+    if (!structure || structure.kind === "mill" || structure.path) return false;
+    const { label, cost, material } = PATHS[structure.kind][path];
+    if (state.materials[material] < cost) {
+      state.notice = `Not enough ${material}.`;
+      return false;
+    }
+
+    state.buildHistory.push([{
+      index, wall: state.walls.get(index), structures: new Map(state.structures),
+      cost: 0, materials: { ...state.materials }
+    }]);
+    state.materials[material] -= cost;
+    state.structures.set(index, { ...structure, path });
+    state.notice = `${BUILD_ITEMS[structure.kind].label} specialized: ${label}.`;
+    return true;
+  }
+
   function undoBuild() {
     if (state.phase !== "day") return false;
     const history = state.buildHistory.pop();
     if (!history) return false;
     let cost = 0;
     for (const change of history.reverse()) {
-      const { index, wall, structures } = change;
+      const { index, wall, structures, materials } = change;
       if (structures) state.structures = structures;
+      if (materials) Object.assign(state.materials, materials);
       if (wall) state.walls.set(index, wall);
       else state.walls.delete(index);
       cost += change.cost;
     }
     state.wood += cost;
-    state.notice = cost <= 0 ? "Salvage undone." : `Returned ${cost} timber.`;
+    if (history[0].materials) state.notice = cost ? "Timber and materials returned." : "Specialization undone.";
+    else state.notice = cost <= 0 ? "Salvage undone." : `Returned ${cost} timber.`;
     return true;
   }
 
-  return { buildCost, canBuild, build, undoBuild };
+  return { buildCost, canBuild, build, specialize, undoBuild };
 }

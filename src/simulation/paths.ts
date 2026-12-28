@@ -1,0 +1,70 @@
+import { BUILD_ITEMS } from "./rules.ts";
+import type { GameState, Material, Structure } from "./model.ts";
+
+export type TowerKind = Exclude<Structure["kind"], "mill">;
+export interface PathOption {
+  label: string;
+  info: string;
+  material: Material;
+  cost: number;
+}
+
+export const PATHS: Record<TowerKind, Record<"a" | "b", PathOption>> = {
+  tower: {
+    a: { label: "Longbow", info: "+1 range and +25% bolt damage.", material: "iron", cost: 2 },
+    b: { label: "Quickdraw", info: "Fire 50% faster.", material: "fang", cost: 5 }
+  },
+  frost: {
+    a: { label: "Snowfield", info: "+1.25 ward radius.", material: "iron", cost: 3 },
+    b: { label: "Brittle Ice", info: "Catch flyers in any power. Foes inside take +15% weapon damage.", material: "aether", cost: 2 }
+  },
+  ember: {
+    a: { label: "Firestorm", info: "+0.8 blast radius.", material: "aether", cost: 2 },
+    b: { label: "White Heat", info: "Deal +75% damage to the main target.", material: "fang", cost: 4 }
+  },
+  storm: {
+    a: { label: "Conduit", info: "Chain to five enemies instead of three.", material: "aether", cost: 2 },
+    b: { label: "Overload", info: "First two strikes deal +75% damage.", material: "iron", cost: 3 }
+  },
+  cannon: {
+    a: { label: "Sunder", info: "Blast strips March Guard before damage.", material: "iron", cost: 4 },
+    b: { label: "Salvo", info: "Reload 50% faster.", material: "fang", cost: 6 }
+  },
+  venom: {
+    a: { label: "Contagion", info: "Spread poison to two more foes within 1.5 tiles.", material: "fang", cost: 5 },
+    b: { label: "Nightshade", info: "Poison lasts six seconds instead of three.", material: "aether", cost: 2 }
+  },
+  prism: {
+    a: { label: "Sun Lance", info: "Beam gains +100% per pulse up to 5× damage.", material: "iron", cost: 4 },
+    b: { label: "Refraction", info: "Split a second beam for 60% of charged damage.", material: "aether", cost: 3 }
+  },
+  sky: {
+    a: { label: "Horizon", info: "+1 range and +50% damage to ground foes.", material: "fang", cost: 4 },
+    b: { label: "Starburst", info: "Air hits splash 60% damage to flyers within 1.5 tiles.", material: "iron", cost: 2 }
+  },
+  repeater: {
+    a: { label: "Deadeye", info: "Every fourth shot deals triple damage.", material: "iron", cost: 3 },
+    b: { label: "Twinshot", info: "Shoot a second target for 70% damage.", material: "fang", cost: 4 }
+  }
+};
+
+// Permanent stats for the inspector and combat. Conditional hits (e.g. sky
+// vs. flyers) and temporary cooldown bonuses are resolved on the battlefield.
+export function towerStats(structure: Structure, state: GameState) {
+  const { kind, level, path } = structure;
+  if (kind === "mill") return { range: 0, damage: 0, interval: 0 };
+  const item = BUILD_ITEMS[kind];
+  const bonus = (level - 1) * 0.5;
+  let range = item.range + bonus;
+  let damage = (item.damage ?? 0) * (1 + bonus);
+  let interval = item.interval ?? 0;
+  if (kind === "tower" && state.research.has("eagle")) range += 1.5;
+  if (path === "a") {
+    if (kind === "tower" || kind === "sky") range += 1;
+    if (kind === "tower") damage *= 1.25;
+    if (kind === "frost") range += 1.25;
+  }
+  if (path === "b" && (kind === "tower" || kind === "cannon")) interval /= 1.5;
+  if (level === 3 && state.research.has("temper")) interval /= 1.1;
+  return { range, damage, interval };
+}

@@ -1,7 +1,8 @@
 (() => {
   'use strict';
 
-  const { COLS, TILE, WIDTH, ellipse, glow, polygon, strokePath } = window.FortRendering;
+  const { COLS, TILE, WIDTH, HEIGHT, ellipse, glow, polygon, strokePath } = window.FortRendering;
+  const { blocksTravel } = window.FortSimulation;
   const lanes = {
     Southeast: { title: 'SE', color: '#ffc44f', rim: '#ff7334', light: '#fff5bf' },
     Northeast: { title: 'NE', color: '#66e0eb', rim: '#298bcb', light: '#caffff' },
@@ -67,13 +68,70 @@
     ctx.restore();
   }
 
+  function wings(ctx, flap = 0) {
+    for (const sign of [-1, 1]) {
+      const span = sign * (17 + flap);
+      polygon(ctx, [[9,0],[-13,span],[-10,sign*7],[-16,sign*7],[-5,0]],
+        '#bc90ff', '#2a1553', 2.4);
+      strokePath(ctx, [[7,0],[-10,span*.8]], '#fff2ff', 2.6);
+    }
+    polygon(ctx, [[-6,-4],[15,0],[-6,4],[-2,0]], '#fffaff', '#49206c', 1.5);
+  }
+
+  // Keep the dashed flight line in the same tile, but clear of the road
+  // centerline even when both routes round the same corner. Draw it above
+  // palisades: a Wisp can fly over them without needing a breach.
+  function drawFlightRoutes(ctx, routes, time) {
+    const marked = new Set();
+    ctx.save();
+    ctx.translate(-16, -16);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const { flying, points } of routes) {
+      if (!flying || points.length < 2) continue;
+      // Trace backwards so lanes that merge share a single marching pattern.
+      const trail = points.slice().reverse();
+      const path = trace(trail);
+      ctx.save();
+      const end = trail[0];
+      ctx.beginPath();
+      ctx.rect(0, 0, WIDTH+32, HEIGHT+32);
+      ctx.moveTo(end.x*TILE+80, end.y*TILE+16);
+      ctx.arc(end.x*TILE+16, end.y*TILE+16, 64, 0, Math.PI*2);
+      ctx.clip('evenodd');
+      for (const [size, color] of [[12,'#2613419c'],[7,'#b66dff'],[3.5,'#fff0ff']]) {
+        ctx.setLineDash(size === 12 ? [] : [16,13]);
+        ctx.lineDashOffset = time / 26;
+        ctx.lineWidth = size;
+        ctx.strokeStyle = color;
+        ctx.stroke(path);
+      }
+      ctx.setLineDash([]);
+      for (let i = 3; i < trail.length; i += 4) {
+        const a = trail[i], b = trail[i-1];
+        const x = (a.x+b.x) * TILE / 2, y = (a.y+b.y) * TILE / 2;
+        const key = y * WIDTH + x;
+        if (marked.has(key)) continue;
+        marked.add(key);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.atan2(b.y-a.y, b.x-a.x));
+        glow(ctx, 0, 0, 30, '#b758ffcd');
+        wings(ctx, 2 * Math.sin(time/220+i));
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   function drawBreachWarnings(ctx, routes, walls, time) {
     const marked = new Set();
-    for (const { points, breaches } of routes ?? []) {
+    for (const { points, breaches, flying } of routes ?? []) {
       if (!breaches) continue;
       for (const { x, y } of points) {
         const key = Math.floor(y) * COLS + Math.floor(x);
-        if (!walls.get(key)?.hp || marked.has(key)) continue;
+        if (marked.has(key) || !blocksTravel(walls.get(key), flying)) continue;
         marked.add(key);
         ctx.save();
         ctx.translate(x * TILE, y * TILE);
@@ -111,7 +169,7 @@
   function drawApproaches(ctx, approaches, time, night, scale) {
     const density = Math.min(2, window.devicePixelRatio || 1);
     const badge = Math.min(1.85, Math.max(1, .42 * density / scale));
-    for (const { col, row, count, label } of approaches ?? []) {
+    for (const { col, row, count, airCount = 0, label } of approaches ?? []) {
       const lane = lanes[label] ?? lanes.Southeast;
       const x = (col + .5) * TILE;
       const y = (row + .5) * TILE;
@@ -119,12 +177,16 @@
       ctx.translate(x, y);
       drawPortal(ctx, lane, time);
       if (!night) {
-        const title = lane.title + ' · ' + count;
+        const title = lane.title + ' · ' + (count - airCount);
         ctx.font = 'bold 29px system-ui, sans-serif';
-        const w = ctx.measureText(title).width / 2 + 11;
+        const airWidth = airCount ? 51 + ctx.measureText(String(airCount)).width : 0;
+        const w = (ctx.measureText(title).width + airWidth) / 2 + 11;
         // Pin labels to the map edge, not across the incoming road.
         const edge = (w + 7) * badge;
-        if (row === 0) ctx.translate(-edge - 40, Math.max(0, 25 * badge - y));
+        if (airCount) {
+          // Leave room for the air lane to skim either border.
+          ctx.translate(col === 0 ? edge + 14 : WIDTH - x - edge, 48 + 22 * badge);
+        } else if (row === 0) ctx.translate(-edge - 40, Math.max(0, 25 * badge - y));
         else ctx.translate(Math.max(edge - x, Math.min(0, WIDTH - x - edge)), (col === 0 ? 1 : -1) * (45 + 22 * badge));
         ctx.scale(badge, badge);
         polygon(ctx, [[-w-4,0],[-w,-22],[w,-22],[w+4,0],[w,22],[-w,22]],
@@ -132,11 +194,19 @@
         ctx.fillStyle = lane.light;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(title, 0, 1);
+        ctx.fillText(title, -airWidth/2, 1);
+        if (airCount) {
+          ctx.fillStyle = '#e6bcff';
+          ctx.textAlign = 'right';
+          ctx.fillText(airCount, w-10, 1);
+          ctx.translate(w-airWidth+17, 0);
+          ctx.rotate(-Math.PI/2);
+          wings(ctx);
+        }
       }
       ctx.restore();
     }
   }
 
-  Object.assign(window.FortRendering, { drawApproaches, drawRoutes, drawBreachWarnings });
+  Object.assign(window.FortRendering, { drawApproaches, drawRoutes, drawFlightRoutes, drawBreachWarnings });
 })();

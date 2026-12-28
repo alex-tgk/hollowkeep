@@ -50,8 +50,9 @@
     elements["loss-panel"].hidden = !lost;
     elements["board-help"].hidden = !day;
     board.tabIndex = day ? 0 : -1;
+    const loot = day && state.report ? window.FortMaterials.list(state.report.drops) : "";
     write("phase-copy", day
-      ? opening ? "" : `Dawn harvest: +${state.lastReward} timber.`
+      ? opening ? "" : [`Dawn: +${state.lastReward} timber`, loot].filter(Boolean).join(" · ")
       : lost ? "The beacon has fallen." : "Your defenses fire automatically.");
     orders.updatePhase();
     refreshForecast();
@@ -66,7 +67,9 @@
   function refreshForecast() {
     write("enemy-warnings", state.forecast.map(enemy => enemy.warning).filter(Boolean).join(" "));
     write("enemy-forecast", state.forecast.map(({ label, count }) => `${count} × ${label}`).join(" · "));
-    write("lane-forecast", state.approaches.map(({ label, count }) => `${label} ${count}`).join(" · "));
+    write("lane-forecast", state.approaches.map(({ label, count, airCount }) =>
+      `${label} ${count}` + (airCount ? ` (${airCount} air)` : "")).join(" · "));
+    elements["air-guide"].hidden = !state.approaches.some(lane => lane.airCount);
   }
 
   function updateHud() {
@@ -76,6 +79,8 @@
     }
     const health = Math.ceil(100 * state.beacon.hp / BEACON_HP);
     orders.update();
+    forge.counter();
+    construction.update();
     write("timber-value", state.wood);
     elements.undo.disabled = !state.buildHistory.length;
     write("beacon-value", `${health}%`);
@@ -90,25 +95,7 @@
     }
   }
 
-  let lastRoutes;
-  function updateRoutes(routes) {
-    const meter = elements["route-meter"];
-    meter.hidden = state.phase !== "day" || !state.showRoutes;
-    if (meter.hidden || routes === lastRoutes) return;
-    lastRoutes = routes;
-    const lanes = routes.map(({ label, distance, breaches, bends }, i) => {
-      const lane = document.createElement("span");
-      const delta = distance - state.routes[i].distance;
-      const change = delta ? ` (${delta > 0 ? "+" : ""}${delta})` : "";
-      const turns = bends.length === 1 ? "1 bend" : `${bends.length} bends`;
-      const status = breaches ? "Breach!" : turns;
-      lane.textContent = `${label} · ${distance}${change} tiles · ${status}`;
-      lane.title = "Bends beside walls strip March Guard from night 3. Four bends remove it.";
-      lane.className = breaches || delta < 0 ? "danger" : delta > 0 ? "gain" : "";
-      return lane;
-    });
-    meter.replaceChildren(...lanes);
-  }
+  const updateRoutes = window.FortRouteMeter.create(state, elements["route-meter"]);
 
   function selectSpeed(value) {
     speed = value;
@@ -121,12 +108,14 @@
     button.addEventListener("click", () => selectSpeed(Number(button.dataset.speed)));
   }
 
-  const construction = createConstruction(board, elements["build-tools"], game, message => {
+  function giveFeedback(message) {
     feedback = message;
     updateHud();
-  });
+  }
+  const forge = window.FortForge.create(game, elements, giveFeedback);
+  const construction = createConstruction(board, elements["build-tools"], game, giveFeedback, forge.inspect);
 
-  const tutorial = window.FortTutorial.create(game, elements);
+  const tutorial = window.FortTutorial.create(game, elements, construction);
   elements["start-night"].addEventListener("click", () => {
     if (state.offers.length) return expedition.showVault();
     if (state.choices.length) return orders.showCouncil();
@@ -153,11 +142,12 @@
     }
   });
   document.addEventListener("keydown", event => {
-    if (elements.launcher.open || elements.vault.open || elements.council.open || event.defaultPrevented || event.repeat || event.isComposing || event.altKey ||
+    if (elements.briefing.open || elements.forge.open || elements.launcher.open || elements.vault.open || elements.council.open || event.defaultPrevented || event.repeat || event.isComposing || event.altKey ||
         event.ctrlKey || event.metaKey || event.shiftKey || event.target.isContentEditable ||
         event.target.matches?.("input, textarea, select") || state.phase === "lost") return;
     const key = event.key.toLowerCase();
     if (key === "n" && state.phase === "day") elements["start-night"].click();
+    else if (key === "k") elements.stockpile.click();
     else if (key === "l") expedition.showVault();
     else if (key === "h" && state.phase === "day") elements["blood-moon"].click();
     else if (key === "q") elements.zoom.click();
@@ -171,7 +161,7 @@
   function restart(date = "", difficulty = state.difficulty, guided = false) {
     tutorial.stop();
     setPaused(false);
-    expedition.reset(date, difficulty, guided ? 42 : undefined);
+    expedition.reset(date, difficulty);
     write("difficulty", window.FortCore.DIFFICULTIES[difficulty].label);
     window.FortViewport.centerFort();
     previousPhase = undefined;
@@ -193,7 +183,7 @@
     }
     const dt = previousTime === undefined ? 0 : Math.min((time - previousTime) / 1000, 0.1);
     const phase = state.phase;
-    const elapsed = paused || elements.council.open || elements.vault.open ? 0 : phase === "night" ? dt * BASE_BATTLE_SPEED * speed : dt;
+    const elapsed = paused || elements.forge.open || elements.council.open || elements.vault.open ? 0 : phase === "night" ? dt * BASE_BATTLE_SPEED * speed : dt;
     game.step(elapsed);
     renderTime += elapsed * 1000;
     if (state.phase !== phase) feedback = null;

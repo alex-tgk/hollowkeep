@@ -1,0 +1,65 @@
+# Arsenal and campaign
+
+## Spend the spoils
+
+Open **Arsenal (k)** to preview every rank-one tower and both of its paths.
+The first number on a tower's left is the material price and the number on its
+right is timber. A dim icon means you are short of one or both. Select it to see
+the shortfall and where to find the required material.
+
+| Material | Drops on defeat |
+| --- | --- |
+| Iron | Brute +1, Breaker +2 |
+| Fang | Runner +2 |
+| Aether | Wisp +1, Herald +2, Warden +3 |
+
+Drops are automatic. Placing an advanced tower spends the recipe **each time**.
+Click a placed tower during the day, or use Upgrade (v), to open its forge.
+Timber raises its rank (u): II costs 6, III costs another 10. Bind one of two
+paths with (1) or (2) at any rank. The path costs materials separately; raising
+rank keeps it. Look for changes in the tower art, rank pips and A/B marks.
+
+| Tower | Timber | Also costs | A | B |
+| --- | ---: | --- | --- | --- |
+| Bolt (t) | 8 | — | Longbow: extra range and damage | Quickdraw: faster shots |
+| Frost (f) | 5 | — | Snowfield: wider slow | Brittle Ice: catches flyers and amplifies hits |
+| Ember (e) | 9 | — | Firestorm: wider blast | White Heat: heavier direct hit |
+| Repeater (x) | 8 | 4 Fang | Deadeye: triple every fourth shot | Twinshot: hit a second target |
+| Venom (o) | 9 | 16 Fang | Contagion: spread poison | Nightshade: longer poison |
+| Skywatch (y) | 9 | 8 Iron | Horizon: range and ground damage | Starburst: splash against flyers |
+| Siege Cannon (c) | 13 | 30 Iron | Sunder: remove March Guard | Salvo: faster reload |
+| Storm Spire (d) | 12 | 24 Aether | Conduit: arc to five enemies | Overload: heavier first two hits |
+| Prism (i) | 11 | 80 Aether | Sun Lance: stronger beam ramp | Refraction: split a second beam |
+
+Towers can stand side by side. Undo (z) restores the last daytime transaction,
+including materials. Salvage (s) returns half the timber rounded down, not the
+materials. At dusk the undo history clears. A new run starts with no materials.
+
+## Read the sky
+
+Paths (r) displays ground and air routes. Violet wing markers identify flyers.
+The route meter separates ground and air distance, including the change for a
+proposed build. Bulwarks (u) steer both. Wisps ignore wooden fences and terrain,
+so leave a gap in the stone where your Skywatch can cover it. Sealing off the
+beacon makes flyers breach stone. Preview a whole drag before spending timber.
+
+## The three realms
+
+| Nights | Realm | Boss nights | Reward |
+| --- | --- | --- | --- |
+| 1–10 | The Wildwood | 5 The Gatebreaker, 10 The Twin Kings | Choose your fortress at dawn |
+| 11–20 | Frostfall | 15 The Rime Court, 20 The Wild Hunt | The keep ascends and gains a signature attack |
+| 21–30 | Black Eclipse | 25 The Ashen Guard, 30 The Six Crowns | Victory and optional Endless siege |
+
+**Storm Citadel** relays lightning through up to three towers, including wards
+but not mills. Link them within 3.5 tiles of the previous relay, starting at
+the beacon. The daytime network preview shows which towers connect. Its
+signature **Tempest** hits all enemies in range for 180 base damage.
+
+**Frost Bastion** freezes ground enemies for 0.6 seconds at wall-side bends.
+Look for snowflakes on the path. Its signature **Blizzard** hits for 70 base
+damage and freezes for 1.25 seconds.
+
+Both signatures charge for eight seconds, wait for a target, then automatically
+hit everything within six tiles of the beacon. You can still place structures
+beside an expanded keep. Hover to see tiles behind its spires.

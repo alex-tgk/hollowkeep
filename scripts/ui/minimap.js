@@ -13,8 +13,10 @@
       ctx.fillStyle = colors[kind];
       ctx.fillRect(index % COLS, Math.floor(index / COLS), 1, 1);
     }
+    const routes = hover?.routes ?? state.routes;
     if (state.showRoutes) {
-      for (const route of hover?.routes ?? state.routes) {
+      for (const route of routes) {
+        if (route.flying) continue;
         ctx.strokeStyle = route.breaches ? "#fc8a66" : "#e9bb73";
         ctx.lineWidth = 0.55;
         ctx.beginPath();
@@ -28,6 +30,23 @@
     }
     ctx.fillStyle = "#86f6eb";
     for (const { col, row } of state.structures.values()) ctx.fillRect(col, row, 1, 1);
+    if (state.showRoutes) {
+      ctx.save();
+      ctx.setLineDash([.72,.5]);
+      ctx.translate(-.28,-.28);
+      for (const route of routes) {
+        if (!route.flying) continue;
+        ctx.beginPath();
+        for (const { x, y } of route.points) ctx.lineTo(x, y);
+        ctx.lineWidth = .58;
+        ctx.strokeStyle = "#321853";
+        ctx.stroke();
+        ctx.lineWidth = .32;
+        ctx.strokeStyle = route.breaches ? "#ffa5b0" : "#ecc4ff";
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     ctx.fillStyle = "#ff633e";
     for (const { x, y } of state.enemies) ctx.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
     ctx.fillStyle = "#ffe27a";

@@ -5,7 +5,20 @@
     const { DIFFICULTIES } = window.FortCore;
     const { launcher, difficulties } = elements;
     const resume = elements["resume-run"];
+    const tutorial = elements["show-tutorial"];
+    const playedKey = "hollowkeep.played";
     let selection;
+    let played = false;
+
+    // Include keeps played before this setting existed. The checkbox is an
+    // opt-in for one run, not a preference that should stick on replay.
+    for (const store of ["localStorage", "sessionStorage"]) {
+      try {
+        const storage = window[store];
+        played ||= storage.getItem(playedKey) === "1" ||
+          Object.keys(storage).some(key => key.startsWith("hollowkeep.unlock."));
+      } catch { /* Private browsing can deny access to storage. */ }
+    }
 
     function select(level) {
       const { strength, timber } = DIFFICULTIES[level];
@@ -27,6 +40,7 @@
 
     function open(first = false) {
       resume.hidden = first;
+      tutorial.checked = !played;
       select(state.difficulty);
       launcher.showModal();
       elements["start-run"].focus({ preventScroll: true });
@@ -34,7 +48,14 @@
 
     function begin(date) {
       launcher.close();
-      restart(date, selection);
+      played = true;
+      for (const store of ["localStorage", "sessionStorage"]) {
+        try {
+          window[store].setItem(playedKey, "1");
+          break;
+        } catch { /* The in-memory flag still covers New run. */ }
+      }
+      restart(date, selection, tutorial.checked);
     }
 
     launcher.addEventListener("cancel", event => {
@@ -43,10 +64,6 @@
     resume.addEventListener("click", () => launcher.close());
     elements["start-run"].addEventListener("click", () => begin(""));
     elements["start-daily"].addEventListener("click", () => begin(new Date().toISOString().slice(0, 10)));
-    elements["start-tutorial"].addEventListener("click", () => {
-      launcher.close();
-      restart("", "casual", true);
-    });
     elements.restart.addEventListener("click", () => open());
     open(true);
   }

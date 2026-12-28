@@ -136,12 +136,16 @@ body:has(#launcher[open]) { overflow: hidden; }
   .campaign-actions { margin-top: 1em; }
 }
 
-#start-tutorial {
-  padding: 10px 15px;
-  margin: 16px 12px 0;
-  border: none;
-  background: #060e1d88;
-  color: #ffdfab;
+.guide-toggle {
+  display: inline-flex;
+  gap: .65em;
+  align-items: center;
+  margin: 1em auto 0;
+  padding: 7px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #ffe4ae;
 }
-#start-tutorial svg { vertical-align: middle; margin-right: 6px; }
-#start-tutorial:hover { text-decoration: underline; }
+.guide-toggle input { margin: 0; width: 19px; height: 19px; accent-color: #ffd37d; cursor: pointer; }
+.guide-toggle:focus-within { outline: 2px solid var(--gold); }
+.guide-toggle + .campaign-actions { margin-top: .9em; }
