@@ -1,0 +1,117 @@
+#run-bar, #relic-bag, #relic-strip, #relic-strip span, .vault-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#run-bar {
+  padding: 4px 12px;
+  border-block: 1px solid var(--edge);
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: .82rem;
+}
+#relic-bag { padding: 0 6px; min-height: 34px; color: var(--gold); }
+#relic-bag.pending { border-color: var(--gold); }
+#relic-strip canvas { width: 30px; }
+#relic-strip span { gap: 0; }
+#score { font-variant-numeric: tabular-nums; }
+#weather { color: #b8dcf1; margin-bottom: 4px; }
+[data-weather="blood"] #weather { color: #ffad8c; }
+#blood-moon { color: #ffb396; border-color: #884633; background: #3f221d; }
+#blood-moon[aria-pressed="true"] { background: #7d291f; color: #fff1cc; }
+#vault {
+  width: min(840px, 94vw);
+  max-height: 94svh;
+  padding: clamp(16px, 3vw, 36px);
+  border: 1px solid #ddb16a;
+  border-radius: 14px;
+  box-shadow: 0 0 0 4px #1b130f, inset 0 0 0 5px #100e15, inset 0 0 0 6px #976c4270, 0 30px 80px #000a;
+  background: radial-gradient(ellipse at 50% 0%, #40313a, #19161f 70%);
+  text-align: center;
+  color: var(--ink);
+}
+#vault::backdrop { background: #090712a8; backdrop-filter: blur(4px); }
+#run-mode, #relic-cards small {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+#vault-title { font: 400 clamp(2rem, 4vw, 3rem) Georgia, serif; color: var(--ink); margin: 6px 0; }
+#vault-description { color: #cfbec2; font-size: .94rem; }
+#relic-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0;
+}
+#relic-cards > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 13px;
+  background: radial-gradient(ellipse at 50% 30%, #3b3544, #221e28 65%);
+  border: 1px solid #90714c;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 4px #211c21, inset 0 0 0 5px #b18b5538;
+  animation: reveal .32s ease-out backwards;
+}
+#relic-cards > :nth-child(2) { animation-delay: .06s; }
+#relic-cards > :nth-child(3) { animation-delay: .12s; }
+#relic-cards button:hover, #relic-cards button:focus-visible {
+  border-color: #ffe3a1;
+  background: radial-gradient(ellipse at 50% 30%, #554451, #292330 70%);
+  transform: translateY(-4px);
+}
+#relic-cards canvas {
+  width: min(140px, 100%);
+  filter: drop-shadow(0 0 15px color-mix(in srgb, var(--glow) 28%, transparent));
+  margin: 8px 0;
+}
+#relic-cards strong { color: var(--gold); font: 600 1.28rem Georgia, serif; }
+#relic-cards p { margin: 10px 0 0; font: 400 .92rem/1.5 system-ui, sans-serif; color: #e0d6d1; }
+.vault-actions { justify-content: center; gap: 10px; }
+.vault-actions button { padding: 10px 15px; background: #332936; border-color: #725766; }
+#daily { color: var(--gold); }
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@media (max-width: 660px) {
+  #relic-cards { grid-template-columns: 1fr; margin: 12px 0; gap: 8px; }
+  #relic-cards > * {
+    display: grid;
+    grid-template-columns: 23% 1fr;
+    gap: 4px 9px;
+    text-align: left;
+    padding: 13px;
+  }
+  #relic-cards canvas { grid-column: 1; grid-row: 1 / 4; }
+  #relic-cards strong { font-size: 1.07rem; }
+  #relic-cards p { margin: 0; font-size: .82rem; line-height: 1.35; }
+  #relic-cards small { font-size: .62rem; }
+  .vault-actions button { font-size: .8rem; padding: 8px; }
+  #run-bar { padding-inline: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #relic-cards > * { animation: none; }
+  #relic-cards button:hover, #relic-cards button:focus-visible { transform: none; }
+}
+.collection-grid, .honors {
+  display: grid;
+  gap: 12px;
+  margin-block: 20px;
+}
+.collection-grid { grid-template-columns: repeat(6, 1fr); font-size: .82rem; }
+.collection-grid canvas { width: 100%; display: block; max-width: 84px; margin: auto; }
+.undiscovered { filter: grayscale(1); opacity: .52; }
+.honors { grid-template-columns: repeat(3, 1fr); text-align: left; }
+.honors p { font-size: .85rem; color: var(--muted); }
+.honors strong { display: block; margin-bottom: 4px; }
+.earned strong { color: var(--gold); }
+@media (max-width: 660px) {
+  .collection-grid { grid-template-columns: repeat(3, 1fr); }
+  .honors { grid-template-columns: 1fr 1fr; }
+  #vault .vault-actions { position: sticky; bottom: 0; background: #19161f; padding: 6px; }
+}

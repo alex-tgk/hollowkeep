@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141713">
+  <title>Hollowkeep</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2320241b'/%3E%3Cpath d='m11 8 10 0-1 5 2 10-2 2h-8l-2-2 2-10zM12 13h8m-4 2 2 5-2 2-2-2z' fill='none' stroke='%23eec478' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/controls.css">
+  <link rel="stylesheet" href="styles/strategy.css">
+  <link rel="stylesheet" href="styles/relics.css">
+  <script defer src="scripts/simulation/rules.js"></script>
+  <script defer src="scripts/simulation/engineering.js"></script>
+  <script defer src="scripts/simulation/waves.js"></script>
+  <script defer src="scripts/simulation/strategy.js"></script>
+  <script defer src="scripts/simulation/battlefield.js"></script>
+  <script defer src="scripts/simulation/relics.js"></script>
+  <script defer src="scripts/simulation/weapons.js"></script>
+  <script defer src="scripts/simulation/combat.js"></script>
+  <script defer src="scripts/simulation/game.js"></script>
+  <script defer src="scripts/rendering/canvas-art.js"></script>
+  <script defer src="scripts/rendering/terrain.js"></script>
+  <script defer src="scripts/rendering/atmosphere.js"></script>
+  <script defer src="scripts/rendering/walls.js"></script>
+  <script defer src="scripts/rendering/structures.js"></script>
+  <script defer src="scripts/rendering/particles.js"></script>
+  <script defer src="scripts/rendering/combat-effects.js"></script>
+  <script defer src="scripts/rendering/siege.js"></script>
+  <script defer src="scripts/rendering/battlefield.js"></script>
+  <script defer src="scripts/ui/tool-art.js"></script>
+  <script defer src="scripts/ui/wall-drag.js"></script>
+  <script defer src="scripts/ui/construction.js"></script>
+  <script defer src="scripts/ui/strategy.js"></script>
+  <script defer src="scripts/ui/viewport.js"></script>
+  <script defer src="scripts/ui/relic-art.js"></script>
+  <script defer src="scripts/ui/collection.js"></script>
+  <script defer src="scripts/ui/expedition.js"></script>
+  <script defer src="scripts/ui/game.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-lantern" viewBox="0 0 24 24"><path d="M10 5V4a2 2 0 0 1 4 0v1M7 5h10l-1 4 2 10-2 2H8l-2-2L8 9 7 5ZM8 9h8M6 19h12M12 11l2 4-2 2-2-2 2-4Z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></symbol>
+    <symbol id="icon-timber" viewBox="0 0 24 24"><path d="m3 12 10-8c2-1 5 2 4 4L7 17m1 1 10-8c2-1 5 2 4 4l-9 7"/><ellipse cx="5.5" cy="15" rx="2.2" ry="3.2" transform="rotate(-40 5.5 15)"/><ellipse cx="11" cy="19" rx="2.2" ry="3.2" transform="rotate(-40 11 19)"/></symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4.5 11a8 8 0 1 1 .7 6"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  </svg>
+
+  <main class="game-shell">
+    <header class="hud">
+      <h1><svg aria-hidden="true"><use href="#icon-lantern"/></svg> Hollowkeep</h1>
+      <div class="resource">
+        <img src="art/game/timber-pile.png" alt="">
+        <span>Timber <strong id="timber-value">24</strong></span>
+      </div>
+      <div class="resource">
+        <img src="art/game/beacon.png" alt="">
+        <div>Beacon <strong id="beacon-value">100%</strong>
+          <div id="health-track" role="meter" aria-label="Beacon health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="health-fill"></span></div>
+        </div>
+      </div>
+      <div id="speed-controls" role="group" aria-label="Battle speed">
+        <button type="button" data-speed="1" aria-keyshortcuts="1" aria-pressed="true">1× (1)</button>
+        <button type="button" data-speed="2" aria-keyshortcuts="2" aria-pressed="false">2× (2)</button>
+        <button type="button" data-speed="3" aria-keyshortcuts="3" aria-pressed="false">3× (3)</button>
+      </div>
+      <button id="restart" type="button"><svg aria-hidden="true"><use href="#icon-reset"/></svg> New run</button>
+    </header>
+
+    <div class="play-layout">
+      <div class="board-column">
+        <div class="board-frame">
+          <div id="map-viewport">
+            <canvas id="battlefield" tabindex="0" aria-label="Fort battlefield" aria-describedby="board-help"></canvas>
+          </div>
+          <div id="loss-panel" class="loss-panel" hidden>
+            <div class="loss-card">
+              <svg aria-hidden="true"><use href="#icon-lantern"/></svg>
+              <h3>The beacon went out</h3>
+              <p id="loss-copy"></p>
+              <button id="try-again" class="primary-button" type="button">Try again <svg aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div id="run-bar">
+          <button id="relic-bag" type="button" aria-keyshortcuts="l">
+            <span id="bag-label">Relics (l)</span><span id="relic-strip"></span>
+          </button>
+          <span id="score"></span>
+        </div>
+        <section id="tactics" aria-label="Battle orders">
+          <div id="power-modes" role="group" aria-label="Beacon power"></div>
+          <button id="zoom" type="button" aria-keyshortcuts="q" aria-pressed="false">Zoom (q)</button>
+          <button id="pan" type="button" aria-pressed="false" hidden>Pan</button>
+          <label>Target
+            <select id="priority">
+              <option value="nearest">Nearest</option>
+              <option value="air">Flying first</option>
+              <option value="heavy">Heaviest</option>
+              <option value="support">Heralds first</option>
+            </select>
+          </label>
+          <p id="power-info"></p>
+        </section>
+        <div class="board-footer">
+          <span id="board-help">Drag to build walls, or use arrows and <kbd>Enter</kbd>.</span>
+          <span id="game-notice" role="status"></span>
+        </div>
+      </div>
+      <aside class="command-panel" aria-label="Fort controls">
+        <div class="round">
+          <svg aria-hidden="true"><use id="phase-icon" href="#icon-sun"/></svg>
+          <h2 id="phase-title">Day</h2>
+          <span>Night <strong id="round-value">1</strong></span>
+        </div>
+        <div id="build-tools" class="tools" role="group" aria-label="Construction tools"></div>
+        <div id="workshop">
+          <button type="button" data-tool="upgrade" aria-keyshortcuts="v">Upgrade (v)</button>
+          <button type="button" data-tool="salvage" aria-keyshortcuts="s">Salvage (s)</button>
+          <button id="undo" type="button" aria-keyshortcuts="z" disabled>Undo (z)</button>
+          <button id="routes" type="button" aria-keyshortcuts="r" aria-pressed="true">Paths (r)</button>
+        </div>
+        <p id="tool-info"></p>
+        <div id="defense-tools" hidden>
+          <img src="art/game/shadow.png" alt="">
+          <p><strong id="wave-value">0</strong> enemies remaining</p>
+          <progress id="wave-progress" aria-label="Wave cleared"></progress>
+        </div>
+        <p id="phase-copy"></p>
+        <div id="scout-intel">
+          <h3 id="forecast-heading">Next wave</h3>
+          <p id="weather"></p>
+          <p id="mission"></p>
+          <p id="enemy-forecast"></p>
+          <p id="lane-forecast"></p>
+          <details id="threats"><summary>Enemy abilities</summary><p id="enemy-warnings"></p></details>
+        </div>
+        <details id="report" hidden>
+          <summary id="report-label">Battle report</summary>
+          <p id="report-kills"></p>
+          <p id="report-losses"></p>
+        </details>
+        <button id="blood-moon" type="button" aria-pressed="false" aria-keyshortcuts="h">Blood Moon (h)</button>
+        <button id="research" type="button" hidden>Research</button>
+        <button id="start-night" class="primary-button" type="button" aria-keyshortcuts="n"><svg aria-hidden="true"><use href="#icon-moon"/></svg> Start night (n)</button>
+        <button id="pause" class="primary-button" type="button" aria-keyshortcuts="p" hidden>Pause (p)</button>
+      </aside>
+    </div>
+    <dialog id="vault" aria-labelledby="vault-title">
+      <div id="run-mode"></div>
+      <h2 id="vault-title">Choose a relic</h2>
+      <p id="vault-description"></p>
+      <div id="relic-cards"></div>
+      <div id="collection" hidden></div>
+      <div class="vault-actions">
+        <button id="reroll" type="button">Reroll once (r)</button>
+        <button id="daily" type="button">Daily challenge</button>
+        <button id="collection-toggle" type="button">Collection</button>
+        <button id="vault-back" type="button">View fort</button>
+      </div>
+    </dialog>
+    <dialog id="council" aria-labelledby="council-title">
+      <h2 id="council-title"></h2>
+      <p id="council-copy"></p>
+      <div id="blueprints"></div>
+      <button id="dismiss" type="button">Back to fort</button>
+    </dialog>
+  </main>
+</body>
+</html>

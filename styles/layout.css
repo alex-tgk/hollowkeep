@@ -1,0 +1,145 @@
+:root {
+  color-scheme: dark;
+  --ink: #fff1cf;
+  --muted: #d1bea1;
+  --gold: #ffd27a;
+  --trim: #926437;
+  --edge: #5d4029;
+  --panel: #302217;
+  --inset: #1f170f;
+  font: 15px/1.4 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden], .symbols { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  padding: 14px;
+  color: var(--ink);
+  background: #141b16;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -35px;
+  z-index: -1;
+  background: url("../art/game/clearing.jpg") center/cover;
+  filter: blur(18px) brightness(.28) saturate(.65);
+}
+body:not([data-phase="day"])::before { background-image: url("../art/game/clearing-night.jpg"); }
+body:not([data-phase="day"]) {
+  --panel: #232032;
+  --inset: #141421;
+  --edge: #514158;
+  --muted: #d1c2d9;
+}
+h1, h2, h3, p { margin: 0; }
+svg {
+  width: 1.3em;
+  height: 1.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.game-shell {
+  max-width: min(1500px, calc(max(535px, 100svh - 275px) * 1.4 + 295px));
+  margin: auto;
+  background: var(--panel);
+  border: 3px ridge var(--trim);
+  box-shadow: 0 0 0 4px #180f09, 0 14px 44px #000b;
+  border-radius: 12px;
+}
+.hud, .command-panel {
+  background:
+    repeating-linear-gradient(4deg, transparent 0 6px, #fff1d004 7px, transparent 9px),
+    linear-gradient(130deg, #ffcf7d0d, transparent 60%, #0003);
+}
+.hud, .resource, h1, .round, #restart, #speed-controls {
+  display: flex;
+  align-items: center;
+}
+.hud {
+  justify-content: space-between;
+  padding: 9px 16px;
+  gap: 10px;
+  border-bottom: 3px ridge var(--trim);
+}
+h1, h2, h3 { font: 600 1.5rem Georgia, serif; color: var(--gold); }
+h1 { gap: 7px; font-size: clamp(1.35rem, 2.4vw, 2rem); letter-spacing: -.04em; }
+h1 svg { filter: drop-shadow(0 0 7px #ffb13180); }
+.resource { gap: 6px; color: var(--muted); font-size: .88rem; }
+.resource img { width: 48px; height: 45px; object-fit: contain; filter: drop-shadow(0 3px 2px #0008); }
+.resource strong { color: var(--ink); font-size: 1.08rem; margin-left: 4px; }
+#health-track { background: #110e0a; height: 7px; border-radius: 4px; padding: 1px; }
+#health-fill { display: block; height: 100%; background: linear-gradient(#d3e67d, #73913c); border-radius: inherit; }
+.play-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; }
+.board-column { align-self: center; }
+.board-frame { position: relative; }
+#map-viewport { overflow: auto; aspect-ratio: var(--map-ratio); }
+#map-viewport.zoomed #battlefield { width: 200%; }
+#map-viewport.zoomed { overscroll-behavior: contain; }
+[data-phase="day"] #map-viewport:not(.panning) #battlefield.wall-brush { touch-action: none; }
+#map-viewport.panning #battlefield { cursor: grab; }
+#map-viewport.panning #battlefield:active { cursor: grabbing; }
+#battlefield {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #42462f;
+  touch-action: manipulation;
+}
+[data-phase="day"] #battlefield { cursor: crosshair; }
+.board-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 8px 14px;
+  font-size: .84rem;
+  color: var(--muted);
+  min-height: 38px;
+  border-top: 2px ridge var(--trim);
+}
+#game-notice { color: var(--gold); }
+kbd { color: var(--ink); font: inherit; font-weight: 650; }
+.loss-panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0f091bc9;
+}
+.loss-card {
+  text-align: center;
+  padding: 20px;
+  border-radius: 8px;
+  border: 2px solid var(--trim);
+  background: var(--panel);
+}
+.loss-card p { margin: 10px 0; }
+
+@media (max-width: 1000px) {
+  .hud { padding: 6px 10px; }
+  .resource img { width: 34px; }
+  .play-layout { grid-template-columns: minmax(0, 1fr) 245px; }
+}
+@media (max-width: 840px) {
+  body { padding: 6px; }
+  .hud { flex-wrap: wrap; gap: 4px; }
+  h1 { flex: 1; }
+  #restart { order: 1; }
+  .hud::after { content: ""; flex-basis: 100%; order: 2; }
+  .resource, #speed-controls { order: 3; }
+  .play-layout { grid-template-columns: 1fr; }
+  .board-footer { min-height: 30px; padding: 5px 8px; }
+  #board-help { display: none; }
+  .board-footer:has(#game-notice:empty) { display: none; }
+}
+@media (max-width: 520px) {
+  .resource { font-size: .72rem; gap: 2px; }
+  .resource img { width: 26px; height: 32px; }
+  .resource strong { display: block; margin: 0; font-size: .9rem; }
+  .hud { padding: 6px; }
+}
