@@ -70,6 +70,24 @@ charges left. They follow normal routes. None attacks buildings along an open pa
   Prowler, Runner, Brute or Breaker can rise once with 40% health. The staff
   stones show remaining charges. Revivals give no extra loot, kill count or score.
 
+## Train your defenses
+
+Open **Tech (F2)**. Surviving a night grants 40 XP plus 1 per unique kill
+(up to 25). Taking no beacon damage adds 8 XP; clearing a Blood Moon adds
+another 8. Spend it during the day:
+
+| Branch | Starter · 48 XP | Choose one fork · 200 XP | Capstone · 450 XP |
+| --- | --- | --- | --- |
+| Marksman | Master Fletching boosts Bolt, Repeater and Skywatch | Headhunter counters supports and Wardens, or Flak Chaser counters flyers | True Sight boosts those towers further |
+| Artificer | Infusion boosts Ember, Cannon, Venom, Storm and Prism | Flashover boosts blasts, or Cryoconductor rewards Frost Ward pairings | Overcharge strengthens infused towers |
+| Architect | Surveying extends tower and ward range | Kill Corridors rewards wall-side paths, or Last Line strengthens beacon coverage | Gauntlet Engineering rewards long ground routes |
+
+Forks open from night 5, capstones from night 10. You can invest in multiple
+branches but cannot buy both sides of the same fork. Tech stacks with relics,
+tower paths, and council research. It resets on a new run. XP and purchases
+are included in dawn checkpoints, so a purchase made after a checkpoint is
+recorded at the next dawn. Older saves receive the base XP for nights cleared.
+
 ## Expert rules and dawn saves
 
 Check **Expert** with any difficulty, including a Daily challenge. No salvage

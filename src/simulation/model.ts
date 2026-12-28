@@ -1,3 +1,4 @@
+import type { TechId } from "./tech-tree.ts";
 import type { RelicId } from "./relics.ts";
 import type { Power, ResearchChoice, ResearchId } from "./strategy.ts";
 import type { BUILD_ITEMS, DIFFICULTIES, ENEMY_TYPES } from "./rules.ts";
@@ -118,6 +119,8 @@ export interface GameState {
   offers: RelicId[];
   relics: Partial<Record<RelicId, number>>;
   research: Set<ResearchId>;
+  xp: number;
+  tech: Set<TechId>;
   fortress: "citadel" | "bastion" | null;
   fortressCharge: number;
   choices: readonly ResearchChoice[];

@@ -58,7 +58,7 @@
       const repairing = wall && (selectedTool === "wall" || selectedTool === wall.kind);
       const kind = repairing ? wall.kind : selectedTool;
       const action = repairing ? "repair" : "build";
-      const range = kind === "tower" && state.research.has("eagle") ? BUILD_ITEMS.tower.range + 1.5 : undefined;
+      const range = PATHS[kind] ? towerStats({ kind, level: 1 }, state).range : undefined;
       return { action, kind, cost, range, valid: game.canBuild(col, row, selectedTool) };
     }
 
@@ -247,7 +247,8 @@
       const stroke = drag.preview();
       if (stroke || !hover) return stroke;
       const index = hover.row * COLS + hover.col;
-      if (cached?.base === state.routes && cached.index === index && cached.tool === selectedTool) {
+      if (cached?.base === state.routes && cached.index === index && cached.tool === selectedTool &&
+          cached.techCount === state.tech.size && cached.researchCount === state.research.size) {
         return cached.plan;
       }
       const placed = state.structures.get(index);
@@ -268,7 +269,7 @@
         plan.routes = game.previewRoutes(state.walls, structures);
         plan.structures = structures;
       }
-      cached = { base: state.routes, index, tool: selectedTool, plan };
+      cached = { base: state.routes, index, tool: selectedTool, techCount: state.tech.size, researchCount: state.research.size, plan };
       return plan;
     }
 

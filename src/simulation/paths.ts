@@ -1,3 +1,4 @@
+import { techRange } from "./tech-tree.ts";
 import { BUILD_ITEMS } from "./rules.ts";
 import type { GameState, Material, Structure } from "./model.ts";
 
@@ -55,7 +56,7 @@ export function towerStats(structure: Structure, state: GameState) {
   if (kind === "mill") return { range: 0, damage: 0, interval: 0 };
   const item = BUILD_ITEMS[kind];
   const bonus = (level - 1) * 0.5;
-  let range = item.range + bonus;
+  let range = item.range + bonus + techRange(state.tech, kind);
   let damage = (item.damage ?? 0) * (1 + bonus);
   let interval = item.interval ?? 0;
   if (kind === "tower" && state.research.has("eagle")) range += 1.5;

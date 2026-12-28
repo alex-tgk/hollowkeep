@@ -6,6 +6,7 @@ import { makeTerrain } from "./geography.ts";
 import { createRelics } from "./relics.ts";
 import { createStrategy } from "./strategy.ts";
 import { encodeDawn, readDawn } from "./checkpoint.ts";
+import { battleXP, purchaseTech } from "./tech-tree.ts";
 import { createCombat } from "./combat.ts";
 
 function randomSeed() {
@@ -30,6 +31,8 @@ function initialState(runSeed: Seed, level: Difficulty, expert: boolean): GameSt
     score: 0,
     bloodMoon: false,
     research: new Set(),
+    xp: 0,
+    tech: new Set(),
     fortress: null,
     fortressCharge: 0,
     choices: [],
@@ -160,6 +163,7 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
     if (state.phase !== "night" || state.incoming || state.enemies.length || !state.report) return;
     state.phase = "day";
     const kills = state.report.tower + state.report.beacon + state.report.ember + state.report.thorns;
+    state.xp += battleXP(state.report);
     state.score += 100 * state.wave + 10 * kills + state.beacon.hp;
     state.lastReward = 8 + Math.min(state.wave, 6) + relics.reward();
     if (state.bloodMoon) {
@@ -196,6 +200,7 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
   startRun();
   return {
     state, saveDawn, resumeDawn, buildCost, canBuild, previewRoutes: battlefield.projectRoutes, build, buildRun, specialize, undoBuild, switchPower, chooseResearch,
+    learnTech: (id: string) => purchaseTech(state, id),
     chooseRelic: relics.choose, reroll, toggleBloodMoon, startNight, step, reset
   };
 }

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {
   createGame, DIFFICULTIES, CAMPAIGN_LENGTH, BEACON,
-  type Difficulty, type BuildTool, type RelicId, type ResearchId
+  type Difficulty, type BuildTool, type RelicId, type ResearchId, type TechId
 } from "../src/simulation/index.ts";
 
 // Offsets from the beacon: positive x is east and positive y is south.
@@ -55,13 +55,14 @@ const builds: Record<string, Action[]> = {
   ]
 };
 
-function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 2) {
+function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 2, techPlan: readonly TechId[] = []) {
   const game = createGame(seed, level);
   const { state } = game;
   let next = 0;
   let damage = 0;
   let towers = 0;
   let mills = 0;
+  let learned = 0;
   while (state.phase === "day" && !state.victory) {
     if (state.offers.length) {
       const pick = relicPriority.find(id => state.offers.includes(id));
@@ -72,6 +73,7 @@ function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 
       assert.ok(pick, "Missing benchmark research choice");
       assert.ok(game.chooseResearch(pick.id));
     }
+    while (learned < techPlan.length && game.learnTech(techPlan[learned])) learned++;
     state.priority = state.forecast.some(({ kind }) => kind === "wisp") ? "air" : "nearest";
     if (state.wave >= 4) game.switchPower("winter");
     while (next < build.length) {
@@ -109,7 +111,32 @@ function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 
       assert.equal(thorns + tower + beacon + ember, forecast);
     }
   }
-  return { cleared: state.wave - 1, damage, towers, timber: state.wood };
+  return { cleared: state.wave - 1, damage, towers, timber: state.wood, learned };
+}
+
+if (process.argv.includes("--tech")) {
+  // Include two seeds previously lost on Nightmare and two clears. Spend only
+  // in one branch per run; do not change the wall layout or tower priorities.
+  const techSeeds = [0, 1, 2, 89];
+  const plans = {
+    none: [],
+    marksman: ["fletching", "flak-chaser", "truesight"],
+    artificer: ["infusion", "cryoconductor", "overcharge"],
+    architect: ["survey", "kill-corridors", "gauntlet-engineering"]
+  } as const satisfies Record<string, readonly TechId[]>;
+  console.log("Tech tree comparison · matched seeds:", techSeeds.join(" "));
+  for (const level of ["hard", "nightmare"] as const) {
+    for (const [branch, plan] of Object.entries(plans)) {
+      const runs = techSeeds.map(seed => campaign(seed, level, builds.maze, 2, plan));
+      const wins = runs.filter(run => run.cleared === CAMPAIGN_LENGTH);
+      console.log(level, branch, {
+        nights: runs.map(run => run.cleared).join(" "),
+        capstones: plan.length ? runs.filter(run => run.learned === plan.length).length : 0,
+        meanDamageInWins: wins.length ? wins.reduce((total, run) => total + run.damage, 0) / wins.length : null
+      });
+    }
+  }
+  process.exit(0);
 }
 
 // Hold build order, draft, research and seeds constant; spend any saved

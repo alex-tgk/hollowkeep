@@ -154,9 +154,10 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
       enemy.tile = destination;
       enemy.destination = null;
       enemy.steps++;
-      if (state.relics.thorn && !type.flying && besideWall(destination, state.walls)) {
+      if (!type.flying && (state.relics.thorn || state.tech.has("kill-corridors")) &&
+          besideWall(destination, state.walls)) {
         enemy.wallSteps++;
-        if (enemy.wallSteps % 2 === 0) weapons.thorn(enemy);
+        if (state.relics.thorn && enemy.wallSteps % 2 === 0) weapons.thorn(enemy);
       }
     } else {
       enemy.destination = destination;

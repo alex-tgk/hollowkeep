@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const { BEACON_HP, createGame } = window.FortCore;
+  const { BEACON_HP, battleXP, createGame } = window.FortCore;
   const { draw } = window.FortMap;
   const { createConstruction } = window.FortConstruction;
   const game = createGame();
@@ -26,6 +26,7 @@
   }
 
   const saves = window.FortDawn.create(game, elements);
+  const tech = window.FortTechTree.create(game, elements);
   const orders = window.FortOrders.createOrders(game, elements, write);
 
   const expedition = window.FortExpedition.createExpedition(game, elements, write, restart, refreshForecast);
@@ -52,10 +53,12 @@
     elements["board-help"].hidden = !day;
     board.tabIndex = day ? 0 : -1;
     const loot = day && state.report ? window.FortMaterials.list(state.report.drops) : "";
-    const saved = day && previousPhase === "night" ? saves.save(expedition.date) : "";
+    const dawn = day && previousPhase === "night";
+    const xp = dawn && state.report ? `+${battleXP(state.report)} XP` : "";
+    const saved = dawn ? saves.save(expedition.date) : "";
     if (lost) saves.defeat();
     write("phase-copy", day
-      ? opening ? "" : [`Dawn: +${state.lastReward} timber`, loot, saved].filter(Boolean).join(" · ")
+      ? opening ? "" : [`Dawn: +${state.lastReward} timber`, loot, xp, saved].filter(Boolean).join(" · ")
       : lost ? "The beacon has fallen." : "Your defenses fire automatically.");
     orders.updatePhase();
     refreshForecast();
@@ -82,6 +85,7 @@
     }
     const health = Math.ceil(100 * state.beacon.hp / BEACON_HP);
     orders.update();
+    tech.update();
     forge.counter();
     construction.update();
     write("timber-value", state.wood);
@@ -147,11 +151,12 @@
     }
   });
   document.addEventListener("keydown", event => {
-    if (elements.briefing.open || elements.forge.open || elements.launcher.open || elements.vault.open || elements.council.open || event.defaultPrevented || event.repeat || event.isComposing || event.altKey ||
+    if (elements.briefing.open || elements.forge.open || elements.launcher.open || elements.vault.open || elements.council.open || elements["tech-tree"].open || event.defaultPrevented || event.repeat || event.isComposing || event.altKey ||
         event.ctrlKey || event.metaKey || event.shiftKey || event.target.isContentEditable ||
         event.target.matches?.("input, textarea, select") || state.phase === "lost") return;
     const key = event.key.toLowerCase();
-    if (key === "n" && state.phase === "day") elements["start-night"].click();
+    if (key === "f2") tech.open();
+    else if (key === "n" && state.phase === "day") elements["start-night"].click();
     else if (key === "k") elements.stockpile.click();
     else if (key === "l") expedition.showVault();
     else if (key === "h" && state.phase === "day") elements["blood-moon"].click();
@@ -196,7 +201,7 @@
     }
     const dt = previousTime === undefined ? 0 : Math.min((time - previousTime) / 1000, 0.1);
     const phase = state.phase;
-    const elapsed = paused || elements.forge.open || elements.council.open || elements.vault.open ? 0 : phase === "night" ? dt * BASE_BATTLE_SPEED * speed : dt;
+    const elapsed = paused || elements.forge.open || elements.council.open || elements.vault.open || elements["tech-tree"].open ? 0 : phase === "night" ? dt * BASE_BATTLE_SPEED * speed : dt;
     game.step(elapsed);
     renderTime += elapsed * 1000;
     if (state.phase !== phase) feedback = null;

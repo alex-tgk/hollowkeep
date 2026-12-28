@@ -2,6 +2,7 @@ import { ENEMY_TYPES } from "./rules.ts";
 import { BEACON_CELL, CELLS } from "./cells.ts";
 import { awardDrops } from "./materials.ts";
 import { towerStats } from "./paths.ts";
+import { techDamage } from "./tech-tree.ts";
 import { refreshShields } from "./support.ts";
 import type { CombatEffect, Enemy, GameState } from "./model.ts";
 
@@ -39,7 +40,7 @@ export function createDamage(state: GameState, effect: EmitEffect) {
     if (target.hp <= 0) return;
     const relics = state.relics;
     if (source !== "shatter" && source !== "thorn") {
-      damage *= mazeMultiplier(target);
+      damage *= mazeMultiplier(target) * techDamage(state.tech, target, source);
       if (target.shielded) damage *= 0.6;
       const research = state.research;
       if (target.poisoned && (source === "cannon" || source === "ember") && research.has("volatile")) damage *= 1.4;
