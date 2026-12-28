@@ -2,13 +2,14 @@ import { ENEMY_TYPES } from "./rules.ts";
 import { BEACON_CELL, CELLS } from "./cells.ts";
 import { awardDrops } from "./materials.ts";
 import { towerStats } from "./paths.ts";
+import { refreshShields } from "./support.ts";
 import type { CombatEffect, Enemy, GameState } from "./model.ts";
 
 export type BoltSource = "beacon" | "tower";
 type Weapon = BoltSource | "ember" | "thorns";
 type DamageSource = Weapon | "lightning" | "shatter" | "thorn" | "storm" | "cannon" | "venom" | "prism" | "sky" | "repeater";
 type EffectKind = "bolt" | "lightning" | "ember" | "shatter" | "hit" | "damage" | "kill"
-  | "cannon" | "prism" | "flak" | "freeze" | "tempest" | "blizzard";
+  | "cannon" | "prism" | "flak" | "freeze" | "tempest" | "blizzard" | "revive";
 
 export type EmitEffect = (
   kind: EffectKind,
@@ -39,6 +40,7 @@ export function createDamage(state: GameState, effect: EmitEffect) {
     const relics = state.relics;
     if (source !== "shatter" && source !== "thorn") {
       damage *= mazeMultiplier(target);
+      if (target.shielded) damage *= 0.6;
       const research = state.research;
       if (target.poisoned && (source === "cannon" || source === "ember") && research.has("volatile")) damage *= 1.4;
       if (target.steps >= 18 && research.has("switchfire")) damage *= 1.15;
@@ -57,9 +59,12 @@ export function createDamage(state: GameState, effect: EmitEffect) {
     target.hp -= damage;
     effect("damage", target.x, target.y, 0.85, { amount, source, boss: target.kind === "warden" });
     if (target.hp > 0) return;
-    // Relic kills belong to the original weapon in the battle report.
-    if (state.report) state.report[weapon]++;
-    awardDrops(state, target);
+    if (target.kind === "shieldbearer") refreshShields(state.enemies);
+    // A second life is worth no extra loot, score, or kills in the report.
+    if (!target.revived) {
+      if (state.report) state.report[weapon]++;
+      awardDrops(state, target);
+    }
     effect("kill", target.x, target.y, 0.65, { source, boss: target.kind === "warden" });
     if (!target.slowed || !relics.glacier || source === "shatter") return;
     const radius = 1.35;
@@ -73,6 +78,7 @@ export function createDamage(state: GameState, effect: EmitEffect) {
 
   function applyAuras() {
     brittle.clear();
+    refreshShields(state.enemies);
     const winter = state.power === "winter";
     const herald = ENEMY_TYPES.herald;
     const heralds = state.enemies.filter(enemy => enemy.kind === "herald");

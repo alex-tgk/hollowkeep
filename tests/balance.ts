@@ -55,10 +55,13 @@ const builds: Record<string, Action[]> = {
   ]
 };
 
-function campaign(seed: number, level: Difficulty, build: Action[]) {
+function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 2) {
   const game = createGame(seed, level);
   const { state } = game;
   let next = 0;
+  let damage = 0;
+  let towers = 0;
+  let mills = 0;
   while (state.phase === "day" && !state.victory) {
     if (state.offers.length) {
       const pick = relicPriority.find(id => state.offers.includes(id));
@@ -73,12 +76,17 @@ function campaign(seed: number, level: Difficulty, build: Action[]) {
     if (state.wave >= 4) game.switchPower("winter");
     while (next < build.length) {
       const [dx, dy, tool] = build[next];
+      if (tool === "mill" && mills >= millLimit) {
+        next++;
+        continue;
+      }
       const col = BEACON.col + dx;
       const row = BEACON.row + dy;
       const cost = game.buildCost(col, row, tool);
       assert.ok(cost !== null, "Invalid benchmark build: " + build[next]);
       if (!game.canBuild(col, row, tool)) break;
       assert.ok(game.build(col, row, tool));
+      if (tool === "mill") mills++;
       next++;
     }
     if (build === builds.maze) {
@@ -90,22 +98,41 @@ function campaign(seed: number, level: Difficulty, build: Action[]) {
       }
     }
     const forecast = state.forecast.reduce((sum, pack) => sum + pack.count, 0);
+    if (state.wave === 10) towers = state.structures.size - mills;
     assert.ok(game.startNight());
     game.step(240);
     assert.notEqual(state.phase, "night", "Wave failed to resolve");
     if (state.phase === "day") {
       assert.ok(state.report);
+      damage += state.report.damage;
       const { thorns, tower, beacon, ember } = state.report;
       assert.equal(thorns + tower + beacon + ember, forecast);
     }
   }
-  return state.wave - 1;
+  return { cleared: state.wave - 1, damage, towers, timber: state.wood };
+}
+
+// Hold build order, draft, research and seeds constant; spend any saved
+// timber on the next defense in the same queue instead of hoarding it.
+if (process.argv.includes("--mills")) {
+  for (const level of ["hard", "nightmare"] as const) {
+    for (const mills of [0, 1, 2]) {
+      const runs = seeds.map(seed => campaign(seed, level, builds.maze, mills));
+      const wins = runs.filter(run => run.cleared === CAMPAIGN_LENGTH);
+      const avg = (key: keyof typeof runs[number]) =>
+        wins.length ? wins.reduce((sum, r) => sum + r[key], 0) / wins.length : null;
+      console.log(level, mills, { nights: runs.map(r => r.cleared).join(" "), wins: wins.length,
+        winningRuns: { meanDamage: avg("damage"),
+        meanTowersAt10: avg("towers"), meanFinalTimber: avg("timber") } });
+    }
+  }
+  process.exit(0);
 }
 
 const results: { level: Difficulty; strategy: string; wins: number; "nights cleared": string }[] = [];
 for (const level of levels) {
   for (const [strategy, build] of Object.entries(builds)) {
-    const cleared = seeds.map(seed => campaign(seed, level, build));
+    const cleared = seeds.map(seed => campaign(seed, level, build).cleared);
     const wins = cleared.filter(n => n === CAMPAIGN_LENGTH).length;
     results.push({ level, strategy, wins, "nights cleared": cleared.join(" ") });
   }

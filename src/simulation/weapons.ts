@@ -33,7 +33,8 @@ export function createWeapons(state: GameState, effect: EmitEffect) {
       let score = distance;
       if (state.priority === "heavy") score = -enemy.maxHp;
       if (state.priority === "air" && ENEMY_TYPES[enemy.kind].flying) score -= range + 1;
-      if (state.priority === "support" && enemy.kind === "herald") score -= range + 1;
+      if (state.priority === "support" && (enemy.kind === "herald" || enemy.kind === "shieldbearer" ||
+          (enemy.kind === "necromancer" && enemy.raises !== 0))) score -= range + 1;
       if (score < best || (preferred && !hasPreferred)) {
         hasPreferred = preferred;
         target = enemy;

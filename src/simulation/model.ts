@@ -1,7 +1,6 @@
 import type { RelicId } from "./relics.ts";
 import type { Power, ResearchChoice, ResearchId } from "./strategy.ts";
-import type { BUILD_ITEMS, ENEMY_TYPES } from "./rules.ts";
-import type { DIFFICULTIES } from "./game.ts";
+import type { BUILD_ITEMS, DIFFICULTIES, ENEMY_TYPES } from "./rules.ts";
 
 export type Material = "iron" | "fang" | "aether";
 export type Inventory = Record<Material, number>;
@@ -72,6 +71,9 @@ export interface Enemy extends Point {
   speed: number;
   slowed: boolean;
   hasted?: boolean;
+  shielded?: boolean;
+  raises?: number;
+  revived?: boolean;
   poisoned?: boolean;
   attackDelay: number;
 }
@@ -105,6 +107,7 @@ export interface BattleReport {
 export interface GameState {
   seed: Seed;
   difficulty: Difficulty;
+  expert: boolean;
   difficultyMultiplier: number;
   phase: "day" | "night" | "lost";
   wave: number;

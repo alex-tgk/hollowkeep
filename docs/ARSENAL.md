@@ -9,9 +9,9 @@ the shortfall and where to find the required material.
 
 | Material | Drops on defeat |
 | --- | --- |
-| Iron | Brute +1, Breaker +2 |
+| Iron | Brute +1, Shield Bearer +1, Breaker +2 |
 | Fang | Runner +2 |
-| Aether | Wisp +1, Herald +2, Warden +3 |
+| Aether | Wisp +1, Herald +2, Necromancer +2, Warden +3 |
 
 Drops are automatic. Placing an advanced tower spends the recipe **each time**.
 Click a placed tower during the day, or use Upgrade (v), to open its forge.
@@ -53,6 +53,32 @@ The route meter separates ground and air distance, including the change for a
 proposed build. Bulwarks (u) steer both. Wisps ignore towers, wooden fences and terrain,
 so leave a gap in the stone where your Skywatch can cover it. Sealing off the
 beacon makes flyers breach stone. Preview a whole drag before spending timber.
+
+## Counter the escorts
+
+**Support first** prioritizes Heralds, Shield Bearers and Necromancers with
+charges left. They follow normal routes. None attacks buildings along an open path.
+
+- Night 7: **Shield Bearers** cut weapon damage to other nearby ground troops
+  by 40% within 2.3 tiles. Look for the gold shields. The effect does not
+  stack or cover other Bearers. Thorns and shatter bypass it.
+- Night 9: **Necromancers** each have two charges. Within 3.25 tiles a fallen
+  Prowler, Runner, Brute or Breaker can rise once with 40% health. The staff
+  stones show remaining charges. Revivals give no extra loot, kill count or score.
+
+## Expert rules and dawn saves
+
+Check **Expert** with any difficulty, including a Daily challenge. No salvage
+or wall repair, even by drawing across damaged tiles or replacing broken wood
+with stone. Intact fences still upgrade. Undo works until dusk. At night 7,
+Steel bracing (+40 HP on new Bulwarks) replaces Stonemasons. Beacon healing
+and disabled towers coming back online are unchanged. Best scores are separate.
+
+The browser stores one checkpoint after rewards at dawn, before building or
+picking a relic or research. Reload and choose **Resume** to return to that
+moment. Drafts and rerolls repeat, including in a Daily challenge. New runs
+replace the save on their first successful dawn. Defeat clears that run’s save.
+The checkpoint stays on this browser and site; local play and Pages are separate.
 
 ## The three realms
 

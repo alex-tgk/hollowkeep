@@ -25,6 +25,7 @@
     if (elements[id].textContent !== next) elements[id].textContent = next;
   }
 
+  const saves = window.FortDawn.create(game, elements);
   const orders = window.FortOrders.createOrders(game, elements, write);
 
   const expedition = window.FortExpedition.createExpedition(game, elements, write, restart, refreshForecast);
@@ -51,8 +52,10 @@
     elements["board-help"].hidden = !day;
     board.tabIndex = day ? 0 : -1;
     const loot = day && state.report ? window.FortMaterials.list(state.report.drops) : "";
+    const saved = day && previousPhase === "night" ? saves.save(expedition.date) : "";
+    if (lost) saves.defeat();
     write("phase-copy", day
-      ? opening ? "" : [`Dawn: +${state.lastReward} timber`, loot].filter(Boolean).join(" · ")
+      ? opening ? "" : [`Dawn: +${state.lastReward} timber`, loot, saved].filter(Boolean).join(" · ")
       : lost ? "The beacon has fallen." : "Your defenses fire automatically.");
     orders.updatePhase();
     refreshForecast();
@@ -160,21 +163,29 @@
     event.preventDefault();
   });
 
-  function restart(date = "", difficulty = state.difficulty, guided = false) {
+  function restart(date = "", difficulty = state.difficulty, guided = false, expert = state.expert) {
+    saves.reset();
+    expedition.reset(date, difficulty, expert);
+    enterFort(guided);
+  }
+
+  function enterFort(guided) {
     tutorial.stop();
     setPaused(false);
-    expedition.reset(date, difficulty);
-    write("difficulty", window.FortCore.DIFFICULTIES[difficulty].label);
+    write("difficulty", window.FortCore.DIFFICULTIES[state.difficulty].label + (state.expert ? " · Expert" : ""));
     window.FortViewport.centerFort();
     previousPhase = undefined;
     feedback = "";
     construction.reset();
     updateHud();
     if (guided) tutorial.start();
-    if (!elements.vault.open) board.focus({ preventScroll: true });
+    if (!elements.vault.open && !elements.council.open) board.focus({ preventScroll: true });
   }
 
-  window.FortLauncher.setup(elements, state, restart);
+  window.FortLauncher.setup(elements, state, restart, saves, date => {
+    expedition.setDate(date);
+    enterFort(false);
+  });
   elements["try-again"].addEventListener("click", expedition.retry);
 
   function frame(time) {

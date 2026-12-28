@@ -1,6 +1,7 @@
 import { ENEMY_TYPES, SPAWNS } from "./rules.ts";
 import { indexOf, CELLS, BEACON_CELL, besideWall, blocksTravel, towerBlocks, towerIntegrity, type Battlefield } from "./battlefield.ts";
 import { createWeapons, type EmitEffect } from "./weapons.ts";
+import { raiseFallen } from "./support.ts";
 import type { Enemy, GameState, WavePlan } from "./model.ts";
 
 type CombatRoutes = Pick<Battlefield, "updateRoutes" | "nextCell">;
@@ -30,6 +31,7 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
     state.enemies.push({
       id: spawned,
       kind,
+      raises: kind === "necromancer" ? 2 : undefined,
       elite,
       tile,
       destination: null,
@@ -65,6 +67,8 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
   }
 
   function clearDefeated() {
+    // Resolve after all hits: a caster killed in the same blast cannot revive its escort.
+    if (state.enemies.some(enemy => enemy.hp <= 0)) raiseFallen(state.enemies, effect);
     state.enemies = state.enemies.filter(enemy => enemy.hp > 0);
   }
 

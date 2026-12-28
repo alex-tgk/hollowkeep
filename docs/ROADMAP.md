@@ -16,8 +16,8 @@ is not a promise to implement it or a description of the current rules.
 | Mazes | Ground troops go around walls and towers and breach sealed defenses. Violet paths show Wisps detouring around Bulwarks, ignoring wood. Preview routes, wall bends, tile counts and breaches while building. | Operable gates, traps and terrain interactions |
 | Construction | Drag palisades or bulwarks along either axis or use Two taps (j). Build also repairs. Replace wood with stone, salvage, upgrade or undo a stroke. | Crews, material logistics and construction time |
 | Combat | [Nine towers](ARSENAL.md), 18 material paths, visible ranks, Storm Citadel and Frost Bastion. Pause and 1×/2×/3× speed. | Troops, siege engines and multi-stage bosses |
-| Threats | Prowlers, Runners, Brutes, Breakers, Wisps, Heralds and Wardens. Forecasts show incoming lanes and enemy abilities. | Enemies adapting to previous nights |
-| Progression | Thirty nights in three realms with six boss encounters, then Endless. Casual, Normal, Hard and Nightmare. Daily UTC seed, local best scores, achievements and relic discovery. | Resume a run, unlock alternative starting kits, deeper campaigns |
+| Threats | Prowlers, Runners, Brutes, Breakers, Wisps, Heralds, Shield Bearers, Necromancers and Wardens. Forecasts show incoming lanes and enemy abilities. | Enemies adapting to previous nights |
+| Progression | Thirty nights in three realms with six boss encounters, then Endless. Casual, Normal, Hard and Nightmare. Optional Expert (no salvage or wall repairs), dawn saves, Daily UTC seed, local best scores, achievements and relic discovery. | Multiple save slots, deeper campaigns |
 | Presentation | Painted citadel and meadow, compass courtyard, interactive [tutorial](TUTORIAL.md), camera, minimap, nightfall, weather, Blood Moon and combat effects | Full animation sets, building destruction and soundscape |
 
 ### What rewards a maze?
@@ -32,6 +32,16 @@ is not a promise to implement it or a description of the current rules.
 - Draft one of three relics at the start and on even nights. Duplicates stack;
   one reroll is available per run. Research and fortress choices appear on nights 3, 5, 7, 9, 11,
   13, 15, 19, 21, 25 and 29. For example, Thermal shock doubles Ember damage against slowed targets.
+
+## Design boundaries
+
+- Building damage is only a fallback when the player seals all paths. No
+  building hunters, ranged demolition or extra structure damage on open routes.
+- Factions are on hold. Keep replayability focused on maze and tower choices.
+- **Timber Mills under review.** Test dropping the purchase and using the freed
+  seven timber to teach a second route choice. Do not automatically pay the
+  full mill income: [the no-mill benchmark](PLAYTESTS.md) still clears most runs.
+  Check Charcoal pits and other recurring bonuses for the same problem.
 
 ## Next playtest priorities
 
@@ -78,10 +88,8 @@ in the game are listed above; unchecked items below are experiments.
 
 ### 3. Enemy plans, sieges and bosses
 
-- [ ] Telegraph counters to yesterday’s layout: explosive Sappers, boulder-throwing
-  Siege Giants, tunnel-marking Burrowers and Assassins targeting the economy.
-- [ ] Try Necromancers raising fallen troops and Shieldbearers covering a formation.
-  Give each an identifiable silhouette and a counter the player can afford.
+- [x] Necromancers raise fallen troops and Shield Bearers cover a formation.
+  Both have visible tells and respond to Support first targeting.
 - [x] Thirty nights with Warden formations and different traits every fifth night.
 - [ ] Prototype a Dragon and a Swarm Queen with distinct phase changes.
 
@@ -108,10 +116,8 @@ in the game are listed above; unchecked items below are experiments.
 
 ### 6. Saves, factions and replayability
 
-- [ ] Save at dawn with a versioned format. Restore the seed, difficulty, map,
+- [x] Save at dawn with a versioned format. Restore the seed, difficulty, map,
   draft state, research and economy. Check that reloading cannot reroll a draft.
-- [ ] Introduce factions with distinct tech trees and unlockable starting kits.
-  Keep daily challenges comparable by fixing the permitted starting loadout.
 - [ ] Expand achievement rewards and personal records without making permanent
   stat bonuses necessary to win a fresh run.
 

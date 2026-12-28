@@ -17,7 +17,7 @@
     let dailyDate = "";
 
     function updateScore() {
-      const key = `hollowkeep.${state.difficulty}.${dailyDate || "best"}`;
+      const key = `hollowkeep.${state.expert ? "expert." : ""}${state.difficulty}.${dailyDate || "best"}`;
       let best = state.score;
       try {
         const saved = Number(localStorage.getItem(key)) || 0;
@@ -137,11 +137,13 @@
       }
     });
 
-    function reset(date, difficulty) {
+    function reset(date, difficulty, expert) {
       dailyDate = date;
-      game.reset(date ? Number(date.replaceAll("-", "")) : undefined, difficulty);
+      game.reset(date ? Number(date.replaceAll("-", "")) : undefined, difficulty, expert);
     }
-    return { updatePhase, showVault, reset, retry: () => restart(dailyDate) };
+    function setDate(date) { dailyDate = date; }
+    return { updatePhase, showVault, reset, setDate, get date() { return dailyDate; },
+      retry: () => restart(dailyDate) };
   }
 
   window.FortExpedition = { createExpedition };

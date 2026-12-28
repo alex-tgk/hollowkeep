@@ -1,0 +1,101 @@
+import type { GameState, Inventory, Structure, Wall } from "./model.ts";
+import { BEACON, BEACON_HP, BUILD_ITEMS, DIFFICULTIES } from "./rules.ts";
+import { inBounds, indexOf, BEACON_CELL } from "./cells.ts";
+import { RELICS } from "./relics.ts";
+import { BRACING_HP, powers, research, researchChoices } from "./strategy.ts";
+import { CAMPAIGN_LENGTH } from "./waves.ts";
+
+const VERSION = 1;
+
+// A dawn is a single point in the run, before the player spends the reward.
+// Never save render effects, past undo entries or computed route caches.
+function snapshot(state: GameState, stream: number) {
+  const { seed, difficulty, expert, wave, score, wood, materials, lastReward, report,
+    power, priority, showRoutes, rerolls, relics, offers } = state;
+  return {
+    version: VERSION, seed, difficulty, expert, wave, score, wood, materials, lastReward,
+    report, power, priority, showRoutes, rerolls, relics, offers, stream,
+    beaconHp: state.beacon.hp,
+    research: [...state.research],
+    walls: [...state.walls.values()],
+    structures: [...state.structures.values()]
+  };
+}
+
+export function encodeDawn(state: GameState, stream: number) {
+  if (state.phase !== "day" || state.wave < 2 || !state.report) return null;
+  return JSON.stringify(snapshot(state, stream));
+}
+
+type Save = ReturnType<typeof snapshot>;
+const count = (value: number) => Number.isSafeInteger(value) && value >= 0;
+const inventory = (bag: Inventory) => [bag.iron, bag.fang, bag.aether].every(count);
+
+function validRun(data: Save) {
+  const { wave, report, research: learned, offers, relics, seed } = data;
+  if (data.version !== VERSION || !report || !count(wave) || wave < 2 || wave > 10000 ||
+      !(typeof seed === "string" || Number.isFinite(seed)) ||
+      !Object.hasOwn(DIFFICULTIES, data.difficulty) || typeof data.expert !== "boolean" ||
+      !Object.hasOwn(powers, data.power) || typeof data.showRoutes !== "boolean" ||
+      !["air", "support", "heavy", "nearest"].includes(data.priority)) return false;
+
+  if (![data.score, data.wood, data.lastReward, data.rerolls, data.beaconHp, data.stream,
+      report.beacon, report.damage, report.breaches, report.tower, report.ember, report.thorns].every(count) ||
+      data.beaconHp < 1 || data.beaconHp > BEACON_HP || data.stream > 0xffffffff ||
+      typeof report.bloodMoon !== "boolean" || !inventory(data.materials) || !inventory(report.drops)) return false;
+
+  if (!Array.isArray(offers) || offers.length !== (wave % 2 === 0 ? 3 : 0) ||
+      new Set(offers).size !== offers.length || !offers.every(id => Object.hasOwn(RELICS, id)) ||
+      !Object.entries(relics).every(([id, rank]) => Object.hasOwn(RELICS, id) && count(rank))) return false;
+  const nights = Object.keys(research).map(Number).filter(n => n < wave);
+  return Array.isArray(learned) && learned.length === nights.length &&
+    nights.every((night, i) => researchChoices(night, data.expert).some(choice => choice.id === learned[i]));
+}
+
+function rebuildFort(data: Save) {
+  const walls = new Map<number, Wall>();
+  const structures = new Map<number, Structure>();
+  function location({ col, row }: Wall | Structure) {
+    const cell = indexOf(col, row);
+    if (!count(col) || !count(row) || !inBounds(col, row) || cell === BEACON_CELL ||
+        walls.has(cell) || structures.has(cell)) throw Error("Invalid fort tile");
+    return cell;
+  }
+  for (const wall of data.walls) {
+    const { kind, hp, maxHp } = wall;
+    if ((kind !== "wall" && kind !== "bulwark") || !count(hp) || hp > maxHp ||
+        (maxHp !== BUILD_ITEMS[kind].hp && !(kind === "bulwark" && data.research.includes("reinforce") && maxHp === BUILD_ITEMS.bulwark.hp + BRACING_HP))) return null;
+    walls.set(location(wall), wall);
+  }
+  for (const tower of data.structures) {
+    const { kind, level, cooldown, path } = tower;
+    if (!Object.hasOwn(BUILD_ITEMS, kind) || BUILD_ITEMS[kind].hp || ![1, 2, 3].includes(level) ||
+        !Number.isFinite(cooldown) || (path !== undefined && path !== "a" && path !== "b")) return null;
+    structures.set(location(tower), tower);
+  }
+  return { walls, structures };
+}
+
+// Check the entire payload before mutating a live game. Recurring rewards and
+// Stonemasons were already applied at dawn, so rebuild choices without replaying it.
+export function readDawn(raw: string) {
+  try {
+    const data: Save = JSON.parse(raw);
+    if (!validRun(data) || !Array.isArray(data.walls) || !Array.isArray(data.structures)) return null;
+    const fort = rebuildFort(data);
+    if (!fort) return null;
+    const { seed, difficulty, expert, wave, score, wood, materials, lastReward, report,
+      power, priority, showRoutes, rerolls, relics, offers } = data;
+    const research = new Set(data.research);
+    const run = {
+      seed, difficulty, expert, wave, score, wood, materials, lastReward, report,
+      power, priority, showRoutes, rerolls, relics, offers, research, ...fort,
+      beacon: { ...BEACON, hp: data.beaconHp }, victory: wave === CAMPAIGN_LENGTH + 1,
+      choices: researchChoices(wave, expert),
+      fortress: data.research.find(id => id === "citadel" || id === "bastion") ?? null
+    } satisfies Partial<GameState>;
+    return { run, stream: data.stream };
+  } catch {
+    return null;
+  }
+}

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { TILE, WIDTH, ellipse, polygon, strokePath, painting, magic,
+  const { TILE, WIDTH, ellipse, polygon, strokePath, painting, magic, drawSupport, drawSupportMarks, drawRevive,
     signature, freeze, drawTowerStrike, drawProjectile, drawBlast, drawLightning, drawImpact, drawKill } = window.FortRendering;
   const { halo, glint, ring, reduced, colors } = magic;
   const pelts = {
@@ -104,13 +104,17 @@
       }
     }
     if (enemy.stall > 0) ring(ctx, x, y - 31, 12, '#ffe381', 2, 0.35);
-    if (kind === 'warden' || kind === 'herald') {
+    const support = kind === 'shieldbearer' || kind === 'necromancer';
+    if (support) {
+      drawSupport(ctx, enemy, face, bob, pulse);
+    } else if (kind === 'warden' || kind === 'herald') {
       window.FortRendering.drawSiegeEnemy(ctx, enemy, bob, pulse);
-      if (kind === 'warden') return;
     } else if (kind === 'wisp') {
       drawWisp(ctx, x, y - 20 + bob * 1.5, pulse);
     } else drawBeast(ctx, kind, x, y, face, bob);
-    const top = y - (kind === 'herald' ? 55 : heavy || kind === 'wisp' ? 48 : 35);
+    if (enemy.shielded || enemy.revived) drawSupportMarks(ctx, enemy, x, y);
+    if (kind === 'warden') return;
+    const top = y - (support ? 62 : kind === 'herald' ? 55 : heavy || kind === 'wisp' ? 48 : 35);
     if (enemy.guard > 0 || enemy.hp < enemy.maxHp) {
       ctx.fillStyle = '#151022';
       ctx.fillRect(x - 14, top - 5, 28, 9);
@@ -131,7 +135,7 @@
   }
 
   const renderers = {
-    built: drawBuilt,
+    built: drawBuilt, revive: drawRevive,
     freeze, blizzard: signature, tempest: signature,
     prism: drawTowerStrike, cannon: drawTowerStrike, flak: drawTowerStrike,
     bolt: drawProjectile, ember: drawProjectile, lightning: drawLightning,

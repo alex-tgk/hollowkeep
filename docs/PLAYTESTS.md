@@ -1,5 +1,36 @@
 # Hollowkeep playtest log
 
+## 2026-12-28 · Mill comparison, support enemies and Expert
+
+Run `npm run balance -- --mills` on the support-enemy build. Standard rules,
+no Blood Moon, same ten seeds (0–7, 42, 89), same switchback build queue,
+draft priorities, Winter and research including Charcoal pits. Skip purchases
+over the mill limit and spend remaining timber on the next build in order.
+
+| Mills | Hard clears | Nightmare clears | Mean timber after Hard victory |
+| --- | ---: | ---: | ---: |
+| 0 | 10/10 | 9/10 | 48.2 |
+| 1 | 6/10 | 1/10 | 128.7 |
+| 2 | 10/10 | 10/10 | 198.2 |
+
+The one-mill failures were all on night two, before the mill pays for itself.
+On Hard seed 1, buying a second Frost Ward without completing the three-tile
+western wall opened a bypass: the southeast path had three bends instead of
+six and the beacon took 100 damage. Zero mills funded the full wall. Two mills
+delayed the second ward, preserving the original switchback. This tests purchase
+timing in one scripted layout, not the intrinsic value of owning one mill.
+The build queue also ends: surplus timber is not proof a human would never
+spend it. Compare another maze before tuning base income.
+
+With both mills, all 40 standard switchbacks won without sealing a route in
+`npm run balance`. Idle and basic clusters won 0/40 each. No extra kills from
+revivals. The material availability windows below are unchanged.
+
+Browser checks: `tests/browser/expert.js` covers disabled salvage, keyboard,
+wall dragging, undo and return to standard play. `tests/browser/dawn.js`
+checks a Casual Expert Daily across reload, including draft, reroll, score,
+targeting and the salvage lock. Launcher fits 1280×720 and 390×844.
+
 ## 2026-12-28 · Tower mazes and fast wall placement
 
 The old switchback put towers in its own corridor. With towers blocking ground

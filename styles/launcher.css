@@ -148,4 +148,38 @@ body:has(#launcher[open]) { overflow: hidden; }
 }
 .guide-toggle input { margin: 0; width: 19px; height: 19px; accent-color: #ffd37d; cursor: pointer; }
 .guide-toggle:focus-within { outline: 2px solid var(--gold); }
-.guide-toggle + .campaign-actions { margin-top: .9em; }
+#expert-info + .campaign-actions { margin-top: 1em; }
+.run-options { display: flex; justify-content: center; gap: .5rem; }
+.run-options label { margin: .6em 0 .2em; }
+#expert-info, #save-info { color: #bbc8db; font-size: .82rem; }
+.run-options:has(#expert-mode:checked) + #expert-info { color: #ffca91; }
+#save-info { margin-top: .95em; }
+#load-dawn:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  text-align: left;
+  gap: 4px 14px;
+  width: 100%;
+  margin: 0 auto 1.1em;
+  padding: .7em 1.15em;
+  border: 1px solid #eec788ab;
+  color: #ffe1a5;
+  background: linear-gradient(115deg, #483022de, #191c2ce3);
+}
+#load-dawn svg { grid-row: 1 / 3; width: 25px; height: 25px; }
+#load-dawn svg:last-child { grid-column: 3; }
+#load-dawn strong { font: bold 1.2rem Georgia, serif; }
+#load-dawn small { font-size: .82rem; color: #e0d6cb; }
+#load-dawn:hover { border-color: #ffdb93; }
+@media (max-height: 830px) {
+  .horizon { padding-block: 22px; }
+  .cover:has(#load-dawn:not([hidden])) .crest { display: none; }
+  .premise { margin: .65em auto 1em; }
+  .crest svg { width: 72px; height: 52px; }
+}
+@media (max-width: 460px) {
+  .run-options label { font-size: .9rem; padding-inline: 8px; }
+  .horizon { padding-block: max(18vh, 70px) 5vh; }
+  .cover:has(#load-dawn:not([hidden])) .crest { display: none; }
+}

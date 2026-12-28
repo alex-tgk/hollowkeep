@@ -29,6 +29,8 @@ export const DROPS: Partial<Record<EnemyKind, { material: Material; amount: numb
   breaker: { material: "iron",   amount: 2 },
   wisp:    { material: "aether", amount: 1 },
   herald:  { material: "aether", amount: 2 },
+  shieldbearer: { material: "iron", amount: 1 },
+  necromancer: { material: "aether", amount: 2 },
   warden:  { material: "aether", amount: 3 }
 };
 

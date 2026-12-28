@@ -1,24 +1,18 @@
 import type { BuildHistoryEntry, BuildTool, Difficulty, GameState, Seed, Tile, WavePlan } from "./model.ts";
-import { BEACON_HP, BEACON, BUILD_ITEMS, STEP_SECONDS } from "./rules.ts";
+import { DIFFICULTIES, BEACON_HP, BEACON, BUILD_ITEMS, STEP_SECONDS } from "./rules.ts";
 import { CAMPAIGN_LENGTH, planWave } from "./waves.ts";
 import { starterWalls, createBattlefield } from "./battlefield.ts";
 import { makeTerrain } from "./geography.ts";
 import { createRelics } from "./relics.ts";
 import { createStrategy } from "./strategy.ts";
+import { encodeDawn, readDawn } from "./checkpoint.ts";
 import { createCombat } from "./combat.ts";
-
-export const DIFFICULTIES = {
-  casual:    { label: "Casual",    strength: 0.72, timber: 42 },
-  normal:    { label: "Normal",    strength: 1,    timber: 36 },
-  hard:      { label: "Hard",      strength: 1.45, timber: 36 },
-  nightmare: { label: "Nightmare", strength: 1.9,  timber: 36 }
-};
 
 function randomSeed() {
   return Math.floor(Math.random() * 0x100000000);
 }
 
-function initialState(runSeed: Seed, level: Difficulty): GameState {
+function initialState(runSeed: Seed, level: Difficulty, expert: boolean): GameState {
   const settings = DIFFICULTIES[level];
   return {
     materials: { iron: 0, fang: 0, aether: 0 },
@@ -47,6 +41,7 @@ function initialState(runSeed: Seed, level: Difficulty): GameState {
     report: null,
     wood: settings.timber,
     difficulty: level,
+    expert,
     difficultyMultiplier: settings.strength,
     terrain: makeTerrain(runSeed),
     beacon: { ...BEACON, hp: BEACON_HP },
@@ -61,8 +56,8 @@ function initialState(runSeed: Seed, level: Difficulty): GameState {
   };
 }
 
-export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "hard") {
-  const state = initialState(seed, difficulty);
+export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "hard", expert = false) {
+  const state = initialState(seed, difficulty, expert);
   const battlefield = createBattlefield(state);
   const combat = createCombat(state, battlefield);
   const { buildCost, canBuild } = battlefield;
@@ -72,9 +67,24 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
   let timeBank: number;
   let wavePlan: WavePlan;
 
-  function reset(runSeed: Seed = randomSeed(), level = state.difficulty) {
-    Object.assign(state, initialState(runSeed, level));
+  function reset(runSeed: Seed = randomSeed(), level = state.difficulty, expertMode = state.expert) {
+    Object.assign(state, initialState(runSeed, level, expertMode));
     startRun();
+  }
+
+  function saveDawn() {
+    return encodeDawn(state, relics.stream());
+  }
+
+  function resumeDawn(data: string) {
+    const saved = readDawn(data);
+    if (!saved) return false;
+    const { seed, difficulty, expert } = saved.run;
+    Object.assign(state, initialState(seed, difficulty, expert), saved.run);
+    timeBank = 0;
+    relics.restoreStream(saved.stream);
+    prepareWave();
+    return true;
   }
 
   function startRun() {
@@ -184,7 +194,7 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
 
   startRun();
   return {
-    state, buildCost, canBuild, previewRoutes: battlefield.projectRoutes, build, buildRun, specialize, undoBuild, switchPower, chooseResearch,
+    state, saveDawn, resumeDawn, buildCost, canBuild, previewRoutes: battlefield.projectRoutes, build, buildRun, specialize, undoBuild, switchPower, chooseResearch,
     chooseRelic: relics.choose, reroll, toggleBloodMoon, startNight, step, reset
   };
 }

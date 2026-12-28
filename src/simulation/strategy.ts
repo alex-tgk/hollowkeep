@@ -56,9 +56,18 @@ export const research = {
   ]
 } as const;
 
-export type ResearchChoice = (typeof research)[keyof typeof research][number];
+export const BRACING_HP = 40;
+const bracing = {
+  id: "reinforce", label: "Steel bracing", info: `New Bulwarks start with ${BRACING_HP} extra health.`
+} as const;
+export type ResearchChoice = (typeof research)[keyof typeof research][number] | typeof bracing;
 export type ResearchId = ResearchChoice["id"];
 const byNight: Partial<Record<number, GameState["choices"]>> = research;
+
+export function researchChoices(wave: number, expert: boolean): GameState["choices"] {
+  if (expert && wave === 7) return [bracing, research[7][1]];
+  return byNight[wave] ?? [];
+}
 
 export function createStrategy(state: GameState) {
   function switchPower(mode: Power) {
@@ -87,8 +96,8 @@ export function createStrategy(state: GameState) {
   function dawn() {
     state.lockout = 0;
     state.fortressCharge = 0;
-    state.choices = byNight[state.wave] ?? [];
-    if (state.research.has("mend")) {
+    state.choices = researchChoices(state.wave, state.expert);
+    if (!state.expert && state.research.has("mend")) {
       for (const wall of state.walls.values()) {
         if (wall.hp > 0) wall.hp = Math.min(wall.hp + 40, wall.maxHp);
       }

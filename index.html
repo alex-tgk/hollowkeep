@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="styles/strategy.css?v=848800698cd7">
   <link rel="stylesheet" href="styles/relics.css?v=daa595cf3efc">
   <link rel="stylesheet" href="styles/viewport.css?v=8be221409671">
-  <link rel="stylesheet" href="styles/launcher.css?v=fae90981ea9e">
+  <link rel="stylesheet" href="styles/launcher.css?v=0919f0ec1f5d">
   <link rel="stylesheet" href="styles/war-room.css?v=37744fdb74d1">
   <link rel="stylesheet" href="styles/widescreen.css?v=724ea58a06dd">
   <link rel="stylesheet" href="styles/regalia.css?v=f2ff6db2e9ca">
@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="styles/tutorial.css?v=3ae908a52d64">
   <link rel="stylesheet" href="styles/campaign.css?v=50bfdd13a2cf">
   <link rel="stylesheet" href="styles/forge.css?v=afb7c66e744b">
-  <script defer src="scripts/generated/simulation.js?v=14dd37ce327d"></script>
+  <script defer src="scripts/generated/simulation.js?v=18ba05caf0c9"></script>
   <script defer src="scripts/rendering/canvas-art.js?v=2b3937790859"></script>
   <script defer src="scripts/rendering/terrain.js?v=9deaad4c7779"></script>
   <script defer src="scripts/rendering/courtyard.js?v=3c1c2a6a9694"></script>
@@ -37,8 +37,9 @@
   <script defer src="scripts/rendering/magic.js?v=8d347c2cac37"></script>
   <script defer src="scripts/rendering/particles.js?v=3771edc25ec6"></script>
   <script defer src="scripts/rendering/fortress-effects.js?v=d952661430bf"></script>
-  <script defer src="scripts/rendering/combat-effects.js?v=857551012c2c"></script>
-  <script defer src="scripts/rendering/siege.js?v=9375960bcaa5"></script>
+  <script defer src="scripts/rendering/support-enemies.js?v=a27c664fc0eb"></script>
+  <script defer src="scripts/rendering/combat-effects.js?v=fac1b5fbdd60"></script>
+  <script defer src="scripts/rendering/siege.js?v=63037ef98bce"></script>
   <script defer src="scripts/rendering/roads.js?v=d31ed54587a6"></script>
   <script defer src="scripts/rendering/watch.js?v=b464bb43214d"></script>
   <script defer src="scripts/rendering/stronghold-plan.js?v=ab2e53e9912a"></script>
@@ -50,18 +51,19 @@
   <script defer src="scripts/ui/availability.js?v=b4d157f0fad5"></script>
   <script defer src="scripts/ui/forge.js?v=fd79bee2d390"></script>
   <script defer src="scripts/ui/wall-drag.js?v=8395aeebdc61"></script>
-  <script defer src="scripts/ui/construction.js?v=536311e2fd55"></script>
+  <script defer src="scripts/ui/construction.js?v=2f0716f63c0a"></script>
   <script defer src="scripts/ui/campaign.js?v=f200240ba4dc"></script>
-  <script defer src="scripts/ui/strategy.js?v=f315431c5b82"></script>
+  <script defer src="scripts/ui/strategy.js?v=641f5ca5c02e"></script>
   <script defer src="scripts/ui/relic-art.js?v=7adb98c1f265"></script>
   <script defer src="scripts/ui/collection.js?v=4204f5b78689"></script>
-  <script defer src="scripts/ui/expedition.js?v=d1be6ba8bb8e"></script>
-  <script defer src="scripts/ui/launcher.js?v=e4c88a098f6a"></script>
+  <script defer src="scripts/ui/expedition.js?v=14da521d2bd4"></script>
+  <script defer src="scripts/ui/dawn.js?v=7358af7bf32b"></script>
+  <script defer src="scripts/ui/launcher.js?v=7c68e603bb40"></script>
   <script defer src="scripts/ui/spotlight.js?v=94f45272dfa9"></script>
   <script defer src="scripts/ui/dialogue.js?v=a94bb2b5350d"></script>
   <script defer src="scripts/ui/tutorial.js?v=2126c9011418"></script>
   <script defer src="scripts/ui/route-meter.js?v=1f0d387e33a5"></script>
-  <script defer src="scripts/ui/game.js?v=8097983e718b"></script>
+  <script defer src="scripts/ui/game.js?v=8539a54d2753"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -86,16 +88,26 @@
           </div>
           <h2 id="game-title">Hollowkeep</h2>
           <p class="premise">Build a maze. Guard the beacon.<br>Three realms. Thirty nights.</p>
+          <button id="load-dawn" type="button" hidden>
+            <svg aria-hidden="true"><use href="#icon-lantern"/></svg>
+            <strong></strong><small></small>
+            <svg aria-hidden="true"><use href="#icon-arrow"/></svg>
+          </button>
           <fieldset>
             <legend>Difficulty</legend>
             <div id="difficulties"></div>
             <p id="difficulty-info" aria-live="polite"></p>
           </fieldset>
-          <label class="guide-toggle"><input type="checkbox" id="show-tutorial" autocomplete="off"> Show tutorial</label>
+          <div class="run-options">
+            <label class="guide-toggle"><input type="checkbox" id="show-tutorial" autocomplete="off"> Show tutorial</label>
+            <label class="guide-toggle"><input type="checkbox" id="expert-mode" autocomplete="off" aria-describedby="expert-info"> Expert</label>
+          </div>
+          <p id="expert-info">Expert disables salvage and wall repairs.</p>
           <div class="campaign-actions">
             <button id="start-run" class="primary-button" type="button">Start run <svg aria-hidden="true"><use href="#icon-arrow"/></svg></button>
             <button id="start-daily" type="button" title="A shared map and relic draft, refreshed at midnight UTC">Daily challenge</button>
           </div>
+          <p id="save-info"></p>
           <button id="resume-run" type="button" hidden>Return to fort (Esc)</button>
         </div>
       </div>
@@ -169,7 +181,7 @@
               <option value="nearest">Nearest</option>
               <option value="air">Flying first</option>
               <option value="heavy">Heaviest</option>
-              <option value="support">Heralds first</option>
+              <option value="support">Support first</option>
             </select>
           </label>
           <p id="power-info"></p>

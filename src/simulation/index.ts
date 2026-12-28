@@ -14,3 +14,4 @@ export * from "./paths.ts";
 export { campaignAct } from "./campaign.ts";
 export { findRelays } from "./fortress.ts";
 export { wallStroke } from "./stroke.ts";
+export { readDawn } from "./checkpoint.ts";

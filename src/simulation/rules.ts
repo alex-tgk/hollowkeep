@@ -22,6 +22,13 @@ function defineEnemies<T extends Record<string, EnemyType>>(types: T): { [K in k
   return types;
 }
 
+export const DIFFICULTIES = {
+  casual:    { label: "Casual",    strength: 0.72, timber: 42 },
+  normal:    { label: "Normal",    strength: 1,    timber: 36 },
+  hard:      { label: "Hard",      strength: 1.45, timber: 36 },
+  nightmare: { label: "Nightmare", strength: 1.9,  timber: 36 }
+};
+
 export const COLS = 32;
 export const ROWS = 18;
 export const WALL_HP = 60;
@@ -47,11 +54,19 @@ export const ENEMY_TYPES = defineEnemies({
   prowler: { label: "Prowler", health: 27, speed: 1.4, attack: 1, siege: 1, interval: 0.7 },
   brute: { label: "Brute", health: 54, speed: 0.94, attack: 1.45, siege: 1, interval: 0.93 },
   runner: { label: "Runner", health: 18, speed: 2.35, attack: 0.65, siege: 0.6, interval: 0.6 },
-  breaker: { label: "Breaker", health: 42, speed: 1.13, attack: 0.9, siege: 2.4, interval: 0.85, warning: "Breakers deal heavy damage to walls." },
+  breaker: { label: "Breaker", health: 42, speed: 1.13, attack: 0.9, siege: 2.4, interval: 0.85, warning: "Breakers breach sealed paths quickly. Leave a route open." },
   wisp: { label: "Wisp", health: 26, speed: 1.49, attack: 0.7, siege: 0.8, interval: 0.74, flying: true, warning: "Wisps cross wood and terrain. Bulwarks redirect them, but sealed routes invite a breach." },
   herald: {
     label: "Herald", health: 45, speed: 1.55, attack: 0.8, siege: 0.7, interval: 0.8,
     auraRadius: 2.5, haste: 1.4, warning: "Heralds speed up nearby foes."
+  },
+  shieldbearer: {
+    label: "Shield Bearer", health: 62, speed: 1.09, attack: 0.85, siege: 0.8, interval: 0.95,
+    auraRadius: 2.3, warning: "Shield Bearers cut weapon damage to nearby ground allies by 40%. Target Support."
+  },
+  necromancer: {
+    label: "Necromancer", health: 34, speed: 1.02, attack: 0.7, siege: 0.6, interval: 0.9,
+    auraRadius: 3.25, warning: "Necromancers raise two nearby fallen troops at 40% health. Target Support."
   },
   warden: {
     label: "Warden", health: 320, speed: 0.85, attack: 2.6, siege: 3.4, interval: 1.1,

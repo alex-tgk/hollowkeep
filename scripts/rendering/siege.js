@@ -10,7 +10,8 @@
     const color = eliteColors[enemy.elite];
     if (!color) return;
     const x = enemy.x * TILE;
-    const lift = enemy.kind === 'runner' || enemy.kind === 'prowler' ? 54 : 71;
+    const support = enemy.kind === 'shieldbearer' || enemy.kind === 'necromancer';
+    const lift = support ? 82 : enemy.kind === 'runner' || enemy.kind === 'prowler' ? 54 : 71;
     const y = Math.max(14, enemy.y * TILE - lift + Math.sin(time / 310 + enemy.id) * 2);
     ctx.save();
     ctx.translate(x, y);
@@ -44,6 +45,9 @@
     const x = enemy.x * TILE;
     const y = enemy.y * TILE;
     telegraph(ctx, enemy, x, y);
+    if (enemy.kind === 'shieldbearer' || enemy.kind === 'necromancer') {
+      window.FortRendering.supportAura(ctx, enemy, time);
+    }
     const elite = eliteColors[enemy.elite];
     if (elite) {
       halo(ctx, x, y, 47, elite, 28);

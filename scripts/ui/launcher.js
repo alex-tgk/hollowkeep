@@ -1,11 +1,12 @@
 (() => {
   "use strict";
 
-  function setup(elements, state, restart) {
+  function setup(elements, state, restart, saves, resumeDawn) {
     const { DIFFICULTIES } = window.FortCore;
     const { launcher, difficulties } = elements;
     const resume = elements["resume-run"];
     const tutorial = elements["show-tutorial"];
+    const expert = elements["expert-mode"];
     const playedKey = "hollowkeep.played";
     let selection;
     let played = false;
@@ -41,9 +42,15 @@
     function open(first = false) {
       resume.hidden = first;
       tutorial.checked = !played;
+      expert.checked = state.expert;
       select(state.difficulty);
+      saves.offer(date => {
+        launcher.close();
+        resumeDawn(date);
+      });
       launcher.showModal();
-      elements["start-run"].focus({ preventScroll: true });
+      const load = elements["load-dawn"];
+      (load.hidden ? elements["start-run"] : load).focus({ preventScroll: true });
     }
 
     function begin(date) {
@@ -55,7 +62,7 @@
           break;
         } catch { /* The in-memory flag still covers New run. */ }
       }
-      restart(date, selection, tutorial.checked);
+      restart(date, selection, tutorial.checked, expert.checked);
     }
 
     launcher.addEventListener("cancel", event => {

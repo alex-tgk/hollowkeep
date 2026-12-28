@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const { powers, research, CAMPAIGN_LENGTH } = window.FortSimulation;
+  const { powers, research, researchChoices, CAMPAIGN_LENGTH } = window.FortSimulation;
 
   function createOrders(game, elements, write) {
     const { state } = game;
@@ -34,7 +34,8 @@
         : pending ? "Choose one permanent improvement for this run." : "Active improvements for this run.");
       campaign.councilHeader();
       blueprints.replaceChildren();
-      const learned = Object.values(research).flat().filter(option => state.research.has(option.id));
+      const learned = Object.keys(research).flatMap(wave => researchChoices(Number(wave), state.expert))
+        .filter(option => state.research.has(option.id));
       for (const choice of pending ? state.choices : learned) {
         const card = document.createElement(pending ? "button" : "div");
         const title = document.createElement("strong");

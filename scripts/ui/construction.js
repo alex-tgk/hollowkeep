@@ -29,6 +29,7 @@
       salvage: "Recover half the timber, rounded down. Bound materials are lost."
     };
     const workshop = document.querySelectorAll("#workshop [data-tool]");
+    const lockedSalvage = "Expert: salvage is disabled. Undo (z) still works until dusk.";
     function selectTool(tool) {
       drag.select(tool);
       selectedTool = tool;
@@ -68,15 +69,19 @@
         return `${name} · Rank ${tower.level} · Enter to inspect`;
       }
       if (cost === null) {
+        const index = tile.row * COLS + tile.col;
+        const wall = state.walls.get(index);
+        if (state.expert && wall && wall.hp < wall.maxHp) {
+          return "Expert: damaged walls cannot be repaired or replaced.";
+        }
         if (action === "salvage") return "Select a wall, weapon, ward or mill.";
         if (action === "upgrade") return "Select a wooden wall, weapon or ward.";
         if (tile.col === state.beacon.col && tile.row === state.beacon.row) {
           return "The beacon occupies this tile.";
         }
         if (action === "repair") return "This wall is already at full strength.";
-        const index = tile.row * COLS + tile.col;
         if (state.terrain.has(index)) return "Natural barriers block building and ground troops.";
-        if (state.structures.has(index) || state.walls.get(index)?.hp) return "This tile is occupied.";
+        if (state.structures.has(index) || wall?.hp) return "This tile is occupied.";
         if (kind === "mill") {
           const mills = [...state.structures.values()].filter(item => item.kind === "mill");
           if (mills.length >= BUILD_ITEMS.mill.limit) return "Timber mill limit reached.";
@@ -107,6 +112,7 @@
     }
 
     function chooseTool(kind, keyboard) {
+      if (state.expert && kind === "salvage") return showFeedback(lockedSalvage);
       selectTool(kind);
       if (PATHS[kind]) {
         const { reason } = availability(state, kind);
@@ -155,7 +161,20 @@
     for (const button of workshop) {
       button.addEventListener("click", event => chooseTool(button.dataset.tool, event.detail === 0));
     }
-    selectTool(selectedTool);
+    const standard = { ...descriptions };
+    const salvage = document.querySelector('#workshop [data-tool="salvage"]');
+    function applyRules() {
+      salvage.disabled = state.expert;
+      salvage.title = state.expert ? lockedSalvage : standard.salvage;
+      descriptions.wall = state.expert ? "Palisade · Expert: no salvage or repairs." : standard.wall;
+      descriptions.bulwark = state.expert ? "Route troops and Wisps. Replaces intact palisades." : standard.bulwark;
+      descriptions.upgrade = state.expert ? "Upgrade a tower or an intact palisade." : standard.upgrade;
+      for (const kind of ["wall", "bulwark"]) {
+        palette.querySelector(`[data-tool="${kind}"]`).title = descriptions[kind];
+      }
+      selectTool("wall");
+    }
+    applyRules();
 
     document.addEventListener("keydown", event => {
       if (state.phase !== "day" || document.querySelector("dialog[open]") || event.defaultPrevented || event.repeat || event.isComposing ||
@@ -257,7 +276,7 @@
       Object.assign(cursor, initialTile);
       hover = null;
       usingKeyboard = false;
-      selectTool("wall");
+      applyRules();
     }
 
     const refreshCosts = window.FortAvailability.create(palette, state);

@@ -109,5 +109,9 @@ export function createRelics(state: GameState) {
     return (state.relics.spring ?? 0) * 8;
   }
 
-  return { reset, draft, choose, reward, heal };
+  function restoreStream(value: number) {
+    randomState = value;
+  }
+
+  return { reset, draft, choose, reward, heal, stream: () => randomState, restoreStream };
 }

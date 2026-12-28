@@ -3,6 +3,7 @@ import type { BuildHistoryEntry, BuildKind, BuildTool, GameState, Structure, Wal
 import { constructionCost, MATERIALS } from "./materials.ts";
 import { PATHS } from "./paths.ts";
 import { BUILD_ITEMS, SPAWNS } from "./rules.ts";
+import { BRACING_HP } from "./strategy.ts";
 
 export const UPGRADE_COSTS = [6, 10];
 const spawnCells = new Set(SPAWNS.map(({ col, row }) => indexOf(col, row)));
@@ -38,11 +39,14 @@ export function createEngineering(state: GameState) {
 
   function buildPlan(col: number, row: number, tool: BuildTool): BuildPlan | null {
     if (!canEdit(col, row)) return null;
+    if (state.expert && tool === "salvage") return null;
     const index = indexOf(col, row);
     if (state.terrain.has(index)) return null;
     const structure = state.structures.get(index);
     if (structure) return structurePlan(structure, tool);
     const wall = state.walls.get(index);
+    // A damaged wall, even rubble, cannot be restored by upgrading or building over it.
+    if (state.expert && wall && wall.hp < wall.maxHp) return null;
     if (wall && tool === "salvage") {
       const refund = wall.hp > 0 ? Math.floor(BUILD_ITEMS[wall.kind].cost / 2) : 0;
       return { action: "salvage", kind: wall.kind, cost: refund ? -refund : 0 };
@@ -104,7 +108,8 @@ export function createEngineering(state: GameState) {
       state.structures.set(index, { ...plan.structure, level: plan.level });
       state.notice = `${label} upgraded to level ${plan.level}.`;
     } else if (isWall(kind)) {
-      const { hp } = BUILD_ITEMS[kind];
+      const braced = kind === "bulwark" && state.research.has("reinforce");
+      const hp = BUILD_ITEMS[kind].hp + (braced ? BRACING_HP : 0);
       state.walls.set(index, { col, row, kind, hp, maxHp: hp });
       if (plan.action === "replace") state.notice = "Palisade replaced with a Bulwark.";
       else state.notice = plan.action === "repair" ? `${label} repaired.` : `${label} placed.`;
