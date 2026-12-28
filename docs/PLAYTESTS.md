@@ -22,6 +22,14 @@ timing in one scripted layout, not the intrinsic value of owning one mill.
 The build queue also ends: surplus timber is not proof a human would never
 spend it. Compare another maze before tuning base income.
 
+**Follow-up on a05f060:** In a temporary copy of the same benchmark, replace
+`charcoal` with `salvo` (Heavy bolts) in the research priority list and repeat
+the zero-mill case on the same seeds. Hard still cleared 10/10, but Nightmare
+fell from 9/10 to 3/10 (seeds 3, 7, 89). This swaps income for damage, not a
+pure income reduction. If removing mills, check that the economy choice has
+not just moved to the night-three council. Test a second build before deciding
+whether to change base income. Mills remain playable for now.
+
 With both mills, all 40 standard switchbacks won without sealing a route in
 `npm run balance`. Idle and basic clusters won 0/40 each. No extra kills from
 revivals. The material availability windows below are unchanged.
