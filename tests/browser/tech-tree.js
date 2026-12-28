@@ -38,6 +38,7 @@ async page => {
   await chooseRelic();
   await openTech();
   if (await status("foundations") !== "locked") throw Error("Tech is available before the first milestone");
+  if (await tree.locator("button[data-tech]").count() !== 12) throw Error("Expected only the 12 active tech choices");
   const rootPrereq = await card("fletching").locator(".tech-node-prereq").textContent();
   if (!rootPrereq.includes("Foundations")) throw Error("Fletching does not require the shared root");
   const needs = await card("focused-flak").locator(".tech-node-prereq").textContent();

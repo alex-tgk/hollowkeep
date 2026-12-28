@@ -4,12 +4,10 @@
   const { TECH_TREE, getTechStatus, hasTechChoices, TECH_INTERVAL } = window.FortCore;
   const branches = {
     foundation: "Start",
-    marksman: "Marksman",
-    artificer: "Artificer",
-    architect: "Architect",
-    vanguard: "Vanguard",
-    aegis: "Aegis",
-    crossover: "Crossovers"
+    marksman: "Ballistics",
+    artificer: "Elemental",
+    architect: "Maze",
+    crossover: "Combos"
   };
   const nodesById = new Map(TECH_TREE.map(node => [node.id, node]));
 
@@ -102,7 +100,7 @@
     const tiers = [...new Set(TECH_TREE.filter(node => !["foundation", "crossover"].includes(node.branch)).map(node => node.night))]
       .sort((a, b) => a - b);
     map.style.setProperty("--tier-count", tiers.length);
-    const tierNames = ["Branch", "Fork", "Capstone", "Mastery"];
+    const tierNames = ["Basics", "Focus", "Mastery"];
     const start = TECH_TREE.find(node => node.branch === "foundation");
     map.append(element("span", "tech-map-caption", "Start · N" + start.night));
     for (const [index, night] of tiers.entries()) {
@@ -111,7 +109,7 @@
       map.append(caption);
     }
     const crossoverNight = Math.min(...TECH_TREE.filter(node => node.branch === "crossover").map(node => node.night));
-    map.append(element("span", "tech-map-caption", "Crossovers · N" + crossoverNight + "+"));
+    map.append(element("span", "tech-map-caption", "Combos · N" + crossoverNight + "+"));
 
     const branchCount = Object.keys(branches).length - 2;
     for (const [index, [branch, label]] of Object.entries(branches).entries()) {
@@ -179,7 +177,11 @@
 
       milestone.textContent = ready ? "Choose one upgrade"
         : complete ? "No choices remaining" : "Next draft: after night " + next;
-      learned.textContent = state.tech.size + (state.tech.size === 1 ? " upgrade learned" : " upgrades learned");
+      const shown = TECH_TREE.filter(node => state.tech.has(node.id)).length;
+      const legacy = state.tech.size - shown;
+      learned.textContent = shown + " learned" + (legacy ? " · " + legacy + " legacy" : "");
+      if (legacy) learned.title = "Retired upgrades in this save still apply.";
+      else learned.removeAttribute("title");
       const choices = new Map();
       for (const [id, { button, status }] of cards) {
         const reason = getTechStatus(state, id);

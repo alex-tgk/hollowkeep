@@ -8,6 +8,7 @@ import { arena, near } from "./arena.ts";
 
 test("the first draft starts from one shared root, then fans out", () => {
   const { state } = createGame(42);
+  assert.equal(TECH_TREE.length, 12);
   assert.deepEqual(TECH_TREE.filter(node => !node.requires.length).map(node => node.id), ["foundations"]);
   assert.deepEqual(Array.from({ length: 13 }, (_, n) => n + 1).filter(isTechMilestone), [4, 7, 10, 13]);
   state.wave = 4;
@@ -22,7 +23,8 @@ test("the first draft starts from one shared root, then fans out", () => {
 
   state.wave = 7;
   state.techPending = true;
-  assert.equal(TECH_TREE.filter(node => getTechStatus(state, node.id) === null).length, 5);
+  assert.deepEqual(TECH_TREE.filter(node => getTechStatus(state, node.id) === null).map(node => node.id),
+    ["fletching", "infusion", "survey"]);
   state.phase = "night";
   assert.equal(purchaseTech(state, "fletching"), false);
   state.phase = "day";
@@ -30,7 +32,8 @@ test("the first draft starts from one shared root, then fans out", () => {
   state.wave = 10;
   state.techPending = true;
   assert.ok(purchaseTech(state, "flak-chaser"));
-  assert.equal(getTechStatus(state, "headhunter"), "Other path chosen");
+  assert.equal(getTechStatus(state, "headhunter"), "Retired upgrade.");
+  assert.equal(purchaseTech(state, "headhunter"), false);
   state.wave = 13;
   state.techPending = true;
   assert.ok(purchaseTech(state, "truesight"));
@@ -39,7 +42,7 @@ test("the first draft starts from one shared root, then fans out", () => {
 
 test("hybrid tech checks both branches and cannot award a second pick", () => {
   const { state } = createGame(42);
-  state.wave = 10;
+  state.wave = 13;
   state.techPending = true;
   state.tech = new Set<TechId>(["foundations", "fletching", "flak-chaser"]);
   assert.equal(getTechStatus(state, "focused-flak"), "Requires Flak Chaser and Surveying");
@@ -50,11 +53,7 @@ test("hybrid tech checks both branches and cannot award a second pick", () => {
   near(techRange(state.tech, "tower"), 0.6);
   assert.equal(state.techPending, false);
 
-  const allReachable = TECH_TREE.filter(node => ![
-    "headhunter", "cryoconductor", "last-line", "graveward", "field-surgery",
-    "sleetsplit", "last-watch", "frostfire-grid"
-  ].includes(node.id));
-  state.tech = new Set(allReachable.map(node => node.id));
+  state.tech = new Set(TECH_TREE.map(node => node.id));
   state.wave = 100;
   assert.equal(hasTechChoices(state), false);
 });
@@ -68,7 +67,9 @@ test("checkpoint tech validates root, order, branch exclusivity and legacy gates
   assert.equal(validateTech(["fletching"], 13), null);
   assert.equal(validateTech(valid, 9), null);
   assert.equal(validateTech(["foundations"], 2), null);
-  assert.equal(validateTech(["foundations", "fletching", "headhunter", "flak-chaser"], 12), null);
+  const both = ["foundations", "fletching", "headhunter", "flak-chaser"];
+  assert.equal(validateTech(both, 12, false, true), null);
+  assert.deepEqual(validateTech(both, 12), new Set(both));
   assert.equal(validateTech(["foundations", "headhunter", "fletching"], 12), null);
   assert.equal(validateTech(["foundations", "fletching", "fletching"], 12), null);
   assert.equal(validateTech(["foundations", "unknown"], 12), null);

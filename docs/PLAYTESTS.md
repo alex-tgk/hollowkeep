@@ -1,5 +1,18 @@
 # Hollowkeep playtest log
 
+## Twelve-node tech tree
+
+Foundations leads to three linear branches (Ballistics, Elemental, Maze) and
+two unlockable combos. Retired bonuses still apply to saves that earned them.
+Tested the sole first pick, 12-node graph, combo links, keyboard focus,
+and dawn reload in Chromium at desktop and phone widths.
+
+Repeated `npm run balance -- --tech` on seeds 0, 1, 2 and 89. The no-tech,
+Ballistics, Elemental, Maze and two-combo plans each cleared 4/4 on Hard and
+Nightmare. Every invested run completed its selected plan. Hard runs took
+no beacon damage. Nightmare took mean damage 6 without tech and 3 with
+each investing plan. These are matched builds, not a general difficulty rating.
+
 ## Shared tech root and tower promotions
 
 The first milestone offers Foundations only; all 32 nodes are reachable from

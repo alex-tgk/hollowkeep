@@ -1,6 +1,6 @@
 import { BEACON, ENEMY_TYPES } from "./rules.ts";
 import {
-  TECH_TREE, FOUNDATION_TECH, damageBonuses, foundationRange, surveyRange, longSightRange, focusedFlakRange, frostfireRange,
+  TECH_TREE, LEGACY_TECH_TREE, FOUNDATION_TECH, damageBonuses, foundationRange, surveyRange, longSightRange, focusedFlakRange, frostfireRange,
   corridorTiles, lastLineRadius, gauntletTiles, healthyFraction, fieldSurgeryRepair,
   rekindleRepair, bulwarkLightArmor, wardedDomeArmor, bodyguardArmor,
   type TechId, type TechNode
@@ -17,6 +17,7 @@ export function isTechMilestone(wave: number) {
 }
 
 const byId = new Map<string, TechNode>(TECH_TREE.map(node => [node.id, node]));
+const legacyById = new Map<string, TechNode>(LEGACY_TECH_TREE.map(node => [node.id, node]));
 type TechState = Pick<GameState, "tech" | "techPending" | "phase" | "wave">;
 type Progress = Pick<TechState, "tech" | "wave">;
 
@@ -31,7 +32,7 @@ function progressStatus({ tech, wave }: Progress, node: TechNode, opens = node.n
   if (wave < opens) return `Opens on night ${opens}`;
   if (node.excludes && tech.has(node.excludes)) return "Other path chosen";
   if (!prerequisitesMet(node, tech)) {
-    const names = node.requires.map(required => byId.get(required)?.label);
+    const names = node.requires.map(required => legacyById.get(required)?.label);
     return `Requires ${names.join(node.requiresAll ? " and " : " or ")}`;
   }
   return null;
@@ -43,7 +44,7 @@ export function hasTechChoices(state: Progress) {
 
 export function getTechStatus(state: TechState, id: string) {
   const node = byId.get(id);
-  if (!node) return "Unknown upgrade.";
+  if (!node) return legacyById.has(id) ? "Retired upgrade." : "Unknown upgrade.";
   const reason = progressStatus(state, node);
   if (reason !== null) return reason;
   if (state.phase !== "day" || !state.techPending || !isTechMilestone(state.wave)) {
@@ -73,17 +74,25 @@ function checkpointGate(node: TechNode, hasDescendants: boolean) {
   return legacyGates[node.id] ?? (isDelayedBranch ? node.night - TECH_INTERVAL : node.night);
 }
 
-// Only old saves may omit the shared root. Resaving a grandfathered build
-// preserves it and must continue to accept any already-learned early nodes.
-export function validateTech(learned: unknown, wave: number, preFoundation = false): Set<TechId> | null {
+// Old saves may omit the shared root and may contain retired picks. Resaving
+// keeps them in order so their old prerequisites and bonuses still apply.
+export function validateTech(learned: unknown, wave: number, preFoundation = false, preStreamline = false): Set<TechId> | null {
   if (!Array.isArray(learned)) return null;
   const ids: unknown[] = preFoundation && learned.length ? [FOUNDATION_TECH, ...learned] : learned;
-  if (ids.length > TECH_TREE.length) return null;
+  if (ids.length > LEGACY_TECH_TREE.length) return null;
+
   const tech = new Set<TechId>();
+  const progress = { wave, tech };
   for (const id of ids) {
-    const node = typeof id === "string" ? byId.get(id) : undefined;
-    if (!node || progressStatus({ wave, tech }, node, checkpointGate(node, ids.length > 1)) !== null) return null;
-    tech.add(node.id);
+    if (typeof id !== "string") return null;
+    const legacy = legacyById.get(id);
+    if (!legacy) return null;
+
+    const current = preStreamline ? undefined : byId.get(id);
+    const opens = checkpointGate(legacy, ids.length > 1);
+    if ((!current || progressStatus(progress, current) !== null) &&
+        progressStatus(progress, legacy, opens) !== null) return null;
+    tech.add(legacy.id);
   }
   return tech;
 }

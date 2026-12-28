@@ -96,17 +96,19 @@ After nights **3, 6, 9, …**, choose one free upgrade. The tree opens once
 any other dawn choices are dismissed. Close it to inspect the board;
 you’ll need to make your pick before starting the next night. **Tech (F2)**
 lets you browse the full tree at any time. The first draft grants
-**Foundations** (+0.2 tower and ward range). The second draft opens the five
-branches from that shared starting node. Read the graph from left to right;
-hover or focus a card to trace its links. On small screens, pan the graph or
-use the branch shortcuts above it.
+**Foundations** (+0.2 tower and ward range). From there, choose one of three
+straight branches:
 
-Branch upgrades have prerequisites or exclusive forks. Crossover upgrades
-require every prerequisite, so plan investments in more than one branch
-if you're aiming for a hybrid. Tech stacks with relics, tower paths, and
-council research. New runs reset the tree. Dawn checkpoints preserve learned
-tech and pending choices. Older saves keep their learned upgrades and get
-Foundations automatically if they already have tech.
+| Branch | Basics → Focus → Mastery |
+| --- | --- |
+| Ballistics | Fletching → Flak Chaser → True Sight |
+| Elemental | Infusion → Cryoconductor → Overcharge |
+| Maze | Surveying → Kill Corridors → Gauntlet Engineering |
+
+Follow one branch for deeper bonuses or mix two for a combo. **Focused Flak**
+needs Flak Chaser and Surveying; **Frostfire Grid** needs Cryoconductor and
+Surveying. Hover or focus a card to trace its prerequisites. Older saves
+retain the effects of retired tech, which can no longer be picked.
 
 The beacon now has **300 HP** on every difficulty. Older saves preserve
 their percentage of health, and beacon health contributes the same maximum

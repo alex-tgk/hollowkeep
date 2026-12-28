@@ -17,7 +17,7 @@ is not a promise to implement it or a description of the current rules.
 | Construction | Drag palisades or bulwarks along either axis or use Two taps (j). Build also repairs. Replace wood with stone, salvage, upgrade or undo a stroke. Non-blocking Snare Beds, Signal Posts, and Waystones support the maze. | Crews, material logistics and construction time |
 | Combat | [Nine towers](ARSENAL.md), 18 material paths, visible ranks, Storm Citadel and Frost Bastion. Pause and 1×/2×/3× speed. | Troops, siege engines and multi-stage bosses |
 | Threats | Prowlers, Runners, Brutes, Breakers, Wisps, Heralds, Shield Bearers, Necromancers and Wardens. Forecasts show incoming lanes and enemy abilities. | Enemies adapting to previous nights |
-| Progression | Thirty nights in three realms with six boss encounters, then Endless. Casual, Normal, Hard and Nightmare. Milestone tech drafts and crossovers, optional Expert (no salvage or wall repairs), dawn saves, Daily UTC seed, local best scores, achievements and relic discovery. | Multiple save slots, deeper campaigns |
+| Progression | Thirty nights in three realms with six boss encounters, then Endless. Casual, Normal, Hard and Nightmare. 12-node tech tree with milestone drafts and combos, optional Expert (no salvage or wall repairs), dawn saves, Daily UTC seed, local best scores, achievements and relic discovery. | Multiple save slots, deeper campaigns |
 | Presentation | Painted citadel and meadow, compass courtyard, interactive [tutorial](TUTORIAL.md), camera, minimap, nightfall, weather, Blood Moon and combat effects | Full animation sets, building destruction and soundscape |
 
 ### What rewards a maze?
@@ -33,9 +33,16 @@ is not a promise to implement it or a description of the current rules.
   one reroll is available per run. Research and fortress choices appear on nights 3, 5, 7, 9, 11,
   13, 15, 19, 21, 25 and 29. For example, Thermal shock doubles Ember damage against slowed targets.
 - The first draft grants Foundations; later drafts let you specialize. Choose
-  one free tech after every third night. The tree includes crossover
-  upgrades that require picks from two branches. Tech is separate from council
+  one free tech after every third night. Three linear branches and two
+  combos replace the larger tree. Tech is separate from council
   choices and does not carry into new runs.
+
+## Interface redesign
+
+See the [UI audit](UI-AUDIT.md) and its [faithful visual prototype](design/hollowkeep-ui-prototype.png).
+The proposed overhaul changes layout and information priority, not the map,
+sprites, visual identity, or gameplay. Only the tech-tree reduction has shipped
+from this redesign pass.
 
 ## Design boundaries
 

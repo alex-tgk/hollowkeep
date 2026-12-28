@@ -77,8 +77,7 @@ function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 
       state.techPending = false;
     } else if (state.techPending) {
       const preferred = techPlan.find(id => getTechStatus(state, id) === null);
-      const fallback = TECH_TREE.find(node => !techPlan.some(id => node.excludes === id) &&
-        getTechStatus(state, node.id) === null);
+      const fallback = TECH_TREE.find(node => getTechStatus(state, node.id) === null);
       const pick = preferred ?? fallback?.id;
       assert.ok(pick && game.learnTech(pick), "No eligible benchmark tech at night " + state.wave);
     }
@@ -124,14 +123,15 @@ function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 
 
 if (process.argv.includes("--tech")) {
   // Same layouts and tower priorities in every run. Each plan prioritizes a
-  // path through the tree, then takes the first available non-conflicting node.
+  // path through the tree, then takes the first available node.
   const techSeeds = [0, 1, 2, 89];
   const plans = {
     none: [],
-    marksman: ["foundations", "fletching", "flak-chaser", "truesight"],
-    artificer: ["foundations", "infusion", "cryoconductor", "overcharge"],
-    architect: ["foundations", "survey", "kill-corridors", "gauntlet-engineering"],
-    crossover: ["foundations", "survey", "fletching", "flak-chaser", "focused-flak"]
+    ballistics: ["foundations", "fletching", "flak-chaser", "truesight"],
+    elemental: ["foundations", "infusion", "cryoconductor", "overcharge"],
+    maze: ["foundations", "survey", "kill-corridors", "gauntlet-engineering"],
+    combos: ["foundations", "survey", "fletching", "flak-chaser", "focused-flak",
+      "infusion", "cryoconductor", "frostfire-grid"]
   } as const satisfies Record<string, readonly TechId[]>;
   console.log("Tech tree comparison · matched seeds:", techSeeds.join(" "));
   for (const level of ["hard", "nightmare"] as const) {

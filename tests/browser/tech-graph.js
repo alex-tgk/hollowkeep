@@ -47,8 +47,8 @@ async page => {
         overlaps
       };
     });
-    if (geometry.cards !== 32 || await tree.locator(".tech-map button[data-tech]").count() !== 32) {
-      throw Error("Expected one real card per technology, all 32 in the graph");
+    if (geometry.cards !== 12 || await tree.locator(".tech-map button[data-tech]").count() !== 12) {
+      throw Error("Expected one real card per technology, all 12 in the graph");
     }
     if (geometry.root.join() !== "foundations" || geometry.reached !== geometry.cards) {
       throw Error("Every node must branch from the one Foundations root");
@@ -61,9 +61,20 @@ async page => {
   }
 
   await checkGraph();
+  const branchNames = await tree.locator(".tech-branch h3").allTextContents();
+  if (branchNames.join("|") !== "Start|Ballistics|Elemental|Maze|Combos") {
+    throw Error("Expected three streamlined branches and no retired branch cards: " + branchNames.join(", "));
+  }
+  if (await tree.locator('[data-tech="headhunter"], [data-tech="beacon-lens"]').count()) {
+    throw Error("Retired upgrades are still drawn in the graph");
+  }
   const copy = await tree.locator('button[data-tech="fletching"] .tech-node-copy').textContent();
   if (!copy.startsWith("+10%") || !copy.includes("Bolt") || copy.length > 65) {
     throw Error("Fletching should use a compact stat line instead of a paragraph: " + copy);
+  }
+  const frostfire = await tree.locator('[data-tech="frostfire-grid"] .tech-node-prereq').textContent();
+  if (!frostfire.includes("Cryoconductor") || !frostfire.includes("Surveying")) {
+    throw Error("Frostfire Grid no longer shows both prerequisites");
   }
   const crossover = tree.locator('button[data-tech="focused-flak"]');
   const requirements = await crossover.locator(".tech-node-prereq").textContent();
@@ -97,5 +108,5 @@ async page => {
   await tree.waitFor({ state: "hidden" });
   await page.waitForFunction(() => document.activeElement?.id === "tech-open");
   if (problems.length) throw Error(problems.join("; "));
-  return "Desktop and mobile tech graph shows 32 nodes stemming from Foundations, concise stat lines and keyboard focus";
+  return "Desktop and mobile tech graph shows 12 nodes stemming from Foundations, concise stat lines and keyboard focus";
 }

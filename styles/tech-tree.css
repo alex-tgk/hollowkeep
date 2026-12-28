@@ -14,7 +14,7 @@
 }
 
 #tech-tree {
-  width: min(1380px, 96vw);
+  width: min(1140px, 96vw);
   max-height: min(920px, 94dvh);
   overflow: hidden;
   padding: 0;
@@ -75,8 +75,6 @@
 #tech-tree [data-branch="marksman"] { --branch: #ffd891; }
 #tech-tree [data-branch="artificer"] { --branch: #efbcff; }
 #tech-tree [data-branch="architect"] { --branch: #a8e1da; }
-#tech-tree [data-branch="vanguard"] { --branch: #ffb4a3; }
-#tech-tree [data-branch="aegis"] { --branch: #abd0ff; }
 #tech-tree [data-branch="crossover"] { --branch: #d4ef9c; }
 
 /* The header stays fixed while the dependency map pans in both directions. */
@@ -88,7 +86,7 @@
   grid-template-columns: minmax(0, .88fr) repeat(var(--tier-count), minmax(0, 1fr)) minmax(0, 1.07fr);
   grid-auto-rows: auto;
   gap: 12px var(--tech-gap);
-  min-width: 1120px;
+  min-width: 842px;
   padding: 12px 18px 22px;
   background: radial-gradient(circle, #9da7bb24 1px, transparent 1px) 0 0 / 16px 16px;
 }
@@ -116,12 +114,12 @@
 .tech-branch:is([data-branch="foundation"], [data-branch="crossover"]) .tech-path {
   grid-template-columns: minmax(0, 1fr);
   flex: 1;
-  align-content: space-between;
+  align-content: start;
   gap: 12px;
 }
 .tech-branch[data-branch="foundation"] .tech-path {
   align-content: start;
-  padding-top: clamp(38px, 16dvh, 180px);
+  padding-top: clamp(20px, 7dvh, 78px);
 }
 .tech-sr-only {
   position: absolute;
@@ -167,5 +165,5 @@
 
 @media (max-width: 620px) {
   #tech-tree .tech-link { min-height: 36px; }
-  .tech-map { --tech-gap: 27px; min-width: 1050px; }
+  .tech-map { --tech-gap: 27px; min-width: 830px; }
 }

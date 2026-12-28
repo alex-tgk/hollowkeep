@@ -126,3 +126,23 @@ test("an older night-four draft with branch tech already learned can continue", 
   assert.ok(game.chooseRelic(game.state.offers[0]));
   assert.ok(game.startNight());
 });
+
+test("version-four saves keep retired tech and can learn the surviving path", () => {
+  const save = JSON.parse(firstDawn().saveDawn()!);
+  const wave = 16;
+  const learned = ["foundations", "fletching", "headhunter", "truesight"];
+  const raw = JSON.stringify({
+    ...save, version: 4, wave, beaconHp: 238, techPending: true, tech: learned,
+    research: Object.keys(research).map(Number).filter(n => n < wave)
+      .map(n => researchChoices(n, true)[0].id)
+  });
+  const game = createGame();
+  assert.ok(game.resumeDawn(raw));
+  assert.equal(game.state.beacon.hp, 238);
+  assert.deepEqual([...game.state.tech], learned);
+  assert.equal(game.learnTech("vanguard-drill"), false);
+  assert.ok(game.learnTech("flak-chaser"));
+  const reloaded = createGame();
+  assert.ok(reloaded.resumeDawn(game.saveDawn()!));
+  assert.deepEqual(reloaded.state.tech, game.state.tech);
+});

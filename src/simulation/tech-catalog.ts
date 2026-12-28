@@ -73,7 +73,8 @@ function crossover(id: TechId, label: string, info: string, requires: readonly [
 const boltTowers = "Bolt Tower, Repeater & Skywatch";
 const elementalTowers = "Ember, Cannon, Venom, Storm & Prism";
 
-export const TECH_TREE: readonly TechNode[] = [
+// Older checkpoints can still contain these upgrades, including former forks.
+export const LEGACY_TECH_TREE: readonly TechNode[] = [
   { id: FOUNDATION_TECH, label: "Foundations", info: `+${foundationRange} tower & ward range`,
     branch: "foundation", night: 4, requires: [] },
   ...branch("marksman",
@@ -116,4 +117,30 @@ export const TECH_TREE: readonly TechNode[] = [
   crossover("frostfire-grid", "Frostfire Grid", `+${frostfireRange} Frost Ward range`, ["cryoconductor", "survey"]),
   crossover("bodyguard-oath", "Bodyguard’s Oath",
     `−${bodyguardArmor}% damage to beacon from elites`, ["vanguard-drill", "bulwark-light"])
+];
+
+const legacyById = new Map(LEGACY_TECH_TREE.map(node => [node.id, node]));
+
+function activeNode(id: TechId, night: number, requires: readonly TechId[] = []): TechNode {
+  const { label, info, branch } = legacyById.get(id)!;
+  return { id, label, info, branch, night, requires, requiresAll: requires.length > 1 };
+}
+
+export const TECH_TREE: readonly TechNode[] = [
+  activeNode(FOUNDATION_TECH, 4),
+
+  activeNode("fletching", 7, [FOUNDATION_TECH]),
+  activeNode("flak-chaser", 10, ["fletching"]),
+  activeNode("truesight", 13, ["flak-chaser"]),
+
+  activeNode("infusion", 7, [FOUNDATION_TECH]),
+  activeNode("cryoconductor", 10, ["infusion"]),
+  activeNode("overcharge", 13, ["cryoconductor"]),
+
+  activeNode("survey", 7, [FOUNDATION_TECH]),
+  activeNode("kill-corridors", 10, ["survey"]),
+  activeNode("gauntlet-engineering", 13, ["kill-corridors"]),
+
+  activeNode("focused-flak", 13, ["flak-chaser", "survey"]),
+  activeNode("frostfire-grid", 13, ["cryoconductor", "survey"])
 ];

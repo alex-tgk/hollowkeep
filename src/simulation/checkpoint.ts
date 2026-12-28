@@ -8,7 +8,8 @@ import { CAMPAIGN_LENGTH } from "./waves.ts";
 
 import { hasTechChoices, isTechMilestone, validateTech } from "./tech-tree.ts";
 
-const VERSION = 4;
+const VERSION = 5;
+const FOUNDATION_VERSION = 4;
 const MILESTONE_VERSION = 3;
 const LEGACY_BEACON_HP = 100;
 
@@ -40,7 +41,7 @@ const inventory = (bag: Inventory) => [bag.iron, bag.fang, bag.aether].every(cou
 
 function validRun(data: Save) {
   const { wave, report, research: learned, offers, relics, seed } = data;
-  if (![1, 2, MILESTONE_VERSION, VERSION].includes(data.version) || !report || !count(wave) || wave < 2 || wave > 10000 ||
+  if (![1, 2, MILESTONE_VERSION, FOUNDATION_VERSION, VERSION].includes(data.version) || !report || !count(wave) || wave < 2 || wave > 10000 ||
       !(typeof seed === "string" || Number.isFinite(seed)) ||
       !Object.hasOwn(DIFFICULTIES, data.difficulty) || typeof data.expert !== "boolean" ||
       !Object.hasOwn(powers, data.power) || typeof data.showRoutes !== "boolean" ||
@@ -95,7 +96,7 @@ export function readDawn(raw: string) {
     const { seed, difficulty, expert, wave, score, wood, materials, lastReward, report,
       power, priority, showRoutes, rerolls, relics, offers } = data;
     const research = new Set(data.research);
-    const tech = validateTech(data.version === 1 ? [] : data.tech, wave, data.version < VERSION);
+    const tech = validateTech(data.version === 1 ? [] : data.tech, wave, data.version < FOUNDATION_VERSION, data.version < VERSION);
     if (!tech) return null;
     const canDraft = isTechMilestone(wave) && hasTechChoices({ wave, tech });
     const savedDraft = data.version >= MILESTONE_VERSION;
