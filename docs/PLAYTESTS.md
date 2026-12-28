@@ -1,5 +1,18 @@
 # Hollowkeep playtest log
 
+## Tower ranks favor upgrading
+
+The same two rank upgrades still cost 6 and 10 timber. Offensive damage
+scales 1×, 1.8×, 3.1×; Frost Ward range grows by 0.75 tiles per rank. On
+one shared target, an unmodified rank III Bolt Tower delivers 46.5 damage per
+volley for 24 timber, versus 45 from three rank I Bolt Towers for the same
+cost. Extra towers still give separate coverage and separate firing targets.
+
+In the fixed switchback across seeds 0, 1, 2 and 89, all five Hard plans
+again cleared 4/4 with no beacon damage. The Nightmare no-tech control went
+from 3/4 to 4/4; all tech plans still cleared 4/4. This tests one maze with
+an upgrade-heavy build order, not equal performance across different layouts.
+
 ## Milestone tech and 300 HP beacon
 
 `npm run balance -- --tech`: 40 matched runs, seeds 0, 1, 2 and 89. All

@@ -1,22 +1,44 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { arena, near } from "./arena.ts";
+import { BUILD_ITEMS, UPGRADE_COSTS } from "../src/simulation/index.ts";
 import { PATHS, towerStats, type TowerKind } from "../src/simulation/paths.ts";
 
-test("paths are available at all three levels and preserve timber scaling", () => {
+test("paths keep their effect at every rank and upgrading beats copying same-lane weapons", () => {
   assert.equal(Object.keys(PATHS).length, 9);
   for (const kind of Object.keys(PATHS) as TowerKind[]) {
     for (const path of ["a", "b"] as const) {
       const { tower, state } = arena(kind, path);
       const base = towerStats(tower, state);
-      for (const level of [1, 2, 3]) {
+      let previousDamage = base.damage;
+      for (const level of [2, 3]) {
         const stats = towerStats({ ...tower, level }, state);
-        near(stats.range, base.range + 0.5 * (level - 1));
-        near(stats.damage, base.damage * (1 + 0.5 * (level - 1)));
+        near(stats.range, base.range + (kind === "frost" ? 0.75 : 0.5) * (level - 1));
+        if (base.damage) {
+          const timber = UPGRADE_COSTS[level - 2];
+          assert.ok((stats.damage - previousDamage) / timber > base.damage / BUILD_ITEMS[kind].cost,
+            `${kind} ${path}: rank ${level} should buy more damage per timber`);
+          previousDamage = stats.damage;
+        }
         near(stats.interval, base.interval);
       }
     }
   }
+});
+
+test("an upgraded Bolt wins the same-lane volley at equal timber cost", () => {
+  const focused = arena("tower");
+  focused.tower.level = 3;
+  const spread = arena("tower");
+  spread.addTower("tower");
+  spread.addTower("tower");
+  assert.equal(BUILD_ITEMS.tower.cost + UPGRADE_COSTS[0] + UPGRADE_COSTS[1], 3 * BUILD_ITEMS.tower.cost);
+  const focusedTarget = focused.foe(1);
+  const spreadTarget = spread.foe(1);
+  focused.fire(0);
+  spread.fire(0);
+  near(1000 - focusedTarget.hp, 46.5);
+  near(1000 - spreadTarget.hp, 45);
 });
 
 test("Longbow extends range and power; Quickdraw reduces the cooldown", () => {

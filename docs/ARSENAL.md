@@ -15,7 +15,10 @@ the shortfall and where to find the required material.
 
 Drops are automatic. Placing an advanced tower spends the recipe **each time**.
 Click a placed tower during the day, or use Upgrade (v), to open its forge.
-Timber raises its rank (u): II costs 6, III costs another 10. Bind one of two
+Timber raises its rank (u): II costs 6, III costs another 10. Offensive
+towers deal 1×, 1.8×, and 3.1× their base damage at ranks I–III. Every rank
+also extends range; Frost Wards gain 0.75 tiles per rank. Upgrade to cover the
+same lane more efficiently, or build another tower to reach a different lane. Bind one of two
 paths with (1) or (2) at any rank. The path costs materials separately; raising
 rank keeps it. Look for changes in the tower art, rank pips and A/B marks.
 
@@ -90,7 +93,9 @@ charges left. They follow normal routes. None attacks buildings along an open pa
 After nights **3, 6, 9, …**, choose one free upgrade. The tree opens once
 any other dawn choices are dismissed. Close it to inspect the board;
 you’ll need to make your pick before starting the next night. **Tech (F2)**
-lets you browse the full tree at any time.
+lets you browse the full tree at any time. Read the graph from left to right;
+hover or focus a card to trace its links. On small screens, pan the graph or
+use the branch shortcuts above it.
 
 Branch upgrades have prerequisites or exclusive forks. Crossover upgrades
 require every prerequisite, so plan investments in more than one branch

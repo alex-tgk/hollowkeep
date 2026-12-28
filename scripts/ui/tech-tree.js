@@ -70,19 +70,17 @@
       button.type = "button";
       button.dataset.tech = node.id;
       const label = element("strong", "", node.label);
-      const gate = element("span", "tech-node-gate", "From Night " + node.night);
       const info = element("span", "tech-node-copy", node.info);
       const prereqs = prerequisiteList(node);
       const status = element("span", "tech-node-status");
       label.id = "tech-label-" + node.id;
-      gate.id = "tech-gate-" + node.id;
       info.id = "tech-info-" + node.id;
       status.id = "tech-state-" + node.id;
       button.setAttribute("aria-labelledby", label.id);
-      button.setAttribute("aria-describedby", [info, prereqs, gate, status].filter(Boolean).map(item => item.id).join(" "));
+      button.setAttribute("aria-describedby", [info, prereqs, status].filter(Boolean).map(item => item.id).join(" "));
       button.append(label, info);
       if (prereqs) button.append(prereqs);
-      button.append(gate, status);
+      button.append(status);
       button.addEventListener("click", () => {
         if (!game.learnTech(node.id)) return;
         close.textContent = "Done (Esc)";
@@ -94,11 +92,30 @@
     }
 
     const graph = element("div", "tech-graph");
-    for (const [branch, [label, summary]] of Object.entries(branches)) {
+    graph.tabIndex = 0;
+    graph.setAttribute("role", "region");
+    graph.setAttribute("aria-label", "Scrollable prerequisite graph");
+    const map = element("div", "tech-map");
+    const tiers = [...new Set(TECH_TREE.filter(node => node.branch !== "crossover").map(node => node.night))]
+      .sort((a, b) => a - b);
+    map.style.setProperty("--tier-count", tiers.length);
+    const tierNames = ["Foundation", "Fork", "Capstone", "Mastery"];
+    for (const [index, night] of tiers.entries()) {
+      const caption = element("span", "tech-map-caption", (tierNames[index] ?? "Tier " + (index + 1)) + " · N" + night);
+      caption.style.gridColumn = index + 1;
+      map.append(caption);
+    }
+    const crossoverNight = Math.min(...TECH_TREE.filter(node => node.branch === "crossover").map(node => node.night));
+    map.append(element("span", "tech-map-caption", "Crossovers · N" + crossoverNight + "+"));
+
+    const branchCount = Object.keys(branches).length - 1;
+    for (const [index, [branch, [label, summary]]] of Object.entries(branches).entries()) {
       const nodes = TECH_TREE.filter(node => node.branch === branch);
       if (!nodes.length) continue;
       const section = element("section", "tech-branch");
       section.dataset.branch = branch;
+      const crossover = branch === "crossover";
+      section.style.gridRow = crossover ? "2 / span " + branchCount : index + 2;
       const name = element("h3", "", label);
       name.id = "tech-branch-" + branch;
       name.tabIndex = -1;
@@ -110,27 +127,32 @@
       jump.dataset.branch = branch;
       jump.addEventListener("click", () => {
         name.focus({ preventScroll: true });
-        const top = section.getBoundingClientRect().top - dialog.getBoundingClientRect().top;
-        dialog.scrollTop += top - header.offsetHeight - 8;
+        const bounds = section.getBoundingClientRect();
+        const scroll = graph.getBoundingClientRect();
+        graph.scrollTo({
+          left: crossover ? graph.scrollWidth : 0,
+          top: crossover ? 0 : graph.scrollTop + bounds.top - scroll.top - 8
+        });
       });
       links.append(jump);
       branchLinks.set(branch, jump);
 
       const path = element("div", "tech-path");
-      if (branch === "crossover") {
+      if (crossover) {
         path.append(...nodes.map(card));
       } else {
-        const tiers = [...new Set(nodes.map(node => node.night))].sort((a, b) => a - b);
         for (const night of tiers) {
-          const row = element("div", "tech-tier");
-          row.append(...nodes.filter(node => node.night === night).map(card));
-          path.append(row);
+          const column = element("div", "tech-tier");
+          column.append(...nodes.filter(node => node.night === night).map(card));
+          path.append(column);
         }
       }
       section.append(path);
-      graph.append(section);
+      map.append(section);
     }
+    graph.append(map);
     dialog.append(graph);
+    const refreshEdges = window.FortTechMap.create(graph, map, cards, TECH_TREE);
 
     let previousState;
     let previousTech;
@@ -162,6 +184,7 @@
           choices.set(branch, (choices.get(branch) ?? 0) + 1);
         }
       }
+      refreshEdges();
       for (const [branch, jump] of branchLinks) {
         const count = choices.get(branch) ?? 0;
         jump.dataset.choices = count > 0 ? String(count) : "";
@@ -176,7 +199,7 @@
         ? "Your choice lasts for this run. Close the tree to inspect your fort."
         : "Earn a choice after every " + TECH_INTERVAL + " cleared nights.";
       dialog.showModal();
-      dialog.scrollTop = 0;
+      graph.scrollTo({ top: 0, left: 0 });
       update(true);
       close.focus({ preventScroll: true });
     }

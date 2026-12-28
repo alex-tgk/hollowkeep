@@ -53,16 +53,20 @@ export const PATHS: Record<TowerKind, Record<"a" | "b", PathOption>> = {
   }
 };
 
+// Both rank steps add more same-lane damage per timber than even the
+// cheapest new weapon, without taking up another tile in the maze.
+const rankDamage = [1, 1.8, 3.1];
+
 // Permanent stats for the inspector and combat. Temporary modifiers are
 // resolved on the battlefield.
 export function towerStats(structure: Structure, state: GameState, signalBonus?: number) {
   const { kind, level, path } = structure;
   if (!isTowerKind(kind)) return { range: 0, damage: 0, interval: 0 };
   const item = BUILD_ITEMS[kind];
-  const bonus = (level - 1) * 0.5;
+  const rangeBonus = (level - 1) * (kind === "frost" ? 0.75 : 0.5);
   const signal = signalBonus ?? signalRangeBonus(state.structures.values(), structure);
-  let range = item.range + bonus + techRange(state.tech, kind) + signal;
-  let damage = (item.damage ?? 0) * (1 + bonus);
+  let range = item.range + rangeBonus + techRange(state.tech, kind) + signal;
+  let damage = (item.damage ?? 0) * rankDamage[level - 1];
   let interval = item.interval ?? 0;
   if (kind === "tower" && state.research.has("eagle")) range += 1.5;
   if (path === "a") {
