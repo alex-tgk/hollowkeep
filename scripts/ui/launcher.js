@@ -43,6 +43,10 @@
     resume.addEventListener("click", () => launcher.close());
     elements["start-run"].addEventListener("click", () => begin(""));
     elements["start-daily"].addEventListener("click", () => begin(new Date().toISOString().slice(0, 10)));
+    elements["start-tutorial"].addEventListener("click", () => {
+      launcher.close();
+      restart("", "casual", true);
+    });
     elements.restart.addEventListener("click", () => open());
     open(true);
   }

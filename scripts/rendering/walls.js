@@ -1,9 +1,9 @@
 (() => {
   'use strict';
 
-  const { COLS, TILE, ellipse, polygon, strokePath, glow, painting, paintSprite } = window.FortRendering;
+  const { COLS, TILE, ellipse, polygon, strokePath, painting, paintSprite, drawFortDetail, lightPool } = window.FortRendering;
 
-  const { FORT } = window.FortSimulation;
+  const masonry = new Map();
 
   function drawTimberStake(ctx, x, y, height, night, lit, tint = null) {
     const base = tint || (lit ? '#9e6b41' : '#745135');
@@ -51,9 +51,9 @@
       const top = y - (up ? 50 : 25);
       const bottom = y + (down ? 39 : 11);
       ctx.beginPath();
-      ctx.rect(x - 23, top, 46, bottom - top);
+      ctx.rect(x - 24, top, 48, bottom - top);
       ctx.clip();
-      paintSprite(ctx, vertical, x, y + 39, 40, 85);
+      ctx.drawImage(vertical, x - 19, y - 46, 38, 85);
       ctx.restore();
     }
 
@@ -63,16 +63,59 @@
       const start = x - (left ? 31 : 13);
       const end = x + (right ? 31 : 13);
       ctx.beginPath();
-      ctx.rect(start, y - 46, end - start, 61);
+      ctx.rect(start, y - 46, end - start, 66);
       ctx.clip();
-      const width = horizontal.naturalWidth ?? horizontal.width;
-      const height = horizontal.naturalHeight ?? horizontal.height;
-      const depth = Math.min(44, 62 * height / width);
-      ctx.drawImage(horizontal, x - 31, y + 11 - depth, 62, depth);
+      ctx.drawImage(horizontal, x - 31, y + 14 - 48, 62, 48);
       ctx.restore();
     }
     if (down) paintVertical();
     return true;
+  }
+
+
+  // Build a high-resolution stone stamp once for each orientation and light level.
+  function stoneStamp(night, vertical) {
+    const texture = painting('pillar', night);
+    const key = Number(night) * 2 + Number(vertical);
+    if (masonry.get(key)?.texture === texture) return masonry.get(key).canvas;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 160;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(2, 0, 0, 2, 80, 80);
+    const rim = night ? '#a6b2bd' : '#ebd19d';
+    const face = night ? '#53546a' : '#9e886e';
+    const outline = '#292332';
+    function block(x, y, w, h, shade) {
+      ctx.fillStyle = outline;
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = face;
+      ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+      if (texture) ctx.drawImage(texture, 36, 18, 108, 40, x + 1, y + 1, w - 2, h - 2);
+      ctx.fillStyle = shade;
+      ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+      strokePath(ctx, [[x+1,y+h-3],[x+1,y+1],[x+w-2,y+1]], rim, 1.4);
+      strokePath(ctx, [[x+w-2,y+2],[x+w-2,y+h-2],[x+2,y+h-2]], '#1b1a2466', 2.5);
+    }
+    if (vertical) {
+      for (let i = -30; i < 30; i += 20) {
+        block(-20, i, 41, 20, '#121d377d');
+        block(-20, i, 29, 20, '#6d6f7b39');
+        block(-19, i - 1, 26, 15, '#f6eee831');
+      }
+    } else {
+      for (let i = -30; i < 30; i += 20) {
+        block(i, 2, 20, 13, '#30223380');
+        block(i + 10, -10, 20, 13, '#4230366a');
+        block(i, -22, 20, 13, '#58445a46');
+      }
+      block(-40, -10, 20, 13, '#4230366a');
+      for (let i = -30; i < 30; i += 20) {
+        block(i + 1, -27, 15, 14, '#3439524f');
+        block(i + 1, -32, 15, 8, '#f5ecdc45');
+      }
+    }
+    masonry.set(key, { canvas, texture });
+    return canvas;
   }
 
   function drawBulwark(ctx, x, y, night, spans = [[-1,0],[1,0]]) {
@@ -81,46 +124,32 @@
     const up = spans.some(([,dy]) => dy < 0);
     const down = spans.some(([,dy]) => dy > 0);
     if (up || down) {
-      const top = y - (up ? TILE / 2 : 12);
-      const bottom = y + (down ? TILE / 2 : 10);
-      ctx.fillStyle = '#333039';
-      ctx.fillRect(x - 13, top - 10, 26, bottom - top + 10);
-      ctx.fillStyle = night ? '#474953' : '#726d60';
-      ctx.fillRect(x - 11, top - 8, 22, bottom - top + 7);
-      for (let edge = top; edge < bottom; edge += 20) {
-        const depth = Math.min(20, bottom - edge);
-        ctx.fillStyle = night ? '#85828b' : '#bbb298';
-        ctx.fillRect(x - 11, edge - 10, 22, depth - 1);
-        ctx.fillStyle = night ? '#565966' : '#888274';
-        ctx.fillRect(x - 9, edge - 8, 18, depth - 4);
-      }
+      const top = up ? -30 : -12;
+      const h = (down ? 30 : 10) - top;
+      ctx.drawImage(stoneStamp(night, true), 0, 80 + top * 2, 160, h * 2, x - 40, y + top - 1, 80, h + 2);
     }
-    if (!left && !right) return;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x - (left ? 31 : 13), y - 32, left && right ? 62 : 44, 50);
-    ctx.clip();
-    ctx.translate(x, y);
-    ctx.scale(1.16, 1);
-    drawStoneFace(ctx, 0, 0, night);
-    ctx.restore();
+    if (left || right) {
+      const start = left ? -30 : -20;
+      const w = (right ? 30 : 20) - start;
+      ctx.drawImage(stoneStamp(night, false), 80 + start * 2, 0, w * 2, 160, x + start - 1, y - 40, w + 2, 80);
+    }
   }
 
-  function drawStoneFace(ctx, x, y, night) {
-    ellipse(ctx, x, y + 6, 28, 11, '#12141999');
-    const face = night ? '#565966' : '#888274';
-    const cap = night ? '#85828b' : '#bbb298';
-    polygon(ctx, [[x-26,y-7],[x-19,y-15],[x+20,y-15],[x+26,y-7],[x+26,y+9],[x-26,y+9]], face, '#333039', 2);
-    for (const [offset, width] of [[-20,13],[-2,15],[18,13]]) {
-      const left = x + offset - width / 2;
-      const right = left + width;
-      polygon(ctx, [[left,y-26],[left+4,y-30],[right-4,y-30],[right,y-26],[right,y-7],[left,y-7]], face, '#333039', 1.2);
-      polygon(ctx, [[left,y-26],[left+4,y-30],[right-4,y-30],[right,y-26]], cap);
-    }
-    strokePath(ctx, [[x-25,y-6],[x+25,y-6]], cap, 1.5);
-    strokePath(ctx, [[x-25,y+2],[x+25,y+2]], '#333039', 1);
-    for (const [dx, dy] of [[-14,-6],[4,-6],[-5,2],[15,2]]) {
-      strokePath(ctx, [[x+dx,y+dy],[x+dx,y+dy+7]], '#333039', 1);
+  function drawMoss(ctx, x, y, spans, night) {
+    const seed = Math.floor(x * .04 + y * .087);
+    const horizontal = spans.some(([dx]) => dx !== 0);
+    for (let i = 0; i < 3; i++) {
+      const offset = Math.sin(seed * 27 + i * 11) * 24;
+      const px = x + (horizontal ? offset : -15);
+      const py = y + (horizontal ? 14 : offset);
+      const size = 4 + 2 * Math.sin(offset);
+      ellipse(ctx, px, py, size, 3.4, night ? '#212933' : '#324128');
+      for (let j = 0; j < 4; j++) {
+        const u = px - size + j * size / 2;
+        const v = py - Math.abs(Math.sin(u)) * size;
+        polygon(ctx, [[u-1,py+1],[u-2+Math.sin(py)*4,v-2],[u+3,py]],
+          night ? '#344437' : j % 2 ? '#7e822f' : '#58692e');
+      }
     }
   }
 
@@ -153,17 +182,13 @@
     const damaged = hp < max;
     const lit = !night || Math.hypot(col - beacon.col, row - beacon.row) < 3.8;
     const spans = wallSpans(col, row, walls);
-    const side = col === FORT.left || col === FORT.right;
+    lightPool(ctx, x + 3, y + 11, 47, '#110d12d6');
     if (wall.kind === 'bulwark') drawBulwark(ctx, x, y, night, spans);
     else if (!paintPalisade(ctx, x, y, spans, night)) {
       drawWoodWall(ctx, x, y, spans, night, damaged, lit);
     }
-    if (side && (row === FORT.top || row === FORT.bottom)) {
-      drawBastion(ctx, x, y, night, time);
-    } else if ((row === FORT.top || row === FORT.bottom) &&
-               (col === FORT.left + 4 || col === FORT.right - 4) && wall.kind === 'wall') {
-      drawBanner(ctx, x, y + 9, time, night);
-    }
+    drawMoss(ctx, x, y, spans, night);
+    drawFortDetail(ctx, wall, walls, x, y, night, time);
     if (damaged) drawWallDamage(ctx, x, y, hp / max);
   }
 
@@ -185,30 +210,6 @@
     ctx.fillRect(x - 16, y - 26, 32, 7);
     ctx.fillStyle = '#ffb076';
     ctx.fillRect(x - 15, y - 25, 30 * health, 5);
-  }
-
-  function drawBastion(ctx, x, y, night, time) {
-    const pillar = painting('pillar', night);
-    if (pillar) paintSprite(ctx, pillar, x, y + 19, 49, 67);
-    else drawBanner(ctx, x, y, time, night);
-    const sway = Math.sin(time / 123 + x) * 3;
-    ctx.save();
-    ctx.translate(x, y - (pillar ? 39 : 34));
-    if (night) glow(ctx, 0, -5, 87, '#ff9b2da1');
-    ellipse(ctx, 0, 0, 13, 5, '#45251c');
-    polygon(ctx, [[-13,-6],[13,-6],[8,1],[-8,1]], '#985534', '#311d1e', 2);
-    ellipse(ctx, 0, -6, 12, 4, '#fcb052');
-    polygon(ctx, [[-9,-5],[-8,-16],[-5,-13],[sway,-25],[5,-14],[9,-17],[8,-6]], '#ff8726');
-    glow(ctx, 0, -11, 29 + sway, '#ffca4baf');
-    polygon(ctx, [[-5,-6],[sway,-18],[5,-6],[0,-4]], '#fff6a6');
-    ctx.restore();
-  }
-
-  function drawBanner(ctx, x, y, time, night) {
-    const swing = Math.sin(time / 385 + x) * 1.8;
-    strokePath(ctx, [[x-11,y-30],[x+11,y-30]], '#d8ac73', 2);
-    polygon(ctx, [[x-10,y-29],[x+10,y-29],[x+9+swing,y-8],[x+swing,y-12],[x-8+swing,y-8]], night ? '#9a3436' : '#be4137', '#6a251d', 2);
-    polygon(ctx, [[x,y-25],[x+4,y-19],[x,y-15],[x-4,y-19]], '#ffcf6e');
   }
 
   Object.assign(window.FortRendering, { drawWall, wallSpans, paintPalisade, drawTimberStake, drawBulwark });

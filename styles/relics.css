@@ -74,7 +74,6 @@
 #relic-cards p { margin: 10px 0 0; font: 400 .92rem/1.5 system-ui, sans-serif; color: #e0d6d1; }
 .vault-actions { justify-content: center; gap: 10px; }
 .vault-actions button { padding: 10px 15px; background: #332936; border-color: #725766; }
-#daily { color: var(--gold); }
 @keyframes reveal {
   from { opacity: 0; transform: translateY(12px); }
 }

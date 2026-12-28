@@ -12,13 +12,13 @@ is not a promise to implement it or a description of the current rules.
 
 | Area | Playable now | Still missing |
 | --- | --- | --- |
-| Battlefield | 52 × 38 seeded map, forests, rock, water crossings, three approaches, a central fort | Harvesting, height advantages, starting location choice |
+| Battlefield | 32 × 18 seeded 16:9 map, three timber bridges, mountain passes, three approaches and a 17 × 13 central fort | Harvesting, height advantages, starting location choice |
 | Mazes | Ground troops prefer open paths and breach sealed defenses. Wisps fly straight through. Preview routes, wall bends, tile counts and breaches while building. | Operable gates, traps and terrain interactions |
 | Construction | Drag palisades or bulwarks along either axis. Build also repairs. Replace wood with stone, salvage, upgrade or undo a stroke. | Crews, material logistics and construction time |
 | Combat | Bolt Towers, Ember Braziers, Frost Wards, beacon powers and targeting orders. Pause and 1×/2×/3× speed. | Troops, siege engines and multi-stage bosses |
 | Threats | Prowlers, Runners, Brutes, Breakers, Wisps, Heralds and Wardens. Forecasts show incoming lanes and enemy abilities. | Enemies adapting to previous nights |
 | Progression | Ten campaign nights, then endless. Casual, Normal, Hard and Nightmare. Daily UTC seed, local best scores, achievements and relic discovery. | Resume a run, unlock alternative starting kits, deeper campaigns |
-| Presentation | Illustrated launcher and tools, camera, minimap, day/night lighting, weather, Blood Moon, projectiles, hit numbers and kill effects | Full animation sets, building destruction and soundscape |
+| Presentation | Painted citadel and meadow, compass courtyard, interactive [tutorial](TUTORIAL.md), camera, minimap, nightfall, weather, Blood Moon and combat effects | Full animation sets, building destruction and soundscape |
 
 ### What rewards a maze?
 
@@ -35,12 +35,12 @@ is not a promise to implement it or a description of the current rules.
 
 ## Next playtest priorities
 
-1. **Scale and navigation.** Start close enough to recognize units and place
-   individual walls. Test overview and return, panning, minimap jumps and touch
-   placement at every edge. Check that controls never permanently hide a tile.
-2. **Teach the first bend.** Try a short, dismissible example comparing a straight
-   lane to an S-bend. Show where guard will break, not just the route length.
-   A new player should know why an open gate can be safer than a complete wall.
+1. **Keep the full map visible.** 100% shows all 32 columns without zooming.
+   Keep this as the default on HD screens. Test touch placement, especially on
+   the smallest phones, and keep zoom optional.
+2. **Teach the first bend.** The [eight-step tutorial](TUTORIAL.md) now guides
+   a real switchback. Watch whether first-time players can repeat it unaided.
+   Test an optional extra lesson on March Guard and air defense at night 3.
 3. **Challenge without a single winning layout.** Compare a tower cluster, a
    switchback and a second viable maze across the same seeds and difficulties.
    Record losses by night and cause, especially flying leaks and elite resistance.
@@ -55,7 +55,8 @@ in the game are listed above; unchecked items below are experiments.
 
 ### 1. Terrain, resources and a living fortress
 
-- [ ] Add river bridges and mountain firing positions. Compare generated choke
+- [x] Three passable river bridges with seeded locations and buildable decks.
+- [ ] Add mountain firing positions. Compare generated choke
   points with open maps. Offer a choice of fort sites with different trade-offs.
 - [ ] Reveal ruins, loot and enemy camps through scouting and fog of war.
 - [ ] Make forests harvestable. Cutting a shortcut should affect the next route

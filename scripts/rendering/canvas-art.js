@@ -7,6 +7,8 @@
   const HEIGHT = ROWS * TILE;
 
   const paintings = new Map(Object.entries({
+    meadow: 'meadow.jpg',
+    citadel: 'citadel.png',
     clearing: 'clearing.jpg',
     clearingNight: 'clearing-night.jpg',
     forest: 'forest.png',

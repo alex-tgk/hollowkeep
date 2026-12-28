@@ -9,34 +9,43 @@
   <link rel="stylesheet" href="styles/layout.css?v=32261a44d800">
   <link rel="stylesheet" href="styles/controls.css?v=23bee6b3946d">
   <link rel="stylesheet" href="styles/strategy.css?v=6f89444d45b7">
-  <link rel="stylesheet" href="styles/relics.css?v=3f648610e892">
+  <link rel="stylesheet" href="styles/relics.css?v=daa595cf3efc">
   <link rel="stylesheet" href="styles/viewport.css?v=8be221409671">
-  <link rel="stylesheet" href="styles/launcher.css?v=d78db852ebdc">
+  <link rel="stylesheet" href="styles/launcher.css?v=60c913022cc6">
   <link rel="stylesheet" href="styles/war-room.css?v=37744fdb74d1">
-  <link rel="stylesheet" href="styles/widescreen.css?v=48f0da3f3c7d">
-  <script defer src="scripts/generated/simulation.js?v=9a25bda63a74"></script>
-  <script defer src="scripts/rendering/canvas-art.js?v=2f14b54e4aa0"></script>
+  <link rel="stylesheet" href="styles/widescreen.css?v=724ea58a06dd">
+  <link rel="stylesheet" href="styles/regalia.css?v=f2ff6db2e9ca">
+  <link rel="stylesheet" href="styles/tutorial.css?v=bfbaaf89fcbc">
+  <script defer src="scripts/generated/simulation.js?v=53e764fb43df"></script>
+  <script defer src="scripts/rendering/canvas-art.js?v=2b3937790859"></script>
   <script defer src="scripts/rendering/terrain.js?v=9deaad4c7779"></script>
-  <script defer src="scripts/rendering/geography.js?v=7a4e9c49f6ad"></script>
+  <script defer src="scripts/rendering/courtyard.js?v=3c1c2a6a9694"></script>
+  <script defer src="scripts/rendering/bridges.js?v=c458aca69137"></script>
+  <script defer src="scripts/rendering/geography.js?v=ab8b334e65a7"></script>
   <script defer src="scripts/rendering/atmosphere.js?v=62aa4e5a719b"></script>
-  <script defer src="scripts/rendering/walls.js?v=41ea4a829de3"></script>
-  <script defer src="scripts/rendering/structures.js?v=2312f1fd3dfe"></script>
-  <script defer src="scripts/rendering/particles.js?v=557168343b81"></script>
-  <script defer src="scripts/rendering/combat-effects.js?v=d785a6df4cca"></script>
-  <script defer src="scripts/rendering/siege.js?v=9f6b0c4360bc"></script>
-  <script defer src="scripts/rendering/roads.js?v=6dbaa2aaf1d2"></script>
-  <script defer src="scripts/rendering/battlefield.js?v=40ed35f433ca"></script>
-  <script defer src="scripts/ui/tool-art.js?v=8d0b4a48309b"></script>
+  <script defer src="scripts/rendering/stronghold.js?v=15662be5cc23"></script>
+  <script defer src="scripts/rendering/walls.js?v=b97c53e37b0f"></script>
+  <script defer src="scripts/rendering/structures.js?v=bdd913c0ffde"></script>
+  <script defer src="scripts/rendering/beacon.js?v=19ae5adab6bf"></script>
+  <script defer src="scripts/rendering/magic.js?v=8d347c2cac37"></script>
+  <script defer src="scripts/rendering/particles.js?v=6a190c0f121a"></script>
+  <script defer src="scripts/rendering/combat-effects.js?v=4d4c4768831f"></script>
+  <script defer src="scripts/rendering/siege.js?v=9375960bcaa5"></script>
+  <script defer src="scripts/rendering/roads.js?v=2f84cb4dea15"></script>
+  <script defer src="scripts/rendering/watch.js?v=62381dfe2b8e"></script>
+  <script defer src="scripts/rendering/battlefield.js?v=ea4987fef4b6"></script>
+  <script defer src="scripts/ui/tool-art.js?v=a70cf41ce363"></script>
   <script defer src="scripts/ui/minimap.js?v=69d500255bbd"></script>
-  <script defer src="scripts/ui/viewport.js?v=fe64bee9a1ea"></script>
+  <script defer src="scripts/ui/viewport.js?v=bffd538181f0"></script>
   <script defer src="scripts/ui/wall-drag.js?v=afc97a063fbd"></script>
   <script defer src="scripts/ui/construction.js?v=ea423fa87646"></script>
   <script defer src="scripts/ui/strategy.js?v=a80ffc0cee19"></script>
   <script defer src="scripts/ui/relic-art.js?v=7adb98c1f265"></script>
   <script defer src="scripts/ui/collection.js?v=b6b24b9cd989"></script>
-  <script defer src="scripts/ui/expedition.js?v=d1be6ba8bb8e"></script>
-  <script defer src="scripts/ui/launcher.js?v=797af280a122"></script>
-  <script defer src="scripts/ui/game.js?v=2efc08973a08"></script>
+  <script defer src="scripts/ui/expedition.js?v=239576df6918"></script>
+  <script defer src="scripts/ui/launcher.js?v=42ddc2f58817"></script>
+  <script defer src="scripts/ui/tutorial.js?v=4eadd2ecc900"></script>
+  <script defer src="scripts/ui/game.js?v=66ed60e15db6"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -70,6 +79,7 @@
             <button id="start-run" class="primary-button" type="button">Start run <svg aria-hidden="true"><use href="#icon-arrow"/></svg></button>
             <button id="start-daily" type="button" title="A shared map and relic draft, refreshed at midnight UTC">Daily challenge</button>
           </div>
+          <button id="start-tutorial" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 5v14q5-3 10 0 5-3 10 0V5q-5-3-10 1Zm0 0v13"/></svg> Play tutorial</button>
           <button id="resume-run" type="button" hidden>Return to fort (Esc)</button>
         </div>
       </div>
@@ -81,7 +91,7 @@
         <span>Timber <strong id="timber-value">36</strong></span>
       </div>
       <div class="resource">
-        <img src="art/game/beacon.png" alt="">
+        <img src="art/game/citadel.png" alt="">
         <div>Beacon <strong id="beacon-value">100%</strong>
           <div id="health-track" role="meter" aria-label="Beacon health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="health-fill"></span></div>
         </div>
@@ -99,6 +109,9 @@
         <div class="board-frame">
           <div id="map-viewport">
             <canvas id="battlefield" tabindex="0" aria-label="Fort battlefield" aria-describedby="board-help"></canvas>
+            <div id="watch-title" aria-hidden="true">
+              <span id="watch-number"></span><strong id="watch-mission"></strong>
+            </div>
           </div>
           <div id="loss-panel" class="loss-panel" hidden>
             <div class="loss-card">

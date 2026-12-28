@@ -135,3 +135,13 @@ body:has(#launcher[open]) { overflow: hidden; }
   .premise { margin: .6em auto; }
   .campaign-actions { margin-top: 1em; }
 }
+
+#start-tutorial {
+  padding: 10px 15px;
+  margin: 16px 12px 0;
+  border: none;
+  background: #060e1d88;
+  color: #ffdfab;
+}
+#start-tutorial svg { vertical-align: middle; margin-right: 6px; }
+#start-tutorial:hover { text-decoration: underline; }

@@ -1,134 +1,131 @@
 (() => {
   'use strict';
 
-  const { TILE, ellipse, polygon, strokePath, glow, painting, paintSprite } = window.FortRendering;
+  const { TILE, WIDTH, ellipse, polygon, strokePath, painting, magic,
+    drawProjectile, drawBlast, drawLightning, drawImpact, drawKill } = window.FortRendering;
+  const { halo, glint, ring, reduced, colors } = magic;
+  const pelts = {
+    prowler: { size: 61, color: '#c37aff' },
+    runner: { size: 50, color: '#70ffcf', tint: 'hue-rotate(205deg) saturate(1.6)' },
+    brute: { size: 76, color: '#ff88c2' },
+    breaker: { size: 76, color: '#ff9a56', tint: 'sepia(.76) saturate(1.8)' }
+  };
+
+  function drawBeast(ctx, kind, x, y, face, bob) {
+    const pelt = pelts[kind];
+    const heavy = kind === 'brute' || kind === 'breaker';
+    const artwork = painting(heavy ? 'brute' : 'prowler');
+    // Cache expensive tints. Eye and armor positions are in original sprite pixels.
+    if (artwork && !pelt.sprite) {
+      const sprite = document.createElement('canvas');
+      sprite.width = artwork.naturalWidth;
+      sprite.height = artwork.naturalHeight;
+      const brush = sprite.getContext('2d');
+      if (pelt.tint) brush.filter = pelt.tint;
+      brush.drawImage(artwork, 0, 0);
+      pelt.sprite = sprite;
+    }
+    const { sprite, size, color } = pelt;
+    ctx.save();
+    ctx.translate(x, y + 9 + bob);
+    ctx.scale(-face, 1);
+    halo(ctx, 0, -12, size * 0.64, color, size * 0.45);
+    if (sprite) {
+      ctx.scale(size / sprite.width, size / sprite.width);
+      ctx.translate(-sprite.width / 2, -sprite.height);
+      if (kind === 'runner') {
+        ctx.save();
+        ctx.globalAlpha *= 0.34;
+        ctx.drawImage(sprite, 52, -9);
+        ctx.restore();
+        strokePath(ctx, [[62,86],[247,83],[332,108]], '#77ffd58c', 7);
+        strokePath(ctx, [[126,58],[286,67]], '#acffe6c8', 5);
+      }
+      ctx.drawImage(sprite, 0, 0);
+      if (heavy) {
+        const plate = kind === 'breaker' ? '#9d5638' : '#51365f';
+        polygon(ctx, [[52,35],[82,13],[118,22],[130,58],[100,93],[65,71]], plate, '#211626', 7);
+        strokePath(ctx, [[56,37],[82,17],[115,24],[125,55],[101,85]], color, 5);
+        polygon(ctx, [[65,39],[98,40],[105,72],[89,60]], '#302136');
+        if (kind === 'breaker') {
+          polygon(ctx, [[36,29],[18,-10],[53,13],[75,9],[100,-6],[86,24]], '#fbc589', '#42212a', 5);
+          polygon(ctx, [[97,36],[135,-5],[123,44]], '#dd935d', '#42212a', 4);
+        }
+      }
+      const eye = heavy ? 43 : 58;
+      halo(ctx, 29, eye, 38, color);
+      glint(ctx, 29, eye, 22, 11);
+      if (!heavy) glint(ctx, 11, 51, 7, 9);
+    } else {
+      polygon(ctx, [[-19,-26],[-8,-19],[2,-27],[21,-9],[3,0],[-17,-7]], '#21162c', color, 2);
+      glint(ctx, -10, -14, 6, 3);
+    }
+    ctx.restore();
+  }
+
+  function drawWisp(ctx, x, y, pulse) {
+    ctx.save();
+    ctx.translate(x, y);
+    halo(ctx, 0, 0, 38 + pulse, '#b1ef64');
+    for (const side of [-1, 1]) {
+      const tip = side * (20 + pulse);
+      polygon(ctx, [[0,6],[tip,-11],[tip*0.7,3],[tip*0.9,2],[tip*0.32,17]], '#86bd71', '#d1ffad', 1.4);
+      ellipse(ctx, tip * 0.6, 20 + pulse * side, 1.5, 3, '#efffaf');
+    }
+    polygon(ctx, [[-10,4],[-9,-7],[2,-22],[9,-6],[10,4],[0,14]], '#305553', '#cefa89', 2);
+    polygon(ctx, [[-7,-6],[2,-18],[1,6]], '#79b866');
+    glint(ctx, 0, 0, 11, 10, '#fcffe7');
+    ring(ctx, 0, -17, 12, '#f2ffbc', 1.6, 0.3);
+    ctx.restore();
+  }
 
   function drawEnemy(ctx, enemy, time) {
     const x = enemy.x * TILE;
     const y = enemy.y * TILE;
-    const {kind} = enemy;
-    const brute = kind === 'brute' || kind === 'breaker';
-    const runner = kind === 'runner';
-    const breaker = kind === 'breaker';
-    const bob = Math.sin(time / (runner ? 70 : 101) + enemy.id * 2) * 2.4;
-    const dx = Math.sin(time / 163 + enemy.id) * 2;
+    const { kind, direction } = enemy;
+    const bob = Math.sin(time / (kind === 'runner' ? 70 : 101) + enemy.id * 2) * 2.4;
     const pulse = Math.sin(time / 244 + enemy.id) * 3;
-    const face = enemy.x > window.FortSimulation.BEACON.col + 0.5 ? -1 : 1;
-    const bodyY = y - 5 + bob;
+    const face = Math.abs(direction) === 1 ? direction : Math.sign(window.FortSimulation.BEACON.col + 0.5 - enemy.x) || 1;
+    const heavy = kind === 'brute' || kind === 'breaker';
+    const radius = heavy ? 22 : kind === 'warden' ? 35 : 16;
+    halo(ctx, x - face * 5, y + 6, radius * 1.8 + bob, '#080917', 12 + bob);
+    ellipse(ctx, x, y + 6, radius, 6, '#09071996');
     if (enemy.slowed) {
-      ellipse(ctx, x, y + 4, 17, 9, '#75cfef72');
-      for (const [dx, dy] of [[-10,5],[8,9],[5,1]]) {
-        polygon(ctx, [[x+dx-3,y+dy],[x+dx,y+dy-7],[x+dx+3,y+dy]], '#9bd9ee');
+      ring(ctx, x, y + 4, radius + 4, '#8deaff', 2, 0.5);
+      for (const [dx, dy] of [[-12,5],[9,11],[4,2]]) {
+        polygon(ctx, [[x+dx-4,y+dy],[x+dx,y+dy-12],[x+dx+3,y+dy]], '#89dbfa', '#e3ffff', 1);
       }
     }
+    if (enemy.stall > 0) ring(ctx, x, y - 31, 12, '#ffe381', 2, 0.35);
     if (kind === 'warden' || kind === 'herald') {
       window.FortRendering.drawSiegeEnemy(ctx, enemy, bob, pulse);
-      if (kind === 'herald') drawEnemyHealth(ctx, enemy, x, y - 53);
-      return;
-    }
-    if (kind === 'wisp') {
-      const floatY = y - 15 + bob * 1.5;
-      ellipse(ctx, x, y + 4, 10, 4, '#11111888');
-      glow(ctx, x, floatY, 34 + pulse, '#d4e9978f');
-      polygon(ctx, [[x-10,floatY+5],[x-11,floatY-4],[x-3,floatY-12],[x+1,floatY-20],[x+8,floatY-9],[x+11,floatY+1],[x+3,floatY+11],[x-3,floatY+6]], '#6c905e', '#c6e598', 1.5);
-      polygon(ctx, [[x-5,floatY+2],[x,floatY-8],[x+5,floatY+1],[x,floatY+6]], '#e2eda6');
-      ellipse(ctx, x + dx * 7, floatY + 12, 2, 2, '#c9e89e');
-      drawEnemyHealth(ctx, enemy, x, floatY - 23);
-      return;
-    }
-    const artwork = painting(brute ? 'brute' : 'prowler');
-    if (artwork) {
-      const aura = runner ? '#65dfc577' : breaker ? '#e0936779' : '#b874eaad';
-      glow(ctx, x, y, 31 + pulse, aura);
-      ellipse(ctx, x + 1, y + 4, brute ? 16 : 12, 5, '#10111970');
-      if (runner) {
-        strokePath(ctx, [[x-face*28,y],[x-face*16,y+3]], '#72d4be85', 2);
-        strokePath(ctx, [[x-face*25,y-8],[x-face*20,y-6]], '#a7dcbd9c', 1);
-      }
-      ctx.save();
-      ctx.shadowColor = aura;
-      ctx.shadowBlur = 6;
-      if (runner) ctx.filter = 'hue-rotate(205deg)';
-      if (breaker) ctx.filter = 'sepia(0.65) saturate(1.6)';
-      paintSprite(ctx, artwork, x, y + 8 + bob * 0.7, brute ? 66 : 53, brute ? 48 : runner ? 28 : 39, face > 0);
-      ctx.restore();
-      if (breaker) {
-        const plateY = y - 13 + bob * 0.7;
-        polygon(ctx, [[x-face*6,plateY-6],[x+face*10,plateY-8],[x+face*17,plateY],[x+face*7,plateY+11],[x-face*3,plateY+7]], '#826b5c', '#3d2b34', 1.5);
-        strokePath(ctx, [[x+face*10,plateY-5],[x+face*12,plateY],[x+face*6,plateY+7]], '#e2a67c', 1.5);
-      }
-      drawEnemyHealth(ctx, enemy, x, y - (brute ? 42 : 34));
-      return;
-    }
-    ctx.save();
-    if (brute) {
-      ctx.translate(x, y + 8);
-      ctx.scale(1.23, 1.23);
-      ctx.translate(-x, -y - 8);
-    } else if (runner) {
-      ctx.translate(x, y + 4);
-      ctx.scale(0.88, 0.7);
-      ctx.translate(-x, -y - 4);
-    }
-    const outline = runner ? '#66bba9' : breaker ? '#ce916c' : brute ? '#9d5b9a' : '#775099';
-    glow(ctx, x, y, 28 + pulse, outline + '66');
-    ellipse(ctx, x + 1, y + 7, 14, 5.5, '#0e0e1995');
-    for (let i = 3; i > 0; i--) {
-      const drift = Math.sin(time / 159 + enemy.id + i * 0.7) * i;
-      ellipse(ctx, x - i * face * 6 + dx, bodyY + 3 + drift, 8 + i, 5 - i * 0.4, '#59398050');
-    }
-    const body = [[x-face*12,bodyY+4],[x-face*14,bodyY-2],[x-face*5,bodyY-9],
-      [x+face*4,bodyY-9],[x+face*4,bodyY-15],[x+face*9,bodyY-10],
-      [x+face*13,bodyY-11],[x+face*12,bodyY-4],[x+face*16,bodyY+1],
-      [x+face*9,bodyY+6],[x+face*4,bodyY+5],[x+face*2,bodyY+10],
-      [x-face*2,bodyY+6],[x-face*8,bodyY+9]];
-    polygon(ctx, body, brute ? '#30203b' : '#22192f', outline, 1.5);
-    if (brute) {
-      polygon(ctx, [[x-face*3,bodyY-8],[x-face*2,bodyY-13],[x+face,bodyY-8]], outline);
-      polygon(ctx, [[x-face*10,bodyY-4],[x-face*10,bodyY-9],[x-face*7,bodyY-6]], outline);
-    }
-    glow(ctx, x + face * 9, bodyY - 2, 9, '#dbabff7f');
-    ellipse(ctx, x + face * 10, bodyY - 2.5, 1.75, 1.1, '#f4d7ff');
-    ellipse(ctx, x + face * 5.5, bodyY - 3.7, 1.4, 1, '#edbdff');
-    drawEnemyHealth(ctx, enemy, x, bodyY - 21);
-    ctx.restore();
-  }
-
-  function drawEnemyHealth(ctx, enemy, x, y) {
-    if (enemy.guard > 0) {
-      ctx.fillStyle = '#152839';
-      ctx.fillRect(x - 11, y - 4, 22, 4);
-      ctx.fillStyle = '#84dcff';
-      ctx.fillRect(x - 11, y - 4, 22 * enemy.guard / 60, 3);
-    }
-    if (enemy.hp < enemy.maxHp) {
-      ctx.fillStyle = '#16121e';
-      ctx.fillRect(x - 11, y, 22, 3);
-      ctx.fillStyle = '#cda5ef';
-      ctx.fillRect(x - 11, y, 22 * enemy.hp / enemy.maxHp, 3);
+      if (kind === 'warden') return;
+    } else if (kind === 'wisp') {
+      drawWisp(ctx, x, y - 20 + bob * 1.5, pulse);
+    } else drawBeast(ctx, kind, x, y, face, bob);
+    const top = y - (kind === 'herald' ? 55 : heavy || kind === 'wisp' ? 48 : 35);
+    if (enemy.guard > 0 || enemy.hp < enemy.maxHp) {
+      ctx.fillStyle = '#151022';
+      ctx.fillRect(x - 14, top - 5, 28, 9);
+      ctx.fillStyle = '#85e5ff';
+      ctx.fillRect(x - 13, top - 4, 26 * enemy.guard / 60, 3);
+      ctx.fillStyle = '#efa3e4';
+      ctx.fillRect(x - 13, top, 26 * enemy.hp / enemy.maxHp, 3);
     }
   }
 
-  const { WIDTH, effectColors, drawProjectile, drawBlast, drawLightning, drawImpact, drawKill } = window.FortRendering;
-  const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const renderers = {
-    bolt: drawProjectile,
-    ember: drawProjectile,
-    lightning: drawLightning,
-    shatter: drawBlast,
-    hit: drawImpact,
-    kill: drawKill
+    bolt: drawProjectile, ember: drawProjectile, lightning: drawLightning,
+    shatter: drawBlast, hit: drawImpact, kill: drawKill
   };
 
   function drawDamage(ctx, effects) {
     ctx.save();
-    ctx.font = 'bold 23px Georgia, serif';
     ctx.lineWidth = 4;
     ctx.lineJoin = 'round';
     ctx.textAlign = 'center';
     ctx.strokeStyle = '#161124';
     const occupied = [];
-    // Prioritize recent hits and avoid burying a choke point under numbers.
     for (let i = effects.length - 1; i >= 0 && occupied.length < 18; i--) {
       const effect = effects[i];
       if (!effect.amount || (effect.kind !== 'damage' && effect.kind !== 'hit')) continue;
@@ -137,13 +134,14 @@
       if (!incoming && age < 0.11) continue;
       const x = Math.max(30, Math.min(WIDTH - 30, effect.x * TILE));
       const baseY = effect.y * TILE;
-      const rise = (effect.boss ? 84 : 53) + (motion?.matches ? 0 : 34 * age);
-      const y = baseY < (effect.boss ? 145 : 115) ? baseY + rise : baseY - rise;
-      if (occupied.some(point => Math.abs(point.x - x) < 40 && Math.abs(point.y - y) < 23)) continue;
+      const rise = (effect.boss ? 105 : 61) + (reduced?.matches ? 0 : 34 * age);
+      const y = baseY < (effect.boss ? 160 : 115) ? baseY + rise : baseY - rise;
+      if (occupied.some(point => Math.abs(point.x - x) < 47 && Math.abs(point.y - y) < 26)) continue;
       occupied.push({ x, y });
       ctx.globalAlpha = Math.min(1, (1 - age) * 3);
-      ctx.fillStyle = incoming ? effectColors.hit : effectColors[effect.source] ?? '#fff1b2';
-      const label = String(Math.max(1, Math.round(effect.amount)));
+      ctx.fillStyle = incoming ? colors.hit : colors[effect.source] ?? '#fff1b2';
+      ctx.font = incoming || effect.amount >= 45 ? 'bold 29px Georgia, serif' : 'bold 23px Georgia, serif';
+      const label = (incoming ? '−' : '') + Math.max(1, Math.round(effect.amount));
       ctx.strokeText(label, x, y);
       ctx.fillText(label, x, y);
     }
@@ -152,14 +150,21 @@
 
   function drawEffects(ctx, effects) {
     if (!effects.length) return;
+    const bursts = new Set();
     for (const effect of effects) {
       const draw = renderers[effect.kind];
       if (!draw) continue;
+      // Stacked glacial kills can trigger dozens of coincident flashes.
+      if (!effect.boss && (effect.kind === 'kill' || effect.kind === 'shatter')) {
+        const key = effect.kind + ':' + Math.floor(effect.x*2) + ':' + Math.floor(effect.y*2);
+        if (bursts.has(key)) continue;
+        bursts.add(key);
+      }
       const age = Math.max(0, Math.min(1, 1 - effect.life / effect.duration));
       ctx.save();
       ctx.globalAlpha = Math.min(1, 1.45 * (1 - age));
       if (effect.kind !== 'hit') ctx.globalCompositeOperation = 'screen';
-      draw(ctx, effect, effect.x * TILE, effect.y * TILE - 12, motion?.matches ? 0.42 : age);
+      draw(ctx, effect, effect.x * TILE, effect.y * TILE - 12, reduced?.matches ? 0.42 : age);
       ctx.restore();
     }
     drawDamage(ctx, effects);

@@ -2,7 +2,7 @@
   'use strict';
 
   const { TILE, WIDTH, HEIGHT,
-    palettes, drawGeography, drawGrid, drawMists, drawAtmosphere, sceneryTime,
+    palettes, drawGeography, drawGrid, watchLight, drawMists, drawAtmosphere, sceneryTime,
     wallSpans, paintPalisade, drawTimberStake, drawBulwark, drawWall,
     decorations, drawDecoration, drawBeacon, drawStructure, drawEnemy, drawEffects,
     drawRoutes, drawApproaches, drawBreachWarnings, drawEliteCrown, drawSiegeAura, drawBossHealth } = window.FortRendering;
@@ -83,7 +83,7 @@
       (row + 2) * TILE > camera.y && (row - 1) * TILE < camera.y + camera.height;
     for (const enemy of enemies) drawSiegeAura(ctx, enemy, time);
     const items = [
-      {y: beacon.row + 0.5, render: () => drawBeacon(ctx, beacon, time, night)},
+      {y: beacon.row + 0.5, render: () => drawBeacon(ctx, state, time, night, hover)},
       ...decorations.map((item) => ({
         y: item.row + 0.85,
         render: () => drawDecoration(ctx, item, walls, structures, night, hover, time),
@@ -105,6 +105,7 @@
       if (enemy.kind === 'warden') drawBossHealth(ctx, enemy);
       else if (enemy.elite) drawEliteCrown(ctx, enemy, time);
     }
+    watchLight(ctx, state, time, camera);
     if (hover && !night) {
       if (hover.tiles) {
         for (const tile of hover.tiles) drawHover(ctx, tile, hover, time);

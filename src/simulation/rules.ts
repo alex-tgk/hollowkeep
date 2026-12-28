@@ -23,8 +23,8 @@ function defineEnemies<T extends Record<string, EnemyType>>(types: T): { [K in k
   return types;
 }
 
-export const COLS = 52;
-export const ROWS = 38;
+export const COLS = 32;
+export const ROWS = 18;
 export const WALL_HP = 60;
 export const BEACON_HP = 100;
 export const WALL_COST = 1;
@@ -58,8 +58,9 @@ export const FORT = {
   left: BEACON.col - 8, right: BEACON.col + 8,
   top: BEACON.row - 6, bottom: BEACON.row + 6
 };
+export const RIVER_COL = FORT.right + 4;
 export const SPAWNS = [
-  { col: COLS - 1, row: ROWS - 6, label: "Southeast" },
-  { col: COLS - 6, row: 0, label: "Northeast" },
-  { col: 0, row: BEACON.row + 5, label: "West" }
+  { col: COLS - 1, row: ROWS - 3, label: "Southeast" },
+  { col: COLS - 2, row: 0, label: "Northeast" },
+  { col: 0, row: BEACON.row + 2, label: "West" }
 ];

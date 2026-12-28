@@ -21,7 +21,7 @@
       } else if (kind === "bulwark") {
         drawBulwark(ctx, 36, 43, false);
       } else {
-        const scale = kind === "tower" ? 0.88 : 1;
+        const scale = kind === "tower" ? 0.74 : 1;
         ctx.translate(36, kind === "tower" ? 56 : 44);
         ctx.scale(scale, scale);
         ctx.translate(-30, -30);

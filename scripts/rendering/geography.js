@@ -132,7 +132,7 @@
   }
 
   function landscape(terrain, night) {
-    const background = night ? painting('clearingNight') || painting('clearing', true) : painting('clearing');
+    const background = painting('meadow') || painting('clearing');
     const forest = painting('forest', night);
     const rock = painting('rock', night);
     const old = cache.get(night);
@@ -147,10 +147,9 @@
     ctx.imageSmoothingQuality = 'high';
     if (background) ctx.drawImage(background, 0, 0, WIDTH, HEIGHT);
     else drawTerrain(ctx, night ? palettes.night : palettes.day);
-    if (!night) {
-      ctx.fillStyle = '#112e3830';
-      ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    }
+    ctx.fillStyle = night ? '#061232b8' : '#14202f44';
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    window.FortRendering.drawCourtyard(ctx, night);
 
     const random = seededRandom(9274);
     const water = [];
@@ -160,19 +159,33 @@
       const y = (Math.floor(index / COLS) + .5) * TILE + random() * 6 - 3;
       (kind === 'water' ? water : land).push({ x, y, index, kind });
     }
-    riverBed(ctx, water, night, random);
+    const decks = window.FortRendering.bridgeTiles(terrain);
+    riverBed(ctx, water.concat(decks), night, random);
+    for (const bridge of decks) window.FortRendering.drawBridge(ctx, bridge, night);
     drawBlockers(ctx, land.sort((a, b) => a.y - b.y), night, random);
     const result = { layer, terrain, background, water, forest, rock };
     cache.set(night, result);
     return result;
   }
 
+  let lastLandscape;
+  let changeTime;
   function drawGeography(ctx, terrain, night, time, camera) {
     const { layer, water, background } = landscape(terrain, night);
     const { x, y, width, height } = camera;
     ctx.save();
     ctx.imageSmoothingQuality = 'medium';
     ctx.drawImage(layer, x, y, width, height, x, y, width, height);
+    if (layer !== lastLandscape) {
+      changeTime = time;
+      lastLandscape = layer;
+    }
+    // Let daylight drain away behind the first incoming wave.
+    const day = cache.get(false);
+    if (night && day?.terrain === terrain && time > 0 && time - changeTime < 1300) {
+      ctx.globalAlpha = .88 * (1 - (time - changeTime) / 1300);
+      ctx.drawImage(day.layer, x, y, width, height, x, y, width, height);
+    }
     ctx.restore();
     ctx.beginPath();
     for (const tile of water) {

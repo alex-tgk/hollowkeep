@@ -33,7 +33,12 @@
     const day = state.phase === "day";
     const lost = state.phase === "lost";
     const opening = state.wave === 1;
+    document.querySelector(".command-panel").scrollTop = 0;
     document.body.dataset.phase = state.phase;
+    if (state.phase === "night") {
+      write("watch-number", `${state.bloodMoon ? "Blood Moon" : "Night"} ${state.wave}`);
+      write("watch-mission", state.mission.title);
+    }
     write("phase-title", day ? "Day" : lost ? "Fallen" : "Night");
     elements["phase-icon"].setAttribute("href", day ? "#icon-sun" : "#icon-moon");
     elements["build-tools"].hidden = !day;
@@ -75,6 +80,7 @@
     elements.undo.disabled = !state.buildHistory.length;
     write("beacon-value", `${health}%`);
     elements["health-track"].setAttribute("aria-valuenow", health);
+    elements["health-track"].classList.toggle("critical", health <= 35);
     elements["health-fill"].style.width = `${health}%`;
     write("game-notice", feedback ?? state.notice);
     if (state.phase === "night") {
@@ -120,6 +126,7 @@
     updateHud();
   });
 
+  const tutorial = window.FortTutorial.create(game, elements);
   elements["start-night"].addEventListener("click", () => {
     if (state.offers.length) return expedition.showVault();
     if (state.choices.length) return orders.showCouncil();
@@ -161,15 +168,17 @@
     event.preventDefault();
   });
 
-  function restart(date = "", difficulty = state.difficulty) {
+  function restart(date = "", difficulty = state.difficulty, guided = false) {
+    tutorial.stop();
     setPaused(false);
-    expedition.reset(date, difficulty);
+    expedition.reset(date, difficulty, guided ? 42 : undefined);
     write("difficulty", window.FortCore.DIFFICULTIES[difficulty].label);
     window.FortViewport.centerFort();
     previousPhase = undefined;
     feedback = "";
     construction.reset();
     updateHud();
+    if (guided) tutorial.start();
     if (!elements.vault.open) board.focus({ preventScroll: true });
   }
 
@@ -192,6 +201,7 @@
     const hover = construction.preview();
     const camera = window.FortViewport.update(state, hover);
     draw(board, state, hover, renderTime, camera);
+    tutorial.update(camera);
     updateRoutes(hover?.routes ?? state.routes);
     previousTime = time;
     requestAnimationFrame(frame);

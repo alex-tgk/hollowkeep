@@ -124,7 +124,7 @@
         const w = ctx.measureText(title).width / 2 + 11;
         // Pin labels to the map edge, not across the incoming road.
         const edge = (w + 7) * badge;
-        if (row === 0) ctx.translate(edge + 40, Math.max(0, 25 * badge - y));
+        if (row === 0) ctx.translate(-edge - 40, Math.max(0, 25 * badge - y));
         else ctx.translate(Math.max(edge - x, Math.min(0, WIDTH - x - edge)), (col === 0 ? 1 : -1) * (45 + 22 * badge));
         ctx.scale(badge, badge);
         polygon(ctx, [[-w-4,0],[-w,-22],[w,-22],[w+4,0],[w,22],[-w,22]],

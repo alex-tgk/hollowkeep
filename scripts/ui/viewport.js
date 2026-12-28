@@ -74,8 +74,7 @@
     scale = Math.max(1, Math.min(4, requested));
     const anchorX = camera.x + x * camera.width;
     const anchorY = camera.y + y * camera.height;
-    // Widen the view, not the tiles. At overview scale center the finite map
-    // inside the frame so the controls stay in place as the player zooms.
+    // Preserve square tiles, including fractional pixels at responsive widths.
     const frame = viewport.getBoundingClientRect();
     frameWidth = viewport.clientWidth;
     frameHeight = viewport.clientHeight;
@@ -101,7 +100,7 @@
   }
 
   function centerFort() {
-    magnify(2.25);
+    magnify(1);
     move((WIDTH - camera.width) / 2, (HEIGHT - camera.height) / 2);
   }
   minus.disabled = true;
@@ -116,7 +115,7 @@
     else return;
     event.preventDefault();
   });
-  zoom.addEventListener("click", () => scale === 1 ? centerFort() : magnify(1));
+  zoom.addEventListener("click", () => scale === 1 ? magnify(1.75) : centerFort());
   pan.addEventListener("click", () => setPan(!viewport.classList.contains("panning")));
   board.addEventListener("wheel", event => {
     if (event.ctrlKey || event.metaKey || !event.deltaY) return;

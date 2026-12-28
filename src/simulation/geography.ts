@@ -1,6 +1,6 @@
 import { BEACON_CELL, CELLS, inBounds, indexOf } from "./cells.ts";
 import type { Seed, TerrainKind } from "./model.ts";
-import { COLS, FORT, ROWS, SPAWNS } from "./rules.ts";
+import { COLS, FORT, ROWS, SPAWNS, RIVER_COL } from "./rules.ts";
 
 // Terrain has its own random stream: rerolling relics cannot change a map.
 function mapRandom(seed: Seed) {
@@ -34,42 +34,46 @@ export function makeTerrain(seed: Seed) {
     }
   }
 
-  // Broad stands at the edges, smaller outcrops in the construction lanes.
-  for (let col = 2; col < COLS; col += random(6, 10)) {
-    grove(col, random(0, 4), random(2, 5), random(2, 4), "forest");
-    grove(col, random(ROWS - 4, ROWS - 1), random(2, 4), random(2, 3), "forest");
-  }
+  // Frame the courtyard. Preserve a free circuit around every wall and
+  // several crossings per flank, even on the compact 16:9 battlefield.
   for (const [col, row] of [
-    [3, top - 1], [5, bottom + 6], [left - 4, top - 5], [left - 4, top + 5],
-    [left + 5, top - 6], [right - 3, top - 4], [right + 4, top + 3], [right + 5, bottom + 2],
-    [COLS - 9, ROWS - 4], [COLS - 4, 9], [COLS - 4, top + 7], [COLS - 5, bottom + 3],
-    [left - 1, bottom + 7], [right - 4, bottom + 7]
-  ] as const) {
-    grove(col + random(-2, 2), row + random(-2, 2), random(2, 4), random(1, 3),
-      random(0, 2) === 0 ? "rock" : "forest");
+    [1, 1], [left - 3, top], [0, bottom + 1], [left - 4, bottom + 3],
+    [COLS - 1, top + 3], [right + 6, bottom - 3], [COLS - 1, bottom - 1]
+  ]) {
+    grove(col + random(-1, 1), row + random(-1, 1), random(1, 3), random(1, 3), "forest");
   }
 
   function barrier(kind: TerrainKind, center: number, crossings: readonly number[]) {
     const phase = random(0, 6);
-    const span = random(2, 3);
     for (let row = 0; row < ROWS; row++) {
-      const col = center + Math.round(span * Math.sin(phase + row / 4));
-      const width = random(1, 2);
-      for (let offset = -width; offset <= 1; offset++) paint(col + offset, row, kind);
+      const col = center + Math.round(Math.sin(phase + row / 3));
+      paint(col, row, kind);
+      if (random(0, 2)) paint(col + 1, row, kind);
     }
-    // Leave several distinct passes so closing one redirects a whole lane.
     for (const row of crossings) {
-      for (let col = center - span - 2; col <= center + span + 2; col++) {
+      for (let col = center - 2; col <= center + 2; col++) {
         terrain.delete(indexOf(col, row));
         terrain.delete(indexOf(col, row + 1));
       }
     }
   }
 
-  const passes = [random(5, top - 4), random(top + 5, bottom - 1), random(bottom + 5, ROWS - 6)] as const;
-  const fords = [random(6, top - 2), random(top + 3, bottom - 4), random(bottom + 2, ROWS - 8)] as const;
-  barrier("rock", Math.round(left / 2), passes);
-  barrier("water", right + 7, fords);
+  const passes = [random(2, 4), random(7, 10), random(13, 15)] as const;
+  const fords = [random(2, 4), random(7, 10), random(13, 15)] as const;
+  barrier("rock", left - 4, passes);
+  // An unbroken river, except for the three buildable timber bridges.
+  // A clear bank on each side lets arrivals choose another crossing.
+  for (let row = 0; row < ROWS; row++) {
+    const nearBridge = fords.some(y => Math.abs(y - row) <= 1);
+    terrain.delete(indexOf(RIVER_COL + 1, row));
+    terrain.delete(indexOf(RIVER_COL - 1, row));
+    if (fords.some(y => y === row)) {
+      terrain.delete(indexOf(RIVER_COL, row));
+    } else {
+      terrain.set(indexOf(RIVER_COL, row), "water");
+      if (!nearBridge && random(0, 2) > 0) terrain.set(indexOf(RIVER_COL - 1, row), "water");
+    }
+  }
 
   // A grove can occasionally cut off a pass. Reconnect any isolated spawn,
   // then fill unreachable pockets so players cannot invest in dead ends.

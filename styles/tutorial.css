@@ -1,0 +1,112 @@
+#mentor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background:
+    radial-gradient(ellipse 160px 100px at 4% 85%, #29515e, transparent),
+    linear-gradient(115deg, #162f3e, #0b192c 70%);
+  box-shadow: inset 0 1px #f3d49765;
+  border-bottom: 1px solid #d2a35b;
+  text-align: left;
+}
+#mentor img {
+  width: 74px;
+  height: 78px;
+  object-fit: contain;
+  object-position: bottom;
+  align-self: end;
+  margin-bottom: -8px;
+  filter: drop-shadow(0 0 10px #ffda8230);
+}
+#mentor h3 {
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  color: #ffda89;
+  margin-bottom: 3px;
+}
+#mentor p {
+  font-size: clamp(.86rem, 1vw, 1rem);
+  color: #edf4ff;
+  max-width: 72ch;
+}
+#mentor button {
+  min-height: 38px;
+  border-color: #a4b6cd70;
+  color: #cfdaed;
+  background: #142336;
+  padding-inline: 12px;
+}
+#mentor button:first-of-type {
+  background: linear-gradient(#ffe3a0, #e6a851);
+  border-color: #f9d38a;
+  color: #251707;
+}
+#mentor button:last-child { grid-column: -2; }
+#mentor button:focus-visible { outline-color: #5cf6f6; outline-offset: 2px; }
+#vault #mentor {
+  margin-top: 14px;
+  border: 1px solid #9d8159;
+  border-radius: 6px;
+}
+#vault:has(#mentor) #vault-description { display: none; }
+button.lesson-target:not(:disabled) {
+  outline: 2px solid #74f3df;
+  outline-offset: 1px;
+  box-shadow: 0 0 14px #56fff553;
+}
+#lesson-marks {
+  position: absolute;
+  inset: 0;
+  margin-inline: auto;
+  overflow: hidden;
+  pointer-events: none;
+}
+#lesson-marks > span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  background: #ffba255e;
+  outline: 2px solid #ffef9c;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 6px 2px #783506, 0 0 6px #fff7ab;
+  animation: mark-tile 1.5s ease-in-out infinite alternate;
+}
+#lesson-marks > span::before {
+  content: "";
+  width: 24%;
+  height: 24%;
+  transform: rotate(45deg);
+  background: #fff8d3;
+  box-shadow: 0 0 0 1px #633b00;
+}
+@keyframes mark-tile { to { background: #ffdb3a9c; outline-color: white; } }
+@media (prefers-reduced-motion: reduce) {
+  #lesson-marks > span { animation: none; }
+}
+@media (max-width: 1180px) {
+  #mentor {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px 10px;
+  }
+  #mentor img, #mentor [role="status"] { grid-row: 1 / 3; }
+  #mentor button { grid-column: 3; padding: 6px 8px; }
+}
+@media (max-width: 650px) {
+  #mentor {
+    grid-template-columns: auto 1fr auto;
+    padding: 9px;
+    gap: 8px;
+  }
+  #mentor img {
+    grid-row: 1;
+    width: 56px;
+    height: 62px;
+    align-self: center;
+    margin: 0;
+  }
+  #mentor [role="status"] { grid-area: 1 / 2 / 2 / 4; }
+  #mentor p { font-size: .82rem; }
+  #mentor button:first-of-type { grid-column: 1 / 3; }
+  #mentor button:last-child { grid-column: 3; }
+}

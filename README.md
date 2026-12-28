@@ -2,6 +2,8 @@
 
 Build a maze by day and defend your beacon at night. [Play Hollowkeep](https://alex-tgk.github.io/hollowkeep/).
 
+New to the game? Choose **Play tutorial** to build your first maze.
+
 ## Run locally
 
 Clone the repository with Git:

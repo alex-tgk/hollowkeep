@@ -1,0 +1,122 @@
+/* The evening title clears itself without pausing the assault. */
+#watch-title {
+  display: none;
+  position: absolute;
+  width: 53%;
+  top: 8%;
+  left: 50%;
+  padding: .75rem 0 1.1rem;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  color: #fff2cc;
+  text-shadow: 0 2px 6px #110916;
+  background: linear-gradient(90deg, transparent, #071022ed 22% 78%, transparent);
+}
+#watch-title::before, #watch-title::after {
+  content: "";
+  position: absolute;
+  inset: 0 7% auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #b58446, #ffeba6, #b58446, transparent);
+}
+#watch-title::after { inset: auto 7% 0; }
+#watch-number {
+  color: #ffd285;
+  font: 650 clamp(.66rem, 1.05vw, 1rem) system-ui, sans-serif;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+}
+#watch-mission {
+  display: block;
+  font: normal clamp(1.2rem, 2.2vw, 2.5rem) Georgia, serif;
+}
+body[data-phase="night"] #watch-title {
+  display: block;
+  animation: nightfall 1.8s ease-in-out both;
+}
+body[data-weather="blood"] #watch-title {
+  background: linear-gradient(90deg, transparent, #3d071aff 22% 78%, transparent);
+}
+@keyframes nightfall {
+  0% { opacity: 0; transform: translate(-50%, -12px); }
+  18%, 72% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 10px); display: none; }
+}
+@media (max-width: 720px) {
+  #watch-title { width: 78%; padding: .35rem 0; top: 2%; }
+}
+
+.hud {
+  background:
+    radial-gradient(ellipse 33% 170% at 8% 0, #34566260, transparent),
+    linear-gradient(#172b41, #0d1726);
+  box-shadow: inset 0 1px #f3dea339, inset 0 -4px 0 #060e1c80;
+}
+.hud h1 { font-weight: 500; text-shadow: 0 2px 6px #060d19; }
+.resource img { filter: drop-shadow(0 0 5px #ffbb612f); }
+#health-fill { background: linear-gradient(#b6ffe2, #46c8aa 55%, #268560); }
+#health-track { box-shadow: 0 0 0 1px #365966; }
+#health-track.critical #health-fill { background: #ee6d47; }
+
+.command-panel {
+  background:
+    radial-gradient(ellipse 95% 25% at 50% 0, #3a645871, transparent),
+    linear-gradient(135deg, #152539, #081322);
+}
+#scout-intel {
+  background: linear-gradient(130deg, #15263a, #09111f);
+  border-color: #5b5960;
+  box-shadow: inset 0 0 12px #0208108a;
+}
+.tool {
+  background:
+    radial-gradient(ellipse at 50% 22%, #284153, transparent 78%),
+    linear-gradient(#15283b, #081220);
+  box-shadow: inset 0 1px #9aa5ae29;
+}
+.tool[aria-pressed="true"] {
+  background: radial-gradient(ellipse at top, #765335, #281c1a);
+  box-shadow: inset 0 0 0 2px #4e3527, inset 0 0 0 3px #ffdc8f66, 0 0 12px #ffbb4822;
+}
+.tool-icon canvas { filter: drop-shadow(0 2px 4px #000a); }
+.tool-cost { font-size: .86rem; }
+.tool-cost::before {
+  display: inline-block;
+  content: "";
+  width: .48em;
+  height: .48em;
+  margin: 0 .28em .08em 0;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #ffe892, #a9561d);
+}
+#start-night, #pause, #start-run {
+  background: linear-gradient(170deg, #fff0b2, #f3c677 48%, #db9d49);
+  border-color: #ffdc89;
+  box-shadow: inset 0 0 0 2px #89512476, inset 0 0 0 3px #fff9d585, 0 3px 12px #040b1e;
+}
+#route-meter { background: linear-gradient(90deg, #0c1726, #162b37, #0c1726); }
+#route-meter span::before {
+  content: "✦";
+  margin-right: .55em;
+  color: var(--gold);
+}
+body[data-weather="blood"] .command-panel {
+  background: radial-gradient(ellipse 90% 44% at 60% 0, #701a32, transparent), #181124;
+}
+body[data-weather="blood"] #start-night {
+  background: linear-gradient(#ffb496, #dc5b47);
+  border-color: #ffb085;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tool-icon canvas { transition: transform 150ms ease; }
+  .tool:hover .tool-icon canvas { transform: translateY(-2px) scale(1.1); }
+  .crest svg { animation: starlight 4s ease-in-out infinite alternate; }
+  @keyframes starlight {
+    from { filter: drop-shadow(0 0 2px #ffb94752); }
+    to { filter: drop-shadow(0 0 16px #ffa13bd1); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-phase="night"] #watch-title { display: none; }
+}

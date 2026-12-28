@@ -1,120 +1,86 @@
 (() => {
   'use strict';
 
-  const { TILE, ellipse, polygon, strokePath, glow, painting, paintSprite } = window.FortRendering;
-  const colors = {
-    beacon: '#ffcf6e', tower: '#79ffe7', ember: '#ff9353',
-    lightning: '#bfacff', shatter: '#8de6ff', hit: '#ff8875', thorn: '#b3fa69'
-  };
-
-  function ring(ctx, x, y, radius, color, width) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  // Age and position determine each particle's path, independent of frame rate.
-  function sparks(ctx, x, y, age, radius, color, count) {
-    for (let i = 0; i < count; i++) {
-      const angle = i * 2.4 + x + y;
-      const distance = radius * (0.6 + (i % 4) * 0.13) * Math.sqrt(age);
-      const dx = Math.cos(angle) * distance;
-      const dy = Math.sin(angle) * distance;
-      const fall = age * age * 18;
-      strokePath(ctx, [[x + dx * 0.66, y + dy * 0.66 + fall], [x + dx, y + dy + fall]],
-        i % 3 ? color : '#fff4cf', 2 + i % 2);
-    }
-  }
+  const { TILE, ellipse, polygon, strokePath, painting, paintSprite, magic } = window.FortRendering;
+  const { colors, halo, glint, ring, sparks, tracer, drawLightning } = magic;
 
   function drawProjectile(ctx, effect, x, y, age) {
     const ember = effect.kind === 'ember';
     const color = colors[ember ? 'ember' : effect.source] ?? colors.beacon;
     const startX = effect.fromX * TILE;
-    const startY = effect.fromY * TILE - (effect.source === 'tower' ? 46 : 24);
+    const startY = effect.fromY * TILE - (ember ? 25 : effect.source === 'tower' ? 48 : 68);
     const travelSeconds = ember ? 0.11 : 0.09;
     const elapsed = age * effect.duration;
     const flight = elapsed / travelSeconds;
-    const arc = ember ? 36 : 10;
-    function point(t) {
-      return [startX + (x - startX) * t, startY + (y - startY) * t - 4 * arc * t * (1 - t)];
-    }
-
-    ctx.lineCap = 'round';
-    if (flight < 2) {
-      const trail = [];
-      const head = Math.min(1, flight);
-      const tail = Math.max(0, flight - 1);
-      for (let i = 0; i <= 6; i++) trail.push(point(tail + (head - tail) * i / 6));
-      strokePath(ctx, trail, color + '40', ember ? 14 : 10);
-      strokePath(ctx, trail, color, ember ? 5 : 3);
-      strokePath(ctx, trail.slice(-3), '#fffadd', 2);
-      const [px, py] = trail.at(-1);
-      glow(ctx, px, py, ember ? 29 : 19, color);
-      ellipse(ctx, px, py, ember ? 7 : 4, ember ? 7 : 4, '#fffbe8');
-    }
+    if (flight < 2) tracer(ctx, startX, startY, x, y, flight, ember, color);
     if (flight < 1) return;
     const impactAge = (elapsed - travelSeconds) / (effect.duration - travelSeconds);
     if (ember) {
       drawBlast(ctx, effect, x, y, impactAge);
     } else {
-      glow(ctx, x, y, 28, color);
-      sparks(ctx, x, y, impactAge, 32, color, 7);
+      halo(ctx, x, y, 35, color);
+      glint(ctx, x, y, 28 * (1 - impactAge), 19 * (1 - impactAge));
+      ring(ctx, x, y, 4 + impactAge * 24, color, 2);
+      sparks(ctx, x, y, impactAge, 40, color, 7);
     }
+  }
+
+  function frostShards(ctx, x, y, radius, age) {
+    for (let i = 0; i < 12; i++) {
+      const angle = i * Math.PI / 6;
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      const spread = radius * (i % 2 ? 0.75 : 1);
+      const bx = x + dx * spread * 0.48;
+      const by = y + dy * spread * 0.48;
+      const tip = [x + dx * spread, y + dy * spread - (1 - age) * 24];
+      const foot = [bx + dy * 2, by - dx * 2 + 7];
+      polygon(ctx, [[bx+dy*7,by-dx*7],tip,foot], '#72d8ffda');
+      polygon(ctx, [[bx-dy*6,by+dx*6],tip,foot], '#4083ffc8', '#c7fdff', 1);
+    }
+    glint(ctx, x, y, radius * 0.48, radius * 0.9, '#dcfbff');
+  }
+
+  function firePlume(ctx, x, y, radius, age) {
+    const burst = painting('emberBurst');
+    const lift = 35 * age;
+    const size = Math.min(130, 52 + radius * 0.8);
+    // The shockwave spreads along the ground as the plume lifts off it.
+    const ringArt = painting('emberRing');
+    if (ringArt && radius > 0) {
+      ctx.drawImage(ringArt, x - radius * 1.13, y - radius * 0.91, radius * 2.26, radius * 1.82);
+    }
+    if (burst) paintSprite(ctx, burst, x, y + size / 2 - lift, size, size);
+    for (let i = -2; i <= 2; i++) {
+      const offset = radius * 0.28 * i;
+      const height = (1 - Math.abs(i) * 0.22) * (radius * 0.75 + 18);
+      const drift = Math.sin(i * 8 + age * 7) * 7;
+      const px = x + offset;
+      const py = y - lift + Math.abs(i) * 3;
+      polygon(ctx, [[px-10,py],[px+drift,py-height*0.5],[px-drift,py-height],
+        [px+13,py-height*0.34],[px+6,py+6]], '#ff692baf');
+      glint(ctx, px, py - height * 0.28, 7, height * 0.45, '#ffe478ce');
+    }
+    sparks(ctx, x, y - lift, age, radius * 1.25, colors.ember, 12);
   }
 
   function drawBlast(ctx, effect, x, y, age) {
     const frost = effect.kind === 'shatter';
     const color = frost ? colors.shatter : colors.ember;
     const radius = effect.radius * TILE * (1 - (1 - age) ** 3);
-    glow(ctx, x, y, radius + 18, color + 'cc');
-    ring(ctx, x, y, radius, color, 3);
-    if (frost) {
-      for (let i = 0; i < 12; i++) {
-        const angle = i * Math.PI / 6;
-        const dx = Math.cos(angle);
-        const dy = Math.sin(angle);
-        const distance = radius * (i % 2 ? 0.67 : 1);
-        const baseX = x + dx * distance * 0.56;
-        const baseY = y + dy * distance * 0.56;
-        polygon(ctx, [[baseX + dy * 6, baseY - dx * 6], [x + dx * distance, y + dy * distance],
-          [baseX - dy * 6, baseY + dx * 6]], '#8ae2ffad', '#e2fbff', 1.5);
-      }
-    } else {
-      const wave = painting('emberRing');
-      const burst = painting('emberBurst');
-      const size = 48 + age * 43;
-      if (wave) paintSprite(ctx, wave, x, y + radius * 1.13, radius * 2.26, radius * 2.26);
-      if (burst) paintSprite(ctx, burst, x, y + size / 2, size, size);
-      sparks(ctx, x, y, age, radius * 1.2, color, 13);
-    }
-  }
-
-  function drawLightning(ctx, effect, x, y, age) {
-    const startX = effect.fromX * TILE;
-    const startY = effect.fromY * TILE - 12;
-    const dx = x - startX;
-    const dy = y - startY;
-    const length = Math.max(1, Math.hypot(dx, dy));
-    const points = [[startX, startY]];
-    for (let i = 1; i < 8; i++) {
-      const offset = Math.sin(i * 9 + x + Math.floor(age * 5)) * Math.min(0.16, 12 / length);
-      points.push([startX + dx * i / 8 - offset * dy, startY + dy * i / 8 + offset * dx]);
-    }
-    points.push([x, y]);
-    strokePath(ctx, points, '#8866ff70', 13);
-    strokePath(ctx, points, '#ab8cff', 5);
-    strokePath(ctx, points, '#f8f8ff', 2.5);
-    glow(ctx, x, y, 27, colors.lightning);
-    sparks(ctx, x, y, age, 33, colors.lightning, 6);
+    halo(ctx, x, y, radius + 21, frost ? '#3697ff' : '#fb4823');
+    ring(ctx, x, y, radius, color, 3, 0.8);
+    ring(ctx, x, y, radius * 0.9, '#fff2ce92', 1, 0.8);
+    if (frost) frostShards(ctx, x, y, radius, age);
+    else firePlume(ctx, x, y, radius, age);
   }
 
   function drawImpact(ctx, effect, x, y, age) {
     const stone = effect.wallKind !== 'wall';
     const count = effect.broken ? 14 : 6;
     const radius = effect.broken ? 51 : 27;
-    glow(ctx, x, y, radius, '#ff9d5eaa');
+    halo(ctx, x, y, radius, '#ff612f');
+    glint(ctx, x, y, radius * (1 - age), radius * (1 - age), '#ffe8ac');
     for (let i = 0; i < count; i++) {
       const angle = i * 2.4 + x;
       const dx = Math.cos(angle) * age * radius;
@@ -133,11 +99,18 @@
   function drawKill(ctx, effect, x, y, age) {
     const color = effect.boss ? '#ffb858' : '#d991ff';
     const radius = effect.boss ? 108 : 37;
-    glow(ctx, x, y, radius * 0.85, color + 'ba');
-    ring(ctx, x, y, radius * Math.sqrt(age), color, effect.boss ? 5 : 2);
-    if (effect.boss) sparks(ctx, x, y, age, radius * 1.4, color, 23);
-    for (let i = 0; i < 6; i++) {
-      const px = x + Math.sin(i * 2.4 + age) * radius * 0.56;
+    const lift = age * radius * 1.6;
+    const drift = Math.sin(x + age * 6) * lift * 0.15;
+    halo(ctx, x, y, radius, effect.boss ? '#faa147' : '#a359ea', radius * 0.6);
+    ring(ctx, x, y, radius * Math.sqrt(age), color, effect.boss ? 5 : 2, 0.54);
+    if (effect.boss) {
+      sparks(ctx, x, y, age, radius * 1.45, color, 23);
+      glint(ctx, x, y - lift / 2, 26, 150 * (1 - age));
+    }
+    strokePath(ctx, [[x,y],[x-drift,y-lift*0.45],[x+drift,y-lift]], color + 'ba', 3);
+    glint(ctx, x + drift, y - lift, 7, 11, '#ffedff');
+    for (let i = 0; i < 5; i++) {
+      const px = x + Math.sin(i * 2.4 + age) * radius * 0.55;
       const py = y - (24 + i * 9) * age;
       ellipse(ctx, px, py, 2, 4, i % 2 ? color : '#ffedff');
     }

@@ -11,7 +11,7 @@ export const DIFFICULTIES = {
   casual:    { label: "Casual",    strength: 0.72, timber: 42 },
   normal:    { label: "Normal",    strength: 1,    timber: 36 },
   hard:      { label: "Hard",      strength: 1.45, timber: 36 },
-  nightmare: { label: "Nightmare", strength: 2.1,  timber: 36 }
+  nightmare: { label: "Nightmare", strength: 1.9,  timber: 36 }
 };
 
 function randomSeed() {

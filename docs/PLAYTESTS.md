@@ -1,6 +1,29 @@
 # Hollowkeep playtest log
 
-## 2026-12-28 · Smaller battlefield and TypeScript
+## 2026-12-28 · Citadel, tutorial and full-map view
+
+The new **32 × 18** map fits a 16:9 field at 100% zoom. The 17 × 13 fort
+is unchanged. Three buildable bridges cross the eastern river, with approach
+lanes now closer to the gate. The same benchmark lost 10/10 Nightmare maze
+runs at 210% during the resize. After tuning to 190%, the final 120 runs gave:
+
+| Difficulty | Enemy health and damage | No buildings | Beacon cluster | Switchback |
+| --- | ---: | ---: | ---: | ---: |
+| Casual | 72% | 0/10 | 7/10 | 10/10 |
+| Normal | 100% | 0/10 | 3/10 | 10/10 |
+| Hard | 145% | 0/10 | 0/10 | 9/10 |
+| Nightmare | 190% | 0/10 | 0/10 | 2/10 |
+
+- Chrome desktop: checked all 32 columns at 100% in regular and tutorial play
+  at 1280×720, 1366×768, 1440×900, 1600×900, 1920×1080, 2560×1080 and 3840×1080.
+  No vertical page scrolling was needed for the opening day on those displays.
+- Played the [tutorial](TUTORIAL.md) from the draft through dawn. The gate seal
+  warns of a breach, undo reopens it, the maze adds eight tiles, and the two
+  weapons leave seven timber. Tested handoff to regular play at the next draft.
+- Regression tests cover all three initial tutorial picks and the three
+  buildable crossings on 100 seeds. Use `npm test` and `npm run balance`.
+
+## 2026-12-28 · Smaller battlefield and TypeScript (6b90c8e)
 
 The map is now 52 × 38, down from 56 × 40. The fort remains 17 × 13 including
 its perimeter. Grove and crossing placement now follows the map and fort bounds.
