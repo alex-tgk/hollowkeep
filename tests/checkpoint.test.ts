@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createGame, readDawn, indexOf, research, researchChoices } from "../src/simulation/index.ts";
+import { createGame, readDawn, indexOf, research, researchChoices, type Difficulty } from "../src/simulation/index.ts";
 
-function firstDawn() {
-  const game = createGame(42, "casual", true);
+function firstDawn(difficulty: Difficulty = "casual") {
+  const game = createGame(42, difficulty, true);
   const { state } = game;
   assert.equal(game.saveDawn(), null);
   game.chooseRelic(state.offers[0]);
@@ -21,7 +21,8 @@ function firstDawn() {
 }
 
 test("dawn restores the same fort, next draft and battle without paying rewards twice", () => {
-  const original = firstDawn();
+  const original = firstDawn("hard");
+  assert.ok(original.state.difficultyMultiplier > 1.15 && original.state.difficultyMultiplier < 1.3);
   const saved = original.saveDawn()!;
   const loaded = createGame("different");
   const reference = loaded.state;

@@ -1,5 +1,16 @@
 # Hollowkeep playtest log
 
+## A gentler Hard opening
+
+Hard no longer starts at 145% enemy health and damage. It starts at 115%,
+rises to 130% by night 15, and holds that multiplier thereafter. Wave
+composition, base per-night growth, and starting timber are unchanged.
+
+Against c123d95 on the same ten seeds (0–7, 42, 89), the basic Hard cluster
+cleared a median of seven nights, up from four, but still won 0/10. The
+switchback still won 10/10. Casual, Normal, and Nightmare results were
+unchanged. The dawn checkpoint test covers restoring Hard's current scaling.
+
 ## Skywatch: dedicated anti-air
 
 Rank I deals 36 damage to flyers per shot (was 24), but never fires at ground

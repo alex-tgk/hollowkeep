@@ -1,5 +1,5 @@
 import type { BuildHistoryEntry, BuildTool, Difficulty, GameState, Seed, Tile, WavePlan } from "./model.ts";
-import { DIFFICULTIES, BEACON_HP, BEACON, BUILD_ITEMS, STEP_SECONDS } from "./rules.ts";
+import { DIFFICULTIES, enemyStrength, BEACON_HP, BEACON, BUILD_ITEMS, STEP_SECONDS } from "./rules.ts";
 import { CAMPAIGN_LENGTH, planWave } from "./waves.ts";
 import { starterWalls, createBattlefield } from "./battlefield.ts";
 import { makeTerrain } from "./geography.ts";
@@ -42,7 +42,7 @@ function initialState(runSeed: Seed, level: Difficulty, expert: boolean): GameSt
     wood: settings.timber,
     difficulty: level,
     expert,
-    difficultyMultiplier: settings.strength,
+    difficultyMultiplier: enemyStrength(level, 1),
     terrain: makeTerrain(runSeed),
     beacon: { ...BEACON, hp: BEACON_HP },
     walls: starterWalls(),
@@ -109,6 +109,7 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
   }
 
   function prepareWave() {
+    state.difficultyMultiplier = enemyStrength(state.difficulty, state.wave);
     const climates = ["clear", "rain", "snow", "clear"] as const;
     const climate = (Number(state.seed) + state.wave) >>> 0;
     state.weather = state.bloodMoon ? "blood" : climates[climate % climates.length];

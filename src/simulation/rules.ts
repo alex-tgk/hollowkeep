@@ -1,4 +1,4 @@
-import type { EnemyType } from "./model.ts";
+import type { Difficulty, EnemyType } from "./model.ts";
 
 interface Item {
   label: string;
@@ -25,9 +25,17 @@ function defineEnemies<T extends Record<string, EnemyType>>(types: T): { [K in k
 export const DIFFICULTIES = {
   casual:    { label: "Casual",    strength: 0.72, timber: 42 },
   normal:    { label: "Normal",    strength: 1,    timber: 36 },
-  hard:      { label: "Hard",      strength: 1.45, timber: 36 },
+  hard:      { label: "Hard",      strength: 1.3, timber: 36 },
   nightmare: { label: "Nightmare", strength: 1.9,  timber: 36 }
 };
+
+export function enemyStrength(difficulty: Difficulty, night: number) {
+  const peak = DIFFICULTIES[difficulty].strength;
+  if (difficulty !== "hard") return peak;
+  const opening = 1.15;
+  const progress = Math.min(1, (night - 1) / 14);
+  return opening + (peak - opening) * progress;
+}
 
 export const COLS = 32;
 export const ROWS = 18;

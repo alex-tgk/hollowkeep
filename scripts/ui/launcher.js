@@ -2,7 +2,7 @@
   "use strict";
 
   function setup(elements, state, restart, saves, resumeDawn) {
-    const { DIFFICULTIES } = window.FortCore;
+    const { DIFFICULTIES, enemyStrength } = window.FortCore;
     const { launcher, difficulties } = elements;
     const resume = elements["resume-run"];
     const tutorial = elements["show-tutorial"];
@@ -23,7 +23,10 @@
 
     function select(level) {
       const { strength, timber } = DIFFICULTIES[level];
-      elements["difficulty-info"].textContent = `${timber} timber · ${Math.round(strength * 100)}% enemy health & damage`;
+      const opening = Math.round(enemyStrength(level, 1) * 100);
+      const peak = Math.round(strength * 100);
+      const scaling = opening === peak ? peak + "%" : opening + "% rising to " + peak + "%";
+      elements["difficulty-info"].textContent = `${timber} timber · ${scaling} enemy health & damage`;
       selection = level;
       for (const button of difficulties.children) {
         button.setAttribute("aria-pressed", button.value === selection);
