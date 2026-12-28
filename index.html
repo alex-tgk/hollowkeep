@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2320241b'/%3E%3Cpath d='m11 8 10 0-1 5 2 10-2 2h-8l-2-2 2-10zM12 13h8m-4 2 2 5-2 2-2-2z' fill='none' stroke='%23eec478' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles/layout.css?v=32261a44d800">
   <link rel="stylesheet" href="styles/controls.css?v=23bee6b3946d">
-  <link rel="stylesheet" href="styles/strategy.css?v=6f89444d45b7">
+  <link rel="stylesheet" href="styles/strategy.css?v=848800698cd7">
   <link rel="stylesheet" href="styles/relics.css?v=daa595cf3efc">
   <link rel="stylesheet" href="styles/viewport.css?v=8be221409671">
   <link rel="stylesheet" href="styles/launcher.css?v=fae90981ea9e">
@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="styles/tutorial.css?v=3ae908a52d64">
   <link rel="stylesheet" href="styles/campaign.css?v=50bfdd13a2cf">
   <link rel="stylesheet" href="styles/forge.css?v=afb7c66e744b">
-  <script defer src="scripts/generated/simulation.js?v=51561a39a4ae"></script>
+  <script defer src="scripts/generated/simulation.js?v=14dd37ce327d"></script>
   <script defer src="scripts/rendering/canvas-art.js?v=2b3937790859"></script>
   <script defer src="scripts/rendering/terrain.js?v=9deaad4c7779"></script>
   <script defer src="scripts/rendering/courtyard.js?v=3c1c2a6a9694"></script>
@@ -31,37 +31,37 @@
   <script defer src="scripts/rendering/walls.js?v=b97c53e37b0f"></script>
   <script defer src="scripts/rendering/towers.js?v=b10bbd5b2362"></script>
   <script defer src="scripts/rendering/tower-effects.js?v=94eb5f9cff86"></script>
-  <script defer src="scripts/rendering/structures.js?v=30bfab20c17f"></script>
+  <script defer src="scripts/rendering/structures.js?v=e09af9b789ed"></script>
   <script defer src="scripts/rendering/castle.js?v=98236773b0a1"></script>
   <script defer src="scripts/rendering/beacon.js?v=a05583fb847b"></script>
   <script defer src="scripts/rendering/magic.js?v=8d347c2cac37"></script>
   <script defer src="scripts/rendering/particles.js?v=3771edc25ec6"></script>
   <script defer src="scripts/rendering/fortress-effects.js?v=d952661430bf"></script>
-  <script defer src="scripts/rendering/combat-effects.js?v=30636c3c67d6"></script>
+  <script defer src="scripts/rendering/combat-effects.js?v=857551012c2c"></script>
   <script defer src="scripts/rendering/siege.js?v=9375960bcaa5"></script>
-  <script defer src="scripts/rendering/roads.js?v=d46704816a0d"></script>
+  <script defer src="scripts/rendering/roads.js?v=d31ed54587a6"></script>
   <script defer src="scripts/rendering/watch.js?v=b464bb43214d"></script>
-  <script defer src="scripts/rendering/stronghold-plan.js?v=93f3d073e1c0"></script>
-  <script defer src="scripts/rendering/battlefield.js?v=cba35264a51f"></script>
+  <script defer src="scripts/rendering/stronghold-plan.js?v=ab2e53e9912a"></script>
+  <script defer src="scripts/rendering/battlefield.js?v=3d5dff1a9efd"></script>
   <script defer src="scripts/ui/tool-art.js?v=4dda993b27ba"></script>
   <script defer src="scripts/ui/minimap.js?v=e92242ef53d4"></script>
   <script defer src="scripts/ui/viewport.js?v=2d3bdf11ec8a"></script>
   <script defer src="scripts/ui/materials.js?v=61df117dcc15"></script>
   <script defer src="scripts/ui/availability.js?v=b4d157f0fad5"></script>
-  <script defer src="scripts/ui/forge.js?v=773e1e765e59"></script>
-  <script defer src="scripts/ui/wall-drag.js?v=75a6c08cee6e"></script>
-  <script defer src="scripts/ui/construction.js?v=9dee130ebc87"></script>
-  <script defer src="scripts/ui/campaign.js?v=791e8554394a"></script>
-  <script defer src="scripts/ui/strategy.js?v=d79a84377293"></script>
+  <script defer src="scripts/ui/forge.js?v=fd79bee2d390"></script>
+  <script defer src="scripts/ui/wall-drag.js?v=8395aeebdc61"></script>
+  <script defer src="scripts/ui/construction.js?v=536311e2fd55"></script>
+  <script defer src="scripts/ui/campaign.js?v=f200240ba4dc"></script>
+  <script defer src="scripts/ui/strategy.js?v=f315431c5b82"></script>
   <script defer src="scripts/ui/relic-art.js?v=7adb98c1f265"></script>
   <script defer src="scripts/ui/collection.js?v=4204f5b78689"></script>
   <script defer src="scripts/ui/expedition.js?v=d1be6ba8bb8e"></script>
   <script defer src="scripts/ui/launcher.js?v=e4c88a098f6a"></script>
   <script defer src="scripts/ui/spotlight.js?v=94f45272dfa9"></script>
   <script defer src="scripts/ui/dialogue.js?v=a94bb2b5350d"></script>
-  <script defer src="scripts/ui/tutorial.js?v=1e5d78663601"></script>
-  <script defer src="scripts/ui/route-meter.js?v=17b2dd343c5d"></script>
-  <script defer src="scripts/ui/game.js?v=074ab364a7ae"></script>
+  <script defer src="scripts/ui/tutorial.js?v=2126c9011418"></script>
+  <script defer src="scripts/ui/route-meter.js?v=1f0d387e33a5"></script>
+  <script defer src="scripts/ui/game.js?v=8097983e718b"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -196,7 +196,11 @@
           <button id="undo" type="button" aria-keyshortcuts="z" disabled>Undo (z)</button>
           <button id="routes" type="button" aria-keyshortcuts="r" aria-pressed="true">Paths (r)</button>
         </div>
-        <p id="tool-info"></p>
+        <div id="build-help">
+          <p id="tool-info"></p>
+          <button id="two-tap" type="button" aria-pressed="false" aria-keyshortcuts="j"
+            title="Tap a start tile, then an end tile instead of dragging. Escape cancels.">Two taps (j)</button>
+        </div>
         <div id="defense-tools" hidden>
           <img src="art/game/shadow.png" alt="">
           <p><strong id="wave-value">0</strong> enemies remaining</p>

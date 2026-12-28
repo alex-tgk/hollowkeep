@@ -7,7 +7,7 @@ export const RELICS = {
   },
   turnstile: {
     label: "Switchback", icon: "turnstile", type: "Maze",
-    info: "Each bend beside a wall stalls ground enemies for 0.35 seconds."
+    info: "Each bend beside a wall or tower stalls ground enemies for 0.35 seconds."
   },
   trail: {
     label: "Pilgrim’s Toll", icon: "trail", type: "Maze",

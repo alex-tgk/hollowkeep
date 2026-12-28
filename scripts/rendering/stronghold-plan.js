@@ -7,11 +7,12 @@
 
   function relayNetwork(ctx, state, hover, time) {
     const projected = hover?.valid && hover.action === "build" && PATHS[hover.kind];
-    const tile = projected ? hover.col + COLS * hover.row : undefined;
+    const tile = hover?.structures ? hover.col + COLS * hover.row : undefined;
     // Placement, undo and salvage all replace the projected route list.
-    if (lastRoutes !== state.routes || tile !== lastTile) {
-      network = findRelays(state, tile);
-      lastRoutes = state.routes;
+    const routes = hover?.routes ?? state.routes;
+    if (lastRoutes !== routes || tile !== lastTile) {
+      network = findRelays(hover?.structures ? { structures: hover.structures } : state);
+      lastRoutes = routes;
       lastTile = tile;
     }
     ctx.save();

@@ -38,22 +38,20 @@ const builds: Record<string, Action[]> = {
     [1, 0, "frost"], [-1, 0, "frost"], [1, 1, "ember"], ...upgrade(1, 1),
     [-1, 1, "ember"], ...upgrade(-1, 1)
   ],
-  // Force an S-bend inside the south gate, then cover the west and north flights.
+  // Start with the guided switchback. Keep rows +5, +3 and +1 open.
   maze: [
-    [2, 1, "tower"], [-3, -2, "mill"], [1, 3, "ember"], [-3, -1, "mill"],
-    [2, 3, "frost"], ...fence(0, 7, 4), ...fence(-7, 2, 2), ...upgrade(1, 3),
-    [0, 1, "ember"], ...upgrade(2, 1), [1, 0, "frost"], ...upgrade(0, 1),
-    [-3, 0, "frost"], [-2, 0, "ember"], ...upgrade(-2, 0), [0, -2, "frost"],
-    [0, -1, "ember"], ...upgrade(0, -1), [3, 3, "ember"], ...upgrade(3, 3),
-    ...maxRank(-1, 3, "ember"),
-    // Act II: replace raw area damage with armor stripping, anti-air and poison.
-    ...maxRank(-1, 0, "sky"), ...maxRank(-2, 3, "cannon"), ...maxRank(-1, 1, "venom"),
-    ...maxRank(2, 0, "sky"), ...maxRank(0, 3, "prism"), ...maxRank(-3, 3, "cannon"),
-    // Act III: overlap specialist coverage along both legs of the maze.
-    ...maxRank(3, 2, "frost"), ...maxRank(1, 1, "storm"), ...maxRank(-1, -1, "sky"),
-    ...maxRank(4, 3, "venom"), ...maxRank(4, 2, "cannon"), ...maxRank(3, 1, "prism"),
-    ...maxRank(-2, -1, "sky"), ...maxRank(5, 3, "cannon"), ...maxRank(-4, 3, "prism"),
-    ...maxRank(5, 2, "venom"), ...maxRank(1, -1, "storm"), ...maxRank(3, 0, "sky")
+    [0, 4, "tower"], [-2, -1, "mill"], ...fence(1, 7, 4), ...fence(-4, 0, 2), [1, 2, "ember"],
+    // Extend the ends with Frost Wards. Walkers turn at (-2,4) then (3,2).
+    [-3, -1, "mill"], [2, 2, "frost"], [-1, 4, "frost"], ...fence(-7, -5, 2),
+    [1, 2, "upgrade"], [1, 0, "sky"], [-1, 0, "frost"], [1, 2, "upgrade"],
+    ...upgrade(1, 0), ...maxRank(-2, 0, "ember"), ...upgrade(0, 4),
+    ...maxRank(0, -1, "sky"), ...upgrade(-1, 0), ...maxRank(2, 0, "ember"),
+    // Cover the approach from outside the bends, never inside the corridor.
+    ...maxRank(-3, 4, "cannon"), ...maxRank(-3, 3, "venom"), ...maxRank(4, 2, "cannon"),
+    ...maxRank(-1, -1, "sky"), ...maxRank(4, 3, "prism"), ...upgrade(-1, 4), ...upgrade(2, 2),
+    ...maxRank(1, -1, "storm"), ...maxRank(4, 1, "venom"), ...maxRank(3, 0, "prism"),
+    ...maxRank(-3, 0, "cannon"), ...maxRank(0, -2, "sky"), ...maxRank(2, -1, "prism"),
+    ...maxRank(-1, -2, "storm"), ...maxRank(5, 3, "cannon"), ...maxRank(5, 2, "venom")
   ]
 };
 
@@ -84,6 +82,7 @@ function campaign(seed: number, level: Difficulty, build: Action[]) {
       next++;
     }
     if (build === builds.maze) {
+      assert.ok(state.routes.every(route => !route.breaches), "Maze sealed on night " + state.wave);
       for (const { col, row, kind, path } of state.structures.values()) {
         if (path || kind === "mill") continue;
         const branch = ["sky", "tower", "frost"].includes(kind) ? "b" : "a";

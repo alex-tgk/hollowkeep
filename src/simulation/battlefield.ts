@@ -1,12 +1,22 @@
 import { BEACON_CELL, CELL_COUNT, CELLS, indexOf } from "./cells.ts";
 import { createEngineering } from "./engineering.ts";
-import type { EnemyType, GameState, Point, Route, Wall } from "./model.ts";
+import type { EnemyType, GameState, Point, Route, Structure, Wall } from "./model.ts";
 import { BEACON, BUILD_ITEMS, ENEMY_TYPES, FORT, WALL_HP } from "./rules.ts";
 
 export { BEACON_CELL, CELLS, inBounds, indexOf } from "./cells.ts";
 
 // Drag previews only need a wall's material and whether it blocks travel.
 export type RouteWalls = ReadonlyMap<number, Pick<Wall, "hp" | "kind">>;
+
+type RouteStructures = ReadonlyMap<number, Pick<Structure, "kind" | "integrity">>;
+
+export function towerBlocks(tower: Pick<Structure, "kind" | "integrity"> | undefined) {
+  return !!tower && tower.kind !== "mill" && tower.integrity !== 0;
+}
+
+export function towerIntegrity(level: number) {
+  return WALL_HP + (level - 1) * 30;
+}
 
 export function blocksTravel(wall: Pick<Wall, "hp" | "kind"> | undefined, flying = false) {
   return !!wall && wall.hp > 0 && (!flying || wall.kind === "bulwark");
@@ -17,8 +27,8 @@ export function blocksTravel(wall: Pick<Wall, "hp" | "kind"> | undefined, flying
 const openSky = Float64Array.from(CELLS, ({ col, row }) =>
   Math.abs(col - BEACON.col) + Math.abs(row - BEACON.row));
 
-export function besideWall(tile: number, walls: RouteWalls) {
-  return CELLS[tile].adjacent.some(index => (walls.get(index)?.hp ?? 0) > 0);
+export function besideWall(tile: number, walls: RouteWalls, structures?: RouteStructures) {
+  return CELLS[tile].adjacent.some(index => blocksTravel(walls.get(index)) || towerBlocks(structures?.get(index)));
 }
 
 export function starterWalls() {
@@ -50,17 +60,18 @@ export function createBattlefield(state: GameState) {
   let routeCosts: Float64Array;
   let flightCosts = openSky;
 
-  function computeCosts(walls: RouteWalls, flying = false) {
+  function computeCosts(walls: RouteWalls, structures: RouteStructures, flying = false) {
     const costs = new Float64Array(CELL_COUNT).fill(Infinity);
     costs[BEACON_CELL] = 0;
 
     // Reverse Dijkstra. Each cell adds a fixed toll to the cheapest adjacent
     // route. Equal-toll cells discovered in order form a sorted FIFO, so we
-    // only need to compare three queue heads instead of searching the grid.
+    // only need to compare the queue heads instead of searching the grid.
     const ground: RouteQueue = { toll: 1, cells: [BEACON_CELL], head: 0 };
     const timber: RouteQueue = { toll: CELL_COUNT + BUILD_ITEMS.wall.detour, cells: [], head: 0 };
     const stone: RouteQueue = { toll: CELL_COUNT + BUILD_ITEMS.bulwark.detour, cells: [], head: 0 };
-    const queues = [ground, timber, stone];
+    const towers: RouteQueue = { toll: CELL_COUNT + 4.2, cells: [], head: 0 };
+    const queues = [ground, timber, towers, stone];
     while (true) {
       let cheapest: RouteQueue | null = null;
       let cost = Infinity;
@@ -80,6 +91,7 @@ export function createBattlefield(state: GameState) {
         const wall = walls.get(next);
         let queue = ground;
         if (wall && blocksTravel(wall, flying)) queue = wall.kind === "bulwark" ? stone : timber;
+        else if (!flying && towerBlocks(structures.get(next))) queue = towers;
         costs[next] = cost + queue.toll;
         queue.cells.push(next);
       }
@@ -104,17 +116,17 @@ export function createBattlefield(state: GameState) {
     return nearest;
   }
 
-  function projectRoutes(walls: RouteWalls = state.walls): Route[] {
+  function projectRoutes(walls: RouteWalls = state.walls, structures: RouteStructures = state.structures): Route[] {
     // Keep speculative routes (for drag previews) separate from combat.
-    const ground = computeCosts(walls);
+    const ground = computeCosts(walls, structures);
     let air = openSky;
     for (const wall of walls.values()) {
       if (blocksTravel(wall, true)) {
-        air = computeCosts(walls, true);
+        air = computeCosts(walls, structures, true);
         break;
       }
     }
-    if (walls === state.walls) {
+    if (walls === state.walls && structures === state.structures) {
       routeCosts = ground;
       flightCosts = air;
     }
@@ -124,23 +136,25 @@ export function createBattlefield(state: GameState) {
       const bends: Point[] = [];
       const type = flying ? ENEMY_TYPES.wisp : ENEMY_TYPES.prowler;
       let direction: number | null = null;
-      let breaches = 0;
+      const breachPoints: Point[] = [];
       let index = start;
       while (true) {
         const { x, y } = CELLS[index];
         points.push({ x, y });
         if (index === BEACON_CELL) break;
-        if (blocksTravel(walls.get(index), flying)) breaches++;
+        if (blocksTravel(walls.get(index), flying) || (!flying && towerBlocks(structures.get(index)))) {
+          breachPoints.push({ x, y });
+        }
         const next = nextCell(index, type, flying ? air : ground);
         if (next === null) break;
         const heading = next - index;
-        if (!flying && direction !== null && heading !== direction && besideWall(index, walls)) {
+        if (!flying && direction !== null && heading !== direction && besideWall(index, walls, structures)) {
           bends.push({ x, y });
         }
         direction = heading;
         index = next;
       }
-      return { points, count, label, flying, bends, breaches, distance: points.length - 1 };
+      return { points, count, label, flying, bends, breachPoints, breaches: breachPoints.length, distance: points.length - 1 };
     }
 
     const routes: Route[] = [];

@@ -136,7 +136,9 @@
 
   elements.pause.addEventListener("click", () => setPaused(!paused));
   elements.undo.addEventListener("click", () => {
+    construction.cancelDrag();
     if (game.undoBuild()) {
+      state.effects = state.effects.filter(effect => effect.kind !== "built");
       feedback = null;
       updateHud();
     }

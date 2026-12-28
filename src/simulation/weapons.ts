@@ -129,7 +129,7 @@ export function createWeapons(state: GameState, effect: EmitEffect) {
       }
     }
     for (const [index, structure] of state.structures) {
-      fireStructure(structure, CELLS[index], elapsed);
+      if (structure.integrity !== 0) fireStructure(structure, CELLS[index], elapsed);
     }
   }
 
@@ -144,5 +144,5 @@ export function createWeapons(state: GameState, effect: EmitEffect) {
     boltsFired = 0;
     for (const structure of state.structures.values()) structure.cooldown = 0;
   }
-  return { fire, reset, thorn };
+  return { fire, reset, thorn, relink: fortress.relink };
 }

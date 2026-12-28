@@ -31,7 +31,7 @@
       elements.routes.title = state.fortress === "citadel"
         ? "Paths and lightning links. Preview a tower to check its relay chain."
         : state.fortress === "bastion" ? "Paths and freezing bends."
-        : "Ground enemies take open routes and breach only when blocked. Only Bulwarks divert flyers.";
+        : "Towers and walls divert ground troops. Only Bulwarks divert flyers.";
       write("realm", endless ? "Endless siege" : numeral[act] + " · " + name);
       write("siege", endless ? "" : boss || "Boss · N" + siege);
       rail.title = endless ? "Survive as long as you can" : "Night " + siege + " · " + campaignAct(siege).boss;

@@ -17,6 +17,7 @@ export type Structure = Tile & {
   kind: Exclude<BuildKind, Wall["kind"]>;
   level: number;
   cooldown: number;
+  integrity?: number; // Missing means undamaged. Zero disables a tower until dawn.
   path?: "a" | "b";
 };
 export interface BuildHistoryEntry {
@@ -31,6 +32,7 @@ export interface Route {
   flying?: boolean;
   points: Point[];
   bends: Point[];
+  breachPoints: Point[];
   label: string;
   count: number;
   distance: number;

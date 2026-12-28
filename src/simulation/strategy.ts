@@ -3,7 +3,7 @@ import { BEACON_HP } from "./rules.ts";
 
 export const powers = {
   barrage: { label: "Barrage", key: "a", info: "Weapons fire 35% faster." },
-  aegis: { label: "Aegis", key: "g", info: "Halve damage to walls and beacon." },
+  aegis: { label: "Aegis", key: "g", info: "Halve damage to walls, towers and beacon." },
   winter: { label: "Winter", key: "w", info: "Frost wards slow by 65% and catch flying enemies." }
 } as const;
 
@@ -28,7 +28,7 @@ export const research = {
   ],
   11: [
     { id: "citadel", label: "Storm Citadel", info: "Relay 60 lightning damage every 1.5s via up to 3 towers, 3.5 tiles per hop. Night 21: Tempest." },
-    { id: "bastion", label: "Frost Bastion", info: "Freeze enemies for 0.6s at every bend beside a wall. Stacks with Switchback. Night 21: Blizzard." }
+    { id: "bastion", label: "Frost Bastion", info: "Freeze enemies for 0.6s at every bend beside a wall or tower. Stacks with Switchback. Night 21: Blizzard." }
   ],
   13: [
     { id: "shrapnel", label: "Shrapnel", info: "Siege Cannon blasts reach 0.6 tiles farther from impact." },

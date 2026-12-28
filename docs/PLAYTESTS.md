@@ -1,5 +1,25 @@
 # Hollowkeep playtest log
 
+## 2026-12-28 · Tower mazes and fast wall placement
+
+The old switchback put towers in its own corridor. With towers blocking ground
+troops, the revised benchmark uses the tutorial's two tower-ended walls and
+leaves the travel lanes open. Across the same ten seeds on each difficulty,
+the new switchback cleared all 40 runs without a breach. Idle and basic cluster
+each cleared 0/40. These are scripted results, not player win rates. The
+Nightmare 6/10 below is from before towers affected routes.
+
+On a Hard first watch, the Bolt preview added a bend, placement matched the
+preview and salvage reversed it. The guided maze reached dawn. Check that
+Wisps still fly over towers and divert around Bulwarks.
+
+To retest fast walls, open the game in a fresh Playwright CLI session, then run
+`playwright-cli run-code --filename=tests/browser/walls.js` from the repo.
+It sends 50 synthetic mouse/touch strokes without a movement event or rendered
+frame, including capture loss and release outside the canvas. It checks costs,
+cancellation, two-click placement and one-step undo. Also try physical drags
+on a trackpad or touchscreen; simulated events can't test device behavior.
+
 ## 2026-12-28 · Thirty nights, strongholds and the Arsenal
 
 The previous ten-night results below are historical. The benchmark now runs

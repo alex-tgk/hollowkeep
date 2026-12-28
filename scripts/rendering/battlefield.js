@@ -122,7 +122,7 @@
     if (showRoutes) {
       drawFlightRoutes(ctx, routes, time);
       drawApproaches(ctx, approaches, time, night, sx);
-      drawBreachWarnings(ctx, routes, hover?.walls ?? walls, time);
+      drawBreachWarnings(ctx, routes, time);
     }
     ctx.restore();
   }

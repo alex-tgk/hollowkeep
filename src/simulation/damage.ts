@@ -82,7 +82,7 @@ export function createDamage(state: GameState, effect: EmitEffect) {
         Math.hypot(other.x - enemy.x, other.y - enemy.y) <= herald.auraRadius);
     }
     for (const [index, ward] of state.structures) {
-      if (ward.kind !== "frost") continue;
+      if (ward.kind !== "frost" || ward.integrity === 0) continue;
       const { x, y } = CELLS[index];
       const { range } = towerStats(ward, state);
       for (const enemy of state.enemies) {

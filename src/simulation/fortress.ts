@@ -5,12 +5,11 @@ import type { GameState, Point } from "./model.ts";
 const beacon = CELLS[BEACON_CELL];
 const distance = (from: Point, to: Point) => Math.hypot(to.x - from.x, to.y - from.y);
 
-// Structures cannot move during the night. A single breadth-first walk at
-// dusk finds a shortest chain to every tower within three relay hops.
+// Recompute at dusk and when a relay falls, without losing the signature charge.
 export function findRelays(state: GameState, previewCell?: number) {
   const remaining = new Set<Point>();
   for (const [cell, tower] of state.structures) {
-    if (tower.kind !== "mill") remaining.add(CELLS[cell]);
+    if (tower.kind !== "mill" && tower.integrity !== 0) remaining.add(CELLS[cell]);
   }
   if (previewCell !== undefined && CELLS[previewCell]) remaining.add(CELLS[previewCell]);
   const paths: Point[][] = [[beacon]];
@@ -32,6 +31,10 @@ export function createFortress(state: GameState, effect: EmitEffect, strike: Str
   function reset() {
     state.fortressCharge = 0;
     relayDelay = 0;
+    relink();
+  }
+
+  function relink() {
     paths = state.fortress === "citadel" ? findRelays(state) : [];
   }
 
@@ -80,5 +83,5 @@ export function createFortress(state: GameState, effect: EmitEffect, strike: Str
     if (relayDelay <= 1e-9) relayDelay = relay();
   }
 
-  return { reset, fire };
+  return { reset, fire, relink };
 }

@@ -35,11 +35,22 @@ Towers can stand side by side. Undo (z) restores the last daytime transaction,
 including materials. Salvage (s) returns half the timber rounded down, not the
 materials. At dusk the undo history clears. A new run starts with no materials.
 
+## Build the maze with towers
+
+All nine towers block ground routes, including Frost Wards and Ember Braziers.
+Mills do not. Hover a tower build or salvage to preview the new path. Use a
+tower as the end of a wall so enemies turn inside its range.
+
+Leave an open route. If you seal the maze, enemies can breach a tower. Its
+integrity is 60, 90 or 120 by rank. A red X means it's offline: enemies can
+walk through it, it stops attacking or slowing them and it can't relay Storm
+Citadel lightning. It recovers at dawn with its rank and path intact.
+
 ## Read the sky
 
 Paths (r) displays ground and air routes. Violet wing markers identify flyers.
 The route meter separates ground and air distance, including the change for a
-proposed build. Bulwarks (u) steer both. Wisps ignore wooden fences and terrain,
+proposed build. Bulwarks (u) steer both. Wisps ignore towers, wooden fences and terrain,
 so leave a gap in the stone where your Skywatch can cover it. Sealing off the
 beacon makes flyers breach stone. Preview a whole drag before spending timber.
 
@@ -56,7 +67,7 @@ but not mills. Link them within 3.5 tiles of the previous relay, starting at
 the beacon. The daytime network preview shows which towers connect. Its
 signature **Tempest** hits all enemies in range for 180 base damage.
 
-**Frost Bastion** freezes ground enemies for 0.6 seconds at wall-side bends.
+**Frost Bastion** freezes ground enemies for 0.6 seconds at bends beside walls or towers.
 Look for snowflakes on the path. Its signature **Blizzard** hits for 70 base
 damage and freezes for 1.25 seconds.
 

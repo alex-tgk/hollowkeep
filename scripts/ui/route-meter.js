@@ -3,7 +3,7 @@
 
   const shortNames = { West: "W", Southeast: "SE", Northeast: "NE" };
   const airTip = "Violet wings mark flying routes. Bulwarks force detours. Seal the route and flyers breach stone.";
-  const groundTip = "Bends beside walls strip March Guard from night 3. Four bends remove it.";
+  const groundTip = "Bends beside walls or towers strip March Guard from night 3. Four bends remove it.";
 
   function create(state, meter) {
     let lastRoutes;

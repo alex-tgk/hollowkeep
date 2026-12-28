@@ -73,3 +73,10 @@ summary { cursor: pointer; color: var(--gold); }
   #tactics label { width: 100%; }
   #priority { flex: 1; }
 }
+
+#build-help { display: flex; align-items: center; gap: 6px; }
+#build-help:has(#tool-info[hidden]) { display: none; }
+#build-help p { flex: 1; }
+#two-tap { padding: 6px; font-size: .78rem; min-height: 33px; }
+#two-tap[aria-pressed="true"] { border-color: var(--gold); background: #533923; color: #ffe2ab; }
+#battlefield.wall-brush { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

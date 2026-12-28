@@ -76,7 +76,7 @@
         if (need) entry.title = need;
         grid.append(entry);
       }
-      body.append(grid, node("p", "Choose a tower to preview both paths. Click a placed tower to upgrade it."));
+      body.append(grid, node("p", "Towers block ground troops. Leave a gap: a breached tower shuts down until dawn. Click a placed tower to upgrade it."));
     }
 
     function stats(structure) {

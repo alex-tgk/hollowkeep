@@ -121,7 +121,17 @@
     }
   }
 
+  function drawBuilt(ctx, effect, x, y) {
+    const size = TILE - 6;
+    ctx.strokeStyle = "#ffe69e";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x - size / 2, y + 12 - size / 2, size, size);
+    ctx.fillStyle = "#ffcb563d";
+    ctx.fillRect(x - size / 2, y + 12 - size / 2, size, size);
+  }
+
   const renderers = {
+    built: drawBuilt,
     freeze, blizzard: signature, tempest: signature,
     prism: drawTowerStrike, cannon: drawTowerStrike, flak: drawTowerStrike,
     bolt: drawProjectile, ember: drawProjectile, lightning: drawLightning,

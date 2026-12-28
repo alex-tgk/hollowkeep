@@ -23,7 +23,7 @@
     let hover = null;
     let usingKeyboard = false;
 
-    const drag = window.FortWallDrag.createWallDrag(board, game, tilePlan, showFeedback);
+    const drag = window.FortWallDrag.createWallDrag(board, game, tilePlan, showFeedback, tap);
     const descriptions = {
       upgrade: "Click a tower to raise its rank or bind a path. Wooden walls convert to stone for 4 timber.",
       salvage: "Recover half the timber, rounded down. Bound materials are lost."
@@ -180,15 +180,18 @@
       if (!usingKeyboard) hover = null;
     });
 
-    board.addEventListener("click", event => {
-      if (state.phase !== "day") return;
-      const tile = point(board, event.clientX, event.clientY);
-      if (!tile) return;
+    function tap(tile, pointerType) {
       usingKeyboard = false;
-      hover = event.pointerType === "touch" ? null : tile;
+      hover = pointerType === "touch" ? null : tile;
       cursor.col = tile.col;
       cursor.row = tile.row;
       place(tile);
+    }
+
+    board.addEventListener("click", event => {
+      if (state.phase !== "day") return;
+      const tile = point(board, event.clientX, event.clientY);
+      if (tile) tap(tile, event.pointerType);
     });
 
     board.addEventListener("focus", () => {
@@ -238,6 +241,13 @@
         else walls.set(index, { hp: 1, kind: plan.kind });
         plan.walls = walls;
         plan.routes = game.previewRoutes(walls);
+      }
+      if (plan.valid && PATHS[plan.kind] && ["build", "salvage"].includes(plan.action)) {
+        const structures = new Map(state.structures);
+        if (plan.action === "salvage") structures.delete(index);
+        else structures.set(index, { kind: plan.kind });
+        plan.routes = game.previewRoutes(state.walls, structures);
+        plan.structures = structures;
       }
       cached = { base: state.routes, index, tool: selectedTool, plan };
       return plan;

@@ -162,7 +162,7 @@
     polygon(ctx, [[-5,2],[0,-5],[5,2],[0,8]], '#ffc436', '#402124', 1.5);
   }
 
-  function drawStructure(ctx, { col, row, kind, level = 1, cooldown, path, icon }, night, time = 0) {
+  function drawStructure(ctx, { col, row, kind, level = 1, cooldown, path, icon, integrity }, night, time = 0) {
     const x = (col + .5) * TILE;
     const y = (row + .5) * TILE;
     ctx.save();
@@ -171,7 +171,8 @@
     lightPool(ctx, 6, 12, 41, '#130e17ed');
     ellipse(ctx, 1, 13, 26, 10, '#0d0e1d70');
     const clock = time + (x + y) * 2;
-    if (path) drawBranchAura(ctx, path, clock);
+    if (integrity === 0) ctx.globalAlpha *= .35;
+    else if (path) drawBranchAura(ctx, path, clock);
     if (kind === 'mill') drawMill(ctx, night, clock);
     if (kind === 'frost') drawFrost(ctx, night, clock, level);
     if (kind === 'tower') drawDefenseTower(ctx, night, clock, cooldown, level);
@@ -181,6 +182,16 @@
       towerHeads[kind](ctx, level, clock, cooldown);
     }
     if (kind !== 'mill' && (!icon || level > 1 || path)) drawRank(ctx, level, path);
+    if (integrity === 0) {
+      ctx.globalAlpha = 1;
+      ellipse(ctx, 0, -10, 15, 15, '#431827');
+      for (const d of [1, -1]) strokePath(ctx, [[-7, -10 + d*7],[7, -10 - d*7]], '#ffb194', 4);
+    } else if (integrity !== undefined) {
+      ctx.fillStyle = '#170f1c';
+      ctx.fillRect(-26, -55, 52, 9);
+      ctx.fillStyle = '#ffaa78';
+      ctx.fillRect(-24, -53, 48 * integrity / window.FortCore.towerIntegrity(level), 5);
+    }
     ctx.restore();
   }
 

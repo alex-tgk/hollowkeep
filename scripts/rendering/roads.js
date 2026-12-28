@@ -2,7 +2,6 @@
   'use strict';
 
   const { COLS, TILE, WIDTH, HEIGHT, ellipse, glow, polygon, strokePath } = window.FortRendering;
-  const { blocksTravel } = window.FortSimulation;
   const lanes = {
     Southeast: { title: 'SE', color: '#ffc44f', rim: '#ff7334', light: '#fff5bf' },
     Northeast: { title: 'NE', color: '#66e0eb', rim: '#298bcb', light: '#caffff' },
@@ -125,13 +124,12 @@
     ctx.restore();
   }
 
-  function drawBreachWarnings(ctx, routes, walls, time) {
+  function drawBreachWarnings(ctx, routes, time) {
     const marked = new Set();
-    for (const { points, breaches, flying } of routes ?? []) {
-      if (!breaches) continue;
-      for (const { x, y } of points) {
+    for (const { breachPoints } of routes) {
+      for (const { x, y } of breachPoints) {
         const key = Math.floor(y) * COLS + Math.floor(x);
-        if (marked.has(key) || !blocksTravel(walls.get(key), flying)) continue;
+        if (marked.has(key)) continue;
         marked.add(key);
         ctx.save();
         ctx.translate(x * TILE, y * TILE);

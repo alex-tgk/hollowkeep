@@ -13,9 +13,9 @@
 
   const gate = line(FORT.right - 3, FORT.right - 2, FORT.bottom);
   const lower = line(BEACON.col + 1, FORT.right - 1, BEACON.row + 4);
-  const upper = line(BEACON.col - 3, BEACON.col + 1, BEACON.row + 2);
-  const tower = line(BEACON.col + 2, BEACON.col + 2, BEACON.row + 1, "tower");
-  const ember = line(BEACON.col + 1, BEACON.col + 1, BEACON.row + 3, "ember");
+  const upper = line(BEACON.col - 4, BEACON.col, BEACON.row + 2);
+  const tower = line(BEACON.col, BEACON.col, BEACON.row + 4, "tower");
+  const ember = line(BEACON.col + 1, BEACON.col + 1, BEACON.row + 2, "ember");
 
   const mill = line(BEACON.col - 2, BEACON.col - 2, BEACON.row - 1, "mill");
 
@@ -126,7 +126,7 @@
         spotlight.focus(tool);
         return;
       }
-      const line = tile.kind === "tower" ? "Right there, covering the road." : "Let’s keep it behind the lines.";
+      const line = tile.kind === "tower" ? "Right on the road. They’ll have to go around." : "Let’s keep it behind the lines.";
       show(step, "Place the " + name, line + " Tap the gold tile or press Enter.", null, "", plan);
       window.FortViewport.setPan(false);
       construction.aim(tile);
@@ -152,18 +152,18 @@
         return show(1, "Your first watch", "Pick any relic below (1–3). It’s yours for the whole run.");
       }
       if (vault.open) return show(0, "Your relics", "Bonuses stack when you take a relic again.", elements["vault-back"], "View fort");
-      if (!tower.every(placed)) return firstBuild(2, tower, "Bolt Tower", "t", "Let’s cover the beacon. Towers fire on their own.");
-      if (!mill.every(placed)) return firstBuild(3, mill, "Timber Mill", "m", "Fine work! Now we need supplies. A mill earns 3 timber each dawn.");
+      if (!tower.every(placed)) return firstBuild(2, tower, "Bolt Tower", "t", "Towers fire on their own and block ground troops.");
+      if (!mill.every(placed)) return firstBuild(3, mill, "Timber Mill", "m", "Mills earn 3 timber at dawn but don’t block the road.");
       const route = state.routes[0];
       if (gate.every(placed)) sealed = true;
       if (route.breaches || sealed && gate.some(placed)) {
-        return show(5, "Reopen the gate", "See that breach? When there’s no road in, they smash the walls. Undo (z) until the gate is open.", undo, "Undo (z)", gate.filter(placed));
+        return show(5, "Reopen the gate", "No way in? They’ll smash walls or knock towers out until dawn. Undo (z) until the gate opens.", undo, "Undo (z)", gate.filter(placed));
       }
       if (!sealed) return lesson(4, "Test the gate", "Now for a trick. Choose Build (b), then drag across both gold tiles to seal the gate.", gate, "Build (b)");
-      if (!lower.every(placed)) return lesson(6, "Bend the road", "Good. Leave the gate open. Drag across the gold tiles to send them around the left end.", lower, "Build (b)");
-      if (!upper.every(placed)) return lesson(7, "Double back", "Now drag across the next row. They’ll double back toward our tower.", upper, "Build (b)");
-      if (!ember.every(placed)) return lesson(8, "Light the corridor", `You stretched their march from ${originalLength} to ${route.distance} tiles. Set a brazier (e) in the bend.`, ember, "Brazier (e)");
-      show(9, "Hold the line", "Ready, Keeper? Start night (n). Let’s see how they handle your maze.", elements["start-night"], "Start night (n)");
+      if (!lower.every(placed)) return lesson(6, "Bend the road", "Leave the gate open. Drag across the gold tiles. Our tower forms the left end of this wall.", lower, "Build (b)");
+      if (!upper.every(placed)) return lesson(7, "Double back", "Drag across the next row. They’ll double back under our bolts.", upper, "Build (b)");
+      if (!ember.every(placed)) return lesson(8, "Light the corridor", "Extend this wall with a brazier (e). They’ll have to walk around it while it burns them.", ember, "Brazier (e)");
+      show(9, "Hold the line", `From ${originalLength} to ${route.distance} tiles! Start night (n) and watch them run our maze.`, elements["start-night"], "Start night (n)");
     }
 
     function update(camera) {

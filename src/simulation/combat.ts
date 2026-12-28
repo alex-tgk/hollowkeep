@@ -1,5 +1,5 @@
 import { ENEMY_TYPES, SPAWNS } from "./rules.ts";
-import { indexOf, CELLS, BEACON_CELL, besideWall, blocksTravel, type Battlefield } from "./battlefield.ts";
+import { indexOf, CELLS, BEACON_CELL, besideWall, blocksTravel, towerBlocks, towerIntegrity, type Battlefield } from "./battlefield.ts";
 import { createWeapons, type EmitEffect } from "./weapons.ts";
 import type { Enemy, GameState, WavePlan } from "./model.ts";
 
@@ -72,7 +72,7 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
     // A turn can end in an attack. Record the heading before stalling
     // so subsequent attacks do not keep stripping the same guard.
     const direction = destination - enemy.tile;
-    if (enemy.direction !== null && enemy.direction !== direction && besideWall(enemy.tile, state.walls)) {
+    if (enemy.direction !== null && enemy.direction !== direction && besideWall(enemy.tile, state.walls, state.structures)) {
       enemy.guard = Math.max(0, enemy.guard - state.mission.guard / 4);
       enemy.stall = (state.relics.turnstile ?? 0) * 0.35;
       if (state.fortress === "bastion") {
@@ -96,9 +96,10 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
     }
     const { x, y } = CELLS[destination];
     const wall = state.walls.get(destination);
+    const tower = !type.flying ? state.structures.get(destination) : undefined;
     const isBeacon = destination === BEACON_CELL;
 
-    if (blocksTravel(wall, type.flying) || isBeacon) {
+    if (blocksTravel(wall, type.flying) || towerBlocks(tower) || isBeacon) {
       if (enemy.attackDelay > 0 || !state.report) return;
       enemy.attackDelay = type.interval * (enemy.elite === "frenzied" ? 0.5 : 1);
       const damageFactor = (state.difficultyMultiplier ?? 1) * (state.power === "aegis" ? 0.5 : 1);
@@ -111,6 +112,17 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
         if (!state.beacon.hp) {
           state.phase = "lost";
           state.notice = "";
+        }
+      } else if (tower) {
+        const damage = Math.max(1, Math.round((8 + state.wave * 2) * type.siege * damageFactor));
+        const hp = tower.integrity ?? towerIntegrity(tower.level);
+        const amount = Math.min(hp, damage);
+        tower.integrity = hp - amount;
+        effect("hit", x, y, 0.28, { amount, wallKind: "tower", broken: !tower.integrity });
+        if (!tower.integrity) {
+          state.report.breaches++;
+          weapons.relink();
+          updateRoutes();
         }
       } else if (wall) {
         const armor = 0.75 ** (state.relics.anvil ?? 0);

@@ -156,8 +156,9 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
       state.score += 250;
     }
     if (state.research.has("charcoal")) state.lastReward += 5;
-    for (const { kind } of state.structures.values()) {
-      state.lastReward += BUILD_ITEMS[kind].income ?? 0;
+    for (const structure of state.structures.values()) {
+      delete structure.integrity;
+      state.lastReward += BUILD_ITEMS[structure.kind].income ?? 0;
     }
     state.wood += state.lastReward;
     state.beacon.hp = Math.min(BEACON_HP, state.beacon.hp + relics.heal() + (state.research.has("sanctuary") ? 16 : 6));
