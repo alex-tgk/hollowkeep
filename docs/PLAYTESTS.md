@@ -1,5 +1,22 @@
 # Hollowkeep playtest log
 
+## Run XP and branching tech
+
+Run `npm run balance -- --tech`: fixed switchback, same build order on seeds
+0, 1, 2, 89. Invest in one branch per run without changing the fort.
+
+| Plan | Hard clears | Nightmare clears |
+| --- | ---: | ---: |
+| No tech | 4/4 | 2/4 |
+| Marksman · Flak Chaser | 4/4 | 2/4 |
+| Artificer · Cryoconductor | 4/4 | 4/4 |
+| Architect · Kill Corridors | 4/4 | 4/4 |
+
+The ground-heavy maze benefits most from ground and frost synergies. This is
+a four-seed comparison of one layout, not a ranking across all strategies.
+The browser regression covers first-dawn XP, purchase, and reload after the
+next dawn. The recipe availability windows are unchanged.
+
 ## A gentler Hard opening
 
 Hard no longer starts at 145% enemy health and damage. It starts at 115%,
