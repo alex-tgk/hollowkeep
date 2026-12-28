@@ -72,7 +72,10 @@
       priority.value = state.priority;
       routes.setAttribute("aria-pressed", state.showRoutes);
       write("forecast-heading", state.mission.title);
-      write("mission", state.mission.description);
+      const { description, guard, elite } = state.mission;
+      write("mission", description);
+      write("elite", elite ? `${elite.lane} · ${elite.label}: ${elite.info}` : "");
+      write("guard", guard ? `March Guard −${guard}% damage. Force four turns beside walls to strip it.` : "");
       elements.threats.hidden = !state.forecast.some(enemy => enemy.warning);
       updateResearch();
       if (day && (state.victory || state.choices.length)) showCouncil();
@@ -81,8 +84,8 @@
     function update() {
       write("round-value", state.wave > CAMPAIGN_LENGTH ? `${state.wave} · Endless` : `${state.wave} / ${CAMPAIGN_LENGTH}`);
       if (state.report && elements.report.open) {
-        const { beacon, tower, ember, breaches, damage } = state.report;
-        write("report-kills", `Kills: Beacon ${beacon} · Towers ${tower} · Fire ${ember}`);
+        const { beacon, tower, ember, thorns, breaches, damage } = state.report;
+        write("report-kills", `Kills: Beacon ${beacon} · Towers ${tower} · Fire ${ember} · Thorns ${thorns}`);
         write("report-losses", `Walls lost: ${breaches} · Beacon damage: ${damage}`);
       }
       for (const [mode, button] of Object.entries(buttons)) {

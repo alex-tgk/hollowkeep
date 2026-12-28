@@ -14,11 +14,17 @@
   const flight = ["wisp", "wisp", "wisp", "wisp"];
   const rally = ["prowler", "herald", "prowler", "runner", "runner"];
   const ram = ["brute", "warden", "breaker", "brute", "breaker"];
+  const elites = [
+    { kind: "swift", label: "Swift", info: "Move 35% faster." },
+    { kind: "armored", label: "Fireproof", info: "Take half damage from Ember blasts." },
+    { kind: "rime", label: "Icebound", info: "Resist 65% of frost slowing." },
+    { kind: "frenzied", label: "Frenzied", info: "Strike twice as often." }
+  ];
 
   const campaign = [
     {
       title: "First tracks",
-      description: "Cover the southeast road before the runners arrive.",
+      description: "Leave a gate open. Drag walls to bend the gold path past your towers.",
       packs: [[southeast, scouts], [southeast, heavies], [southeast, scouts]]
     },
     {
@@ -94,24 +100,50 @@
     };
   }
 
+  function planVanguard(seed, wave) {
+    let value = 0;
+    for (const char of String(seed)) value = Math.imul(value, 31) + char.charCodeAt(0);
+    value = Math.imul(value ^ Math.imul(wave, 0x9e3779b1), 0x85ebca6b);
+    function pick(items) {
+      value = (Math.imul(1664525, value) + 1013904223) >>> 0;
+      return items[Math.floor(value / 4294967296 * items.length)];
+    }
+
+    const lane = pick(SPAWNS);
+    const candidates = wave < 4 ? [scouts, rush] : [rush, breach, heavies];
+    if (wave >= 6) candidates.push(rally);
+    const packs = [];
+    for (let i = 0; i < Math.min(3, Math.floor(wave / 3)); i++) {
+      packs.push([SPAWNS.indexOf(lane), pick(candidates)]);
+    }
+    return { ...pick(elites), lane: lane.label, packs };
+  }
+
   function planWave(state) {
     const { wave } = state;
-    const { title, description, packs } = campaign[wave - 1] ?? endlessMission(wave);
-    state.mission = { title, description };
+    const mission = campaign[wave - 1] ?? endlessMission(wave);
+    // Keep the authored boss lanes intact. Rebuilding the forecast for Blood
+    // Moon must not reroll the vanguard or consume any future relic draws.
+    const elite = wave >= 3 ? planVanguard(state.seed, wave) : null;
+    const guard = Math.min(60, Math.max(0, wave - 2) * 12);
+    state.mission = { title: mission.title, description: mission.description, guard, elite };
     const enemyCounts = new Map();
     const laneCounts = new Map();
     const plan = [];
-    const spacing = Math.max(0.22, 0.72 - wave * 0.052);
-    const regroup = Math.max(0.62, 1.75 - wave * 0.09);
+    const spacing = Math.max(0.2, 0.62 - wave * 0.045);
+    const regroup = Math.max(0.58, 1.6 - wave * 0.1);
+    const vanguard = elite?.packs ?? [];
+    const packs = [...vanguard, ...mission.packs];
     // Blood Moon copies the first raider in each group of three, never the boss.
-    for (const [lane, basePack] of packs) {
+    for (const [index, [lane, basePack]] of packs.entries()) {
+      const modifier = index < vanguard.length ? elite.kind : null;
       const pack = state.bloodMoon
         ? basePack.flatMap((kind, i) => i % 3 === 0 && kind !== "warden" ? [kind, kind] : [kind])
         : basePack;
       laneCounts.set(lane, (laneCounts.get(lane) ?? 0) + pack.length);
       for (const kind of pack) {
         enemyCounts.set(kind, (enemyCounts.get(kind) ?? 0) + 1);
-        plan.push({ kind, lane, delay: spacing });
+        plan.push({ kind, lane, delay: spacing, elite: modifier });
       }
       plan.at(-1).delay = regroup;
     }

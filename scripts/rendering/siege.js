@@ -3,36 +3,25 @@
 
   const { TILE, WIDTH, ellipse, polygon, strokePath, glow, painting, paintSprite } = window.FortRendering;
 
-  function drawRoutes(ctx, routes, time) {
+  const eliteColors = { swift: '#ff984e', armored: '#ffd860', rime: '#6af1ff', frenzied: '#ff4a60' };
+
+  function drawEliteCrown(ctx, enemy, time) {
+    const color = eliteColors[enemy.elite];
+    if (!color) return;
+    const x = enemy.x * TILE;
+    const y = Math.max(11, enemy.y * TILE - 64 + Math.sin(time / 310 + enemy.id) * 2);
     ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    for (const {points, count} of routes) {
-      if (points.length < 2) continue;
-      const line = points.map(({x, y}) => [x * TILE, y * TILE]);
-      const width = Math.min(8, 3 + count * 0.45);
-      strokePath(ctx, line, '#3b1c1390', width + 4);
-      strokePath(ctx, line, '#e881467a', width);
-      for (let i = 1; i < line.length; i++) {
-        const [x, y] = line[i - 1];
-        const dx = line[i][0] - x;
-        const dy = line[i][1] - y;
-        const t = 0.5 + Math.sin(time / 360 - i * 0.8) * 0.08;
-        ctx.save();
-        ctx.translate(x + dx * t, y + dy * t);
-        ctx.rotate(Math.atan2(dy, dx));
-        const arrow = [[-4, -6], [3, 0], [-4, 6]];
-        strokePath(ctx, arrow, '#49201e', 6);
-        strokePath(ctx, arrow, '#ffdd93', 3);
-        ctx.restore();
-      }
-    }
+    ctx.translate(x, y);
+    glow(ctx, 0, 0, 27, color + 'c4');
+    polygon(ctx, [[-13,-7],[-6,-1],[0,-11],[6,-1],[13,-7],[10,6],[-10,6]], color, '#211428', 2.5);
+    strokePath(ctx, [[-9,4],[9,4]], '#ffefc9', 2);
     ctx.restore();
   }
 
   function drawSiegeAura(ctx, enemy, time) {
     const x = enemy.x * TILE;
     const y = enemy.y * TILE;
+    if (eliteColors[enemy.elite]) glow(ctx, x, y, 52, eliteColors[enemy.elite] + 'be');
     if (enemy.kind === 'herald') {
       const radius = window.FortSimulation.ENEMY_TYPES.herald.auraRadius * TILE;
       ctx.save();
@@ -101,6 +90,10 @@
   function drawBossHealth(ctx, enemy) {
     const x = Math.max(42, Math.min(WIDTH - 42, enemy.x * TILE));
     const y = Math.max(8, enemy.y * TILE - 78);
+    if (enemy.guard > 0) {
+      ctx.fillStyle = '#84dcff';
+      ctx.fillRect(x - 40, y - 7, 80 * enemy.guard / 60, 4);
+    }
     ctx.fillStyle = '#f7c27d';
     ctx.fillRect(x - 40, y - 2, 80, 10);
     ctx.fillStyle = '#290e21';
@@ -113,5 +106,5 @@
     }
   }
 
-  Object.assign(window.FortRendering, { drawRoutes, drawSiegeAura, drawSiegeEnemy, drawBossHealth });
+  Object.assign(window.FortRendering, { drawEliteCrown, drawSiegeAura, drawSiegeEnemy, drawBossHealth });
 })();

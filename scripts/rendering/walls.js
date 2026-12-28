@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { COLS, TILE, ellipse, polygon, strokePath, painting, paintSprite } = window.FortRendering;
+  const { COLS, TILE, ellipse, polygon, strokePath, glow, painting, paintSprite } = window.FortRendering;
 
   const { FORT } = window.FortSimulation;
 
@@ -151,21 +151,23 @@
     }
 
     const damaged = hp < max;
-    if (wall.kind === 'bulwark') {
-      drawBulwark(ctx, x, y, night, wallSpans(col, row, walls));
-      if (damaged) drawWallDamage(ctx, x, y, hp / max);
-      return;
-    }
     const lit = !night || Math.hypot(col - beacon.col, row - beacon.row) < 3.8;
     const spans = wallSpans(col, row, walls);
     const side = col === FORT.left || col === FORT.right;
-    if (paintPalisade(ctx, x, y, spans, night)) {
-      const corner = side && (row === FORT.top || row === FORT.bottom);
-      const pillar = corner && painting('pillar', night);
-      if (pillar) paintSprite(ctx, pillar, x, y + 13, 31, 43);
-      if (damaged) drawWallDamage(ctx, x, y, hp / max);
-      return;
+    if (wall.kind === 'bulwark') drawBulwark(ctx, x, y, night, spans);
+    else if (!paintPalisade(ctx, x, y, spans, night)) {
+      drawWoodWall(ctx, x, y, spans, night, damaged, lit);
     }
+    if (side && (row === FORT.top || row === FORT.bottom)) {
+      drawBastion(ctx, x, y, night, time);
+    } else if ((row === FORT.top || row === FORT.bottom) &&
+               (col === FORT.left + 4 || col === FORT.right - 4) && wall.kind === 'wall') {
+      drawBanner(ctx, x, y + 9, time, night);
+    }
+    if (damaged) drawWallDamage(ctx, x, y, hp / max);
+  }
+
+  function drawWoodWall(ctx, x, y, spans, night, damaged, lit) {
     const north = spans.find(([,dy]) => dy < 0);
     if (north) drawStakeLine(ctx, x, y, ...north, night, damaged, lit);
     for (const [dx, dy] of spans) {
@@ -174,10 +176,6 @@
     drawTimberStake(ctx, x, y + 1, damaged ? 26 : 32, night, lit);
     const south = spans.find(([,dy]) => dy > 0);
     if (south) drawStakeLine(ctx, x, y, ...south, night, damaged, lit);
-
-    const isBanner = row === FORT.top && side;
-    if (isBanner) drawBanner(ctx, x, y, time, night);
-    if (damaged) drawWallDamage(ctx, x, y, hp / max);
   }
 
   function drawWallDamage(ctx, x, y, health) {
@@ -189,11 +187,28 @@
     ctx.fillRect(x - 15, y - 25, 30 * health, 5);
   }
 
+  function drawBastion(ctx, x, y, night, time) {
+    const pillar = painting('pillar', night);
+    if (pillar) paintSprite(ctx, pillar, x, y + 19, 49, 67);
+    else drawBanner(ctx, x, y, time, night);
+    const sway = Math.sin(time / 123 + x) * 3;
+    ctx.save();
+    ctx.translate(x, y - (pillar ? 39 : 34));
+    if (night) glow(ctx, 0, -5, 87, '#ff9b2da1');
+    ellipse(ctx, 0, 0, 13, 5, '#45251c');
+    polygon(ctx, [[-13,-6],[13,-6],[8,1],[-8,1]], '#985534', '#311d1e', 2);
+    ellipse(ctx, 0, -6, 12, 4, '#fcb052');
+    polygon(ctx, [[-9,-5],[-8,-16],[-5,-13],[sway,-25],[5,-14],[9,-17],[8,-6]], '#ff8726');
+    glow(ctx, 0, -11, 29 + sway, '#ffca4baf');
+    polygon(ctx, [[-5,-6],[sway,-18],[5,-6],[0,-4]], '#fff6a6');
+    ctx.restore();
+  }
+
   function drawBanner(ctx, x, y, time, night) {
     const swing = Math.sin(time / 385 + x) * 1.8;
     strokePath(ctx, [[x-11,y-30],[x+11,y-30]], '#d8ac73', 2);
-    polygon(ctx, [[x-10,y-29],[x+10,y-29],[x+9+swing,y-8],[x+swing,y-12],[x-8+swing,y-8]], night ? '#713d3c' : '#9f5145', '#412922', 1);
-    polygon(ctx, [[x,y-25],[x+4,y-19],[x,y-15],[x-4,y-19]], '#d3a474');
+    polygon(ctx, [[x-10,y-29],[x+10,y-29],[x+9+swing,y-8],[x+swing,y-12],[x-8+swing,y-8]], night ? '#9a3436' : '#be4137', '#6a251d', 2);
+    polygon(ctx, [[x,y-25],[x+4,y-19],[x,y-15],[x-4,y-19]], '#ffcf6e');
   }
 
   Object.assign(window.FortRendering, { drawWall, wallSpans, paintPalisade, drawTimberStake, drawBulwark });

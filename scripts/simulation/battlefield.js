@@ -16,6 +16,10 @@
     return { col, row, x: col + 0.5, y: row + 0.5, adjacent };
   });
 
+  function besideWall(tile, walls) {
+    return CELLS[tile].adjacent.some(index => walls.get(index)?.hp > 0);
+  }
+
   function starterWalls() {
     const walls = new Map();
     const { left, right, top, bottom } = FORT;
@@ -35,49 +39,57 @@
   }
 
   function createBattlefield(state) {
+    const engineering = rules.createEngineering(state);
     let routeCosts;
 
-    const engineering = rules.createEngineering(state);
+    function computeCosts(walls) {
+      const costs = new Float64Array(CELL_COUNT).fill(Infinity);
+      costs[BEACON_CELL] = 0;
 
-    function enterCost(index) {
-      // Any simple open path is shorter than CELL_COUNT, so breach only when sealed.
-      const wall = state.walls.get(index);
-      return wall?.hp > 0 ? CELL_COUNT + BUILD_ITEMS[wall.kind].detour : 1;
+      // Reverse Dijkstra. Each cell adds a fixed toll to the cheapest adjacent
+      // route. Equal-toll cells discovered in order form a sorted FIFO, so we
+      // only need to compare three queue heads instead of searching the grid.
+      const ground = { toll: 1, cells: [BEACON_CELL], head: 0 };
+      const timber = { toll: CELL_COUNT + BUILD_ITEMS.wall.detour, cells: [], head: 0 };
+      const stone = { toll: CELL_COUNT + BUILD_ITEMS.bulwark.detour, cells: [], head: 0 };
+      const queues = [ground, timber, stone];
+      while (true) {
+        let cheapest = null;
+        let cost = Infinity;
+        for (const queue of queues) {
+          if (queue.head >= queue.cells.length) continue;
+          const distance = costs[queue.cells[queue.head]];
+          if (distance < cost) {
+            cheapest = queue;
+            cost = distance;
+          }
+        }
+        if (!cheapest) break;
+        const current = cheapest.cells[cheapest.head++];
+        for (const next of CELLS[current].adjacent) {
+          if (costs[next] !== Infinity || state.terrain?.has(next)) continue;
+          // Crossing one intact wall outweighs every possible open route.
+          const wall = walls.get(next);
+          let queue = ground;
+          if (wall?.hp > 0) queue = wall.kind === "bulwark" ? stone : timber;
+          costs[next] = cost + queue.toll;
+          queue.cells.push(next);
+        }
+      }
+      return costs;
     }
 
     function updateRoutes() {
-      const distances = Array(CELL_COUNT).fill(Infinity);
-      const visited = Array(CELL_COUNT).fill(false);
-      distances[BEACON_CELL] = 0;
-
-      // Search outwards from the beacon; each edge costs what it takes to
-      // enter the closer cell when travelling in the opposite direction.
-      for (let i = 0; i < CELL_COUNT; i++) {
-        let closest = -1;
-        let distance = Infinity;
-        for (let candidate = 0; candidate < CELL_COUNT; candidate++) {
-          if (!visited[candidate] && distances[candidate] < distance) {
-            closest = candidate;
-            distance = distances[candidate];
-          }
-        }
-        if (closest < 0) break;
-        visited[closest] = true;
-        const stepCost = distance + enterCost(closest);
-        for (const neighbor of CELLS[closest].adjacent) {
-          if (stepCost < distances[neighbor]) distances[neighbor] = stepCost;
-        }
-      }
-      routeCosts = distances;
+      routeCosts = computeCosts(state.walls);
     }
 
-    function nextCell(index, type) {
+    function nextCell(index, type, costs = routeCosts) {
       let nearest = null;
       let cost = Infinity;
       for (const neighbor of CELLS[index].adjacent) {
         const { col, row } = CELLS[neighbor];
         const score = type.flying ? Math.abs(col - BEACON.col) + Math.abs(row - BEACON.row) :
-          routeCosts[neighbor] + enterCost(neighbor);
+          costs[neighbor];
         if (score < cost) {
           nearest = neighbor;
           cost = score;
@@ -86,23 +98,35 @@
       return nearest;
     }
 
-    function projectRoutes() {
-      updateRoutes();
-      return state.approaches.map(({ col, row, count }) => {
+    function projectRoutes(walls = state.walls) {
+      // Keep speculative routes (for drag previews) separate from combat.
+      const costs = computeCosts(walls);
+      if (walls === state.walls) routeCosts = costs;
+      return state.approaches.map(({ col, row, label, count }) => {
         const points = [];
+        const bends = [];
+        let direction = null;
+        let breaches = 0;
         let index = indexOf(col, row);
-        while (true) {
+        while (index !== null) {
           const { x, y } = CELLS[index];
           points.push({ x, y });
           if (index === BEACON_CELL) break;
-          index = nextCell(index, rules.ENEMY_TYPES.prowler);
+          if (walls.get(index)?.hp > 0) breaches++;
+          const next = nextCell(index, rules.ENEMY_TYPES.prowler, costs);
+          const heading = next - index;
+          if (direction !== null && heading !== direction && besideWall(index, walls)) {
+            bends.push({ x, y });
+          }
+          direction = heading;
+          index = next;
         }
-        return { points, count };
+        return { points, count, label, bends, breaches, distance: points.length - 1 };
       });
     }
 
     return { ...engineering, updateRoutes, nextCell, projectRoutes };
   }
 
-  Object.assign(rules, { indexOf, inBounds, BEACON_CELL, CELLS, starterWalls, createBattlefield });
+  Object.assign(rules, { indexOf, inBounds, BEACON_CELL, CELLS, besideWall, starterWalls, createBattlefield });
 })();

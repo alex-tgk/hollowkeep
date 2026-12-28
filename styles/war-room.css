@@ -1,0 +1,55 @@
+body, body:not([data-phase="day"]) {
+  --trim: #aa8450;
+  --edge: #455065;
+  --panel: #182132;
+  --inset: #0e1624;
+  --muted: #bcc9dc;
+  --ink: #fff4df;
+  --gold: #ffd288;
+  background: #080f1c;
+}
+body::before, body:not([data-phase="day"])::before {
+  background: url("../art/game/keep.jpg") center / cover;
+  filter: blur(10px) brightness(.25) saturate(.8);
+}
+.game-shell {
+  border: 1px solid var(--trim);
+  border-radius: 5px;
+  box-shadow: 0 0 0 4px #080e1c, 0 12px 45px #000b;
+}
+.hud, .command-panel {
+  background: linear-gradient(105deg, #51689126, transparent 50%), linear-gradient(#172336, #0e1728);
+  border-width: 1px;
+}
+#difficulty {
+  color: var(--gold);
+  text-transform: uppercase;
+  font-size: .73rem;
+  letter-spacing: .12em;
+}
+#route-meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: #0b1321;
+  border-block: 1px solid #a17d43;
+  color: var(--muted);
+  font-size: .82rem;
+  padding: 6px 4px;
+  font-variant-numeric: tabular-nums;
+}
+#route-meter span { color: var(--ink); }
+#route-meter .danger, #elite { color: #ff9983; }
+#route-meter .gain { color: #98ebbd; }
+#guard { color: #ffdb9a; }
+#elite:not(:empty), #guard:not(:empty) { margin: 4px 0; }
+#scout-intel, #tactics { background: var(--inset); }
+#tactics { border-width: 1px; }
+#battlefield { background: #202e29; }
+@media (max-width: 650px) {
+  #route-meter { font-size: .72rem; gap: 4px; }
+  #route-meter span { text-align: center; flex: 1; }
+  #run-bar { flex-wrap: wrap; }
+}

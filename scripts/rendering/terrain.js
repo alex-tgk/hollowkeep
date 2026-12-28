@@ -3,8 +3,6 @@
 
   const { COLS, ROWS, TILE, WIDTH, HEIGHT, ellipse, polygon, strokePath, glow, painting, paintSprite } = window.FortRendering;
 
-  const terrain = new Map();
-
   const palettes = {
     day: {
       grass: '#525c31', field: '#82834a', grassDark: '#29331f', moss: '#b1aa60',
@@ -98,6 +96,7 @@
     // The fallback landscape uses the original painting's coordinate space.
     const width = 960;
     const height = 660;
+    ctx.save();
     ctx.scale(WIDTH / width, HEIGHT / height);
     const rand = seededRandom(728641);
     ctx.fillStyle = colors.grass;
@@ -162,17 +161,7 @@
     shade.addColorStop(1, '#0f151aaa');
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, width, height);
-  }
-
-  function getTerrain(night) {
-    if (!terrain.has(night)) {
-      const layer = document.createElement('canvas');
-      layer.width = WIDTH;
-      layer.height = HEIGHT;
-      drawTerrain(layer.getContext('2d'), night ? palettes.night : palettes.day);
-      terrain.set(night, layer);
-    }
-    return terrain.get(night);
+    ctx.restore();
   }
 
   function drawGrid(ctx, colors, night, painted) {
@@ -187,7 +176,7 @@
     }
     ctx.globalAlpha = night ? 0.09 : painted ? 0.14 : 0.18;
     ctx.strokeStyle = colors.grid;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.65;
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
@@ -213,5 +202,5 @@
     ctx.restore();
   }
 
-  Object.assign(window.FortRendering, { palettes, getTerrain, drawGrid, drawMists, drawRock });
+  Object.assign(window.FortRendering, { palettes, drawTerrain, drawGrid, drawMists, drawRock, drawPine, seededRandom });
 })();

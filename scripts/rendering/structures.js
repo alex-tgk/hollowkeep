@@ -26,11 +26,38 @@
     }
   }
 
+  function drawSeal(ctx, x, y, night, time) {
+    ctx.save();
+    ctx.translate(x, y + 9);
+    ctx.scale(1, .7);
+    ctx.rotate(time / 19000);
+    for (const radius of [49, 62]) {
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = night ? '#ffd671a5' : '#5c4127a6';
+      ctx.stroke();
+      ctx.setLineDash([23, 4, 2, 4]);
+    }
+    ctx.setLineDash([]);
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      const point = i % 2 ? 77 : 69;
+      polygon(ctx, [[-5,56],[0,point],[5,56],[0,48]], '#ffde87', '#79522a', 2);
+    }
+    ctx.restore();
+    const beam = ctx.createLinearGradient(x, y - 175, x, y - 34);
+    beam.addColorStop(0, '#ffe49700');
+    beam.addColorStop(1, night ? '#ffd5719e' : '#ffe99875');
+    polygon(ctx, [[x-27,y-175],[x+27,y-175],[x+4,y-34],[x-4,y-34]], beam);
+  }
+
   function drawBeacon(ctx, beacon, time, night) {
     const x = (beacon.col + 0.5) * TILE;
     const y = (beacon.row + 0.5) * TILE;
     const fire = beacon.hp > 0;
     if (fire) {
+      drawSeal(ctx, x, y, night, time);
       const flicker = Math.sin(time / 230) * 0.045 + Math.sin(time / 415) * 0.03;
       glow(ctx, x, y, (night ? 197 : 92) * (1 + flicker), night ? '#ffb95996' : '#ffd17462');
     }
@@ -38,11 +65,11 @@
     const artwork = painting('beacon', !fire);
     if (artwork) {
       if (fire) glow(ctx, x, y - 24, 53, '#ffc25577');
-      paintSprite(ctx, artwork, x, y + 25, 96, 92);
+      paintSprite(ctx, artwork, x, y + 29, 110, 110);
       if (fire && night) {
         glow(ctx, x, y - 23, 33 + Math.sin(time / 180) * 4, '#ffcb6399');
       }
-      if (fire) drawEmbers(ctx, x, y - 33, time);
+      if (fire) drawEmbers(ctx, x, y - 48, time);
       return;
     }
 
@@ -65,10 +92,10 @@
   }
 
   function drawEmbers(ctx, x, y, time) {
-    for (let i = 0; i < 7; i++) {
-      const rise = (time * (0.026 + i * 0.002) + i * 9) % 42;
+    for (let i = 0; i < 12; i++) {
+      const rise = (time * (0.026 + i * 0.002) + i * 9) % 80;
       const drift = Math.sin(i * 7 + time / 360) * (2 + rise * 0.26);
-      ctx.globalAlpha = (1 - rise / 42) * 0.9;
+      ctx.globalAlpha = (1 - rise / 80) * 0.9;
       ellipse(ctx, x + drift, y - rise, i % 3 ? 0.9 : 1.6, 1.7, '#ffd589');
     }
     ctx.globalAlpha = 1;

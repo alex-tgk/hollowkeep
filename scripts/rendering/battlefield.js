@@ -1,25 +1,13 @@
 (() => {
   'use strict';
 
-  const { COLS, ROWS, TILE, WIDTH, HEIGHT, polygon, glow,
-    palettes, paintTerrain, getTerrain, drawGrid, drawMists, drawAtmosphere, sceneryTime,
+  const { TILE, WIDTH, HEIGHT,
+    palettes, drawGeography, drawGrid, drawMists, drawAtmosphere, sceneryTime,
     wallSpans, paintPalisade, drawTimberStake, drawBulwark, drawWall,
     decorations, drawDecoration, drawBeacon, drawStructure, drawEnemy, drawEffects,
-    drawRoutes, drawSiegeAura, drawBossHealth } = window.FortRendering;
+    drawRoutes, drawApproaches, drawBreachWarnings, drawEliteCrown, drawSiegeAura, drawBossHealth } = window.FortRendering;
 
-  function drawApproaches(ctx, approaches) {
-    for (const {col, row, count} of approaches) {
-      const x = (col + 0.5) * TILE;
-      const y = (row + 0.5) * TILE;
-      glow(ctx, x, y, 34, '#e58a5360');
-      polygon(ctx, [[x,y-18],[x+18,y],[x,y+18],[x-18,y]], '#33262ae8', '#e69b62', 1.5);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = 'bold 14px system-ui, sans-serif';
-      ctx.fillStyle = '#ffe0b2';
-      ctx.fillText(count, x, y + 0.5);
-    }
-  }
+  const wholeMap = { x: 0, y: 0, width: WIDTH, height: HEIGHT };
 
   function drawHover(ctx, hover, state, time) {
     const {col, row, kind, action, valid} = hover;
@@ -73,19 +61,26 @@
     }
   }
 
-  function draw(target, state, hover, time = 0) {
+  function draw(target, state, hover, time = 0, camera = wholeMap) {
     const ctx = typeof target.getContext === 'function' ? target.getContext('2d') : target;
     const night = state.phase !== 'day';
     time = sceneryTime(time);
     ctx.save();
-    ctx.setTransform(ctx.canvas.width / WIDTH, 0, 0, ctx.canvas.height / HEIGHT, 0, 0);
-    const painted = paintTerrain(ctx, night);
-    if (!painted) ctx.drawImage(getTerrain(night), 0, 0);
+    const sx = ctx.canvas.width / camera.width;
+    const sy = ctx.canvas.height / camera.height;
+    ctx.setTransform(sx, 0, 0, sy, -camera.x * sx, -camera.y * sy);
+    const painted = drawGeography(ctx, state.terrain, night, time, camera);
     if (night) drawMists(ctx, time);
     drawAtmosphere(ctx, state, time);
     drawGrid(ctx, night ? palettes.night : palettes.day, night, painted);
     const {beacon, walls, enemies, structures, approaches} = state;
-    if (!night && state.showRoutes) drawRoutes(ctx, state.routes, time);
+    const routes = hover?.routes ?? state.routes;
+    const showRoutes = !night && state.showRoutes;
+    if (showRoutes) drawRoutes(ctx, routes, time, state.mission.guard);
+    drawApproaches(ctx, approaches, time, night, sx);
+    const visible = ({ col, row }) =>
+      (col + 2) * TILE > camera.x && (col - 1) * TILE < camera.x + camera.width &&
+      (row + 2) * TILE > camera.y && (row - 1) * TILE < camera.y + camera.height;
     for (const enemy of enemies) drawSiegeAura(ctx, enemy, time);
     const items = [
       {y: beacon.row + 0.5, render: () => drawBeacon(ctx, beacon, time, night)},
@@ -93,11 +88,11 @@
         y: item.row + 0.85,
         render: () => drawDecoration(ctx, item, walls, structures, night, hover, time),
       })),
-      ...Array.from(walls.values(), (wall) => ({
+      ...Array.from(walls.values()).filter(visible).map((wall) => ({
         y: wall.row + 0.55,
         render: () => drawWall(ctx, wall, walls, night, beacon, time),
       })),
-      ...Array.from(structures?.values() ?? [], (structure) => ({
+      ...Array.from(structures?.values() ?? []).filter(visible).map((structure) => ({
         y: structure.row + (structure.kind === 'frost' ? 0.02 : 0.6),
         render: () => drawStructure(ctx, structure, night, time),
       })),
@@ -108,8 +103,8 @@
     drawEffects(ctx, state.effects);
     for (const enemy of enemies) {
       if (enemy.kind === 'warden') drawBossHealth(ctx, enemy);
+      else if (enemy.elite) drawEliteCrown(ctx, enemy, time);
     }
-    if (!night && approaches) drawApproaches(ctx, approaches);
     if (hover && !night) {
       if (hover.tiles) {
         for (const tile of hover.tiles) drawHover(ctx, tile, hover, time);
@@ -117,17 +112,9 @@
         drawHover(ctx, hover, state, time);
       }
     }
+    if (showRoutes) drawBreachWarnings(ctx, routes, hover?.walls ?? walls, time);
     ctx.restore();
   }
 
-  function point(canvas, clientX, clientY) {
-    const bounds = canvas.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return null;
-    const x = (clientX - bounds.left) / bounds.width * COLS;
-    const y = (clientY - bounds.top) / bounds.height * ROWS;
-    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return null;
-    return {x, y, col: Math.floor(x), row: Math.floor(y)};
-  }
-
-  window.FortMap = {draw, point};
+  window.FortMap = { draw };
 })();

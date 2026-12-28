@@ -1,0 +1,98 @@
+#overview-dock { display: none; }
+
+/* Match the camera height on all desktop layouts. Extra horizontal space
+   reveals the flanks rather than pulling the camera away from the keep. */
+@media (min-width: 841px) {
+  .game-shell {
+    --map-height: max(498px, 100svh - 265px);
+    --sidebar: clamp(277px, 19vw, 366px);
+    max-width: calc(var(--map-height) * 3.05 + var(--sidebar));
+  }
+  .play-layout { grid-template-columns: minmax(0, 1fr) var(--sidebar); }
+  .board-column { min-width: 0; }
+  #map-viewport {
+    max-height: var(--map-height);
+    width: 100%;
+    background:
+      linear-gradient(90deg, #0a1222aa, #0c1427b3),
+      url("../art/game/keep.jpg") 70% center / cover;
+  }
+  #battlefield { box-shadow: 0 0 0 1px #bc9454, 0 0 42px #050914; }
+  #route-meter, #run-bar, #tactics, .board-footer, .hud {
+    padding-inline: clamp(12px, 1.5vw, 42px);
+  }
+}
+@media (min-width: 1550px) {
+  .command-panel { padding: 14px; gap: 10px; }
+  .tool-icon { width: 52px; }
+  .tool-copy strong, #scout-intel, #workshop button, #phase-copy, #guard, #elite, #report,
+  #tool-info, #power-info, #mission, #run-bar, #route-meter, .board-footer { font-size: .92rem; }
+  #tactics, #run-bar, .hud { justify-content: center; column-gap: clamp(18px, 3vw, 90px); }
+  .hud h1, #relic-bag, #power-modes { margin-right: auto; }
+  #restart, #score, #tactics label { margin-left: auto; }
+  .game-shell { --map-height: max(550px, 100svh - 278px); }
+}
+@media (min-aspect-ratio: 16/9) {
+  .horizon {
+    background:
+      linear-gradient(90deg, #060d1d 0%, #060d1d 23%, transparent 64%),
+      linear-gradient(0deg, #04091670, transparent 45%),
+      url("../art/game/keep.jpg") right center / auto 100% no-repeat;
+    padding-left: max(6vw, (100vw - 155vh) / 2);
+  }
+}
+@media (min-aspect-ratio: 21/9) {
+  .horizon {
+    background:
+      linear-gradient(90deg, #060d1d 0% calc(100% - 177.8vh), transparent calc(100% - 100vh)),
+      url("../art/game/keep.jpg") right center / auto 100% no-repeat,
+      #060d1d;
+    padding-left: max(7vw, calc(50% - 69vh));
+  }
+}
+
+/* On super-ultrawides, put the overview and orders beside the map.
+   The full height stays available for the field without hiding any tiles. */
+@media (min-width: 1700px) and (min-aspect-ratio: 5/2) and (min-height: 760px) {
+  .game-shell {
+    --map-height: calc(100svh - 76px);
+    --sidebar: clamp(325px, 12vw, 465px);
+    max-width: calc(var(--map-height) * 3.12 + var(--sidebar) * 2);
+  }
+  .board-column {
+    display: grid;
+    grid-template-columns: var(--sidebar) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr auto;
+    align-self: start;
+  }
+  .board-frame { grid-area: 1 / 2 / 6 / 3; }
+  #overview-dock {
+    display: grid;
+    justify-items: center;
+    gap: 1em;
+    padding: 20px;
+    color: var(--gold);
+  }
+  #overview-dock #minimap {
+    position: static;
+    width: 100%;
+    aspect-ratio: 1.4;
+  }
+  #run-bar, #route-meter, #tactics, .board-footer {
+    padding: 14px;
+    gap: 10px;
+    justify-content: center;
+  }
+  #route-meter, #run-bar { flex-direction: column; }
+  #tactics { align-content: start; text-align: center; }
+  #relic-bag, #power-modes, #score, #tactics label { margin: 0; }
+  #tactics label { flex-basis: 100%; }
+  .board-footer { text-align: center; }
+  #overview-dock h3 { font-size: 1.2rem; }
+  @media (max-height: 900px) {
+    #overview-dock { padding: 12px; }
+    #overview-dock h3 { display: none; }
+    #overview-dock #minimap { max-width: 220px; }
+    #run-bar, #route-meter, #tactics, .board-footer { padding: 7px; gap: 6px; }
+  }
+}

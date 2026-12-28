@@ -9,6 +9,8 @@
   const paintings = new Map(Object.entries({
     clearing: 'clearing.jpg',
     clearingNight: 'clearing-night.jpg',
+    forest: 'forest.png',
+    rock: 'rock.png',
     horizontal: 'palisade-horizontal.png',
     vertical: 'palisade-vertical.png',
     beacon: 'beacon.png',
@@ -95,15 +97,6 @@
     return asset.night;
   }
 
-  function paintTerrain(ctx, night) {
-    const asset = night
-      ? painting('clearingNight') || painting('clearing', true)
-      : painting('clearing');
-    if (!asset) return false;
-    ctx.drawImage(asset, 0, 0, WIDTH, HEIGHT);
-    return true;
-  }
-
   function paintSprite(ctx, asset, x, bottom, maxWidth, maxHeight, flipped = false) {
     const width = asset.naturalWidth ?? asset.width;
     const height = asset.naturalHeight ?? asset.height;
@@ -120,5 +113,5 @@
     ctx.restore();
   }
 
-  window.FortRendering = { COLS, ROWS, TILE, WIDTH, HEIGHT, ellipse, polygon, strokePath, glow, painting, paintTerrain, paintSprite };
+  window.FortRendering = { COLS, ROWS, TILE, WIDTH, HEIGHT, ellipse, polygon, strokePath, glow, painting, paintSprite };
 })();

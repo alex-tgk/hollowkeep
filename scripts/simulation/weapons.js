@@ -26,10 +26,24 @@
       return target;
     }
 
+    function mazeMultiplier(target) {
+      if (ENEMY_TYPES[target.kind].flying) return 1;
+      const { trail, gauntlet } = state.relics;
+      let multiplier = 1 - target.guard / 100;
+      if (trail) multiplier *= 1 + Math.min(12, Math.floor(target.steps / 6)) * 0.05 * trail;
+      if (gauntlet) {
+        const walls = CELLS[target.tile].adjacent.filter(index => state.walls.get(index)?.hp > 0);
+        if (walls.length >= 2) multiplier *= 1 + 0.4 * gauntlet;
+      }
+      return multiplier;
+    }
+
     function strike(target, damage, weapon, source = weapon) {
       if (target.hp <= 0) return;
       const relics = state.relics;
-      if (source !== "shatter") {
+      if (source !== "shatter" && source !== "thorn") {
+        damage *= mazeMultiplier(target);
+        if (target.elite === "armored" && weapon === "ember") damage *= 0.5;
         if (target.hasted || ENEMY_TYPES[target.kind].flying) damage *= 1 + (relics.talon ?? 0) * 0.35;
         if (target.kind === "warden" || target.kind === "brute") damage *= 1 + (relics.crown ?? 0) * 0.35;
       }
@@ -147,12 +161,16 @@
       }
     }
 
+    function thorn(enemy) {
+      strike(enemy, 3 * state.relics.thorn, "thorns", "thorn");
+    }
+
     function reset() {
       nextBolt = 0;
       boltsFired = 0;
       for (const structure of state.structures.values()) structure.cooldown = 0;
     }
-    return { fire, reset };
+    return { fire, reset, thorn };
   }
 
   window.FortSimulation.createWeapons = createWeapons;

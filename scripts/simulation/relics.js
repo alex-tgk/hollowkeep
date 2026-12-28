@@ -2,6 +2,22 @@
   "use strict";
 
   const RELICS = {
+    thorn: {
+      label: "Briar Wire", icon: "thorn", type: "Maze",
+      info: "Every two tiles walked beside your walls deal 3 damage to ground enemies, ignoring armor."
+    },
+    turnstile: {
+      label: "Switchback", icon: "turnstile", type: "Maze",
+      info: "Each bend beside a wall stalls ground enemies for 0.35 seconds."
+    },
+    trail: {
+      label: "Pilgrim’s Toll", icon: "trail", type: "Maze",
+      info: "Ground enemies take 5% more weapon damage every 6 tiles traveled, up to 60%."
+    },
+    gauntlet: {
+      label: "Crossfire", icon: "gauntlet", type: "Maze",
+      info: "Weapons deal 40% more damage to ground foes next to two or more wall tiles."
+    },
     storm: {
       label: "Stormglass", icon: "storm", type: "Offense",
       info: "Each bolt arcs to a second nearby enemy for 25% of its power."

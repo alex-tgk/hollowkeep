@@ -1,16 +1,16 @@
 (() => {
   "use strict";
 
-  const COLS = 28;
-  const ROWS = 20;
+  const COLS = 56;
+  const ROWS = 40;
   const WALL_HP = 60;
   const BEACON_HP = 100;
-  const WALL_COST = 3;
-  const REPAIR_COST = 2;
+  const WALL_COST = 1;
+  const REPAIR_COST = 1;
   const STEP_SECONDS = 1 / 60;
   const BUILD_ITEMS = {
     wall: { label: "Palisade", cost: WALL_COST, repairCost: REPAIR_COST, description: "Build a palisade or repair a wall", hp: WALL_HP, detour: 3.2 },
-    bulwark: { label: "Bulwark", cost: 6, repairCost: 3, description: "Build a stone wall or replace a wooden fence", hp: 145, detour: 5.2 },
+    bulwark: { label: "Bulwark", cost: 4, repairCost: 2, description: "Build a stone wall or replace a wooden fence", hp: 145, detour: 5.2 },
     frost: { label: "Frost Ward", cost: 5, description: "Slows nearby ground enemies", range: 1.55 },
     tower: { label: "Bolt Tower", cost: 8, description: "Long-range fire; place towers 4 tiles apart", spacing: 4, range: 4, damage: 15, interval: 0.69 },
     ember: { label: "Ember Brazier", cost: 9, description: "Short-range damage to groups", range: 2.7, radius: 1.22, damage: 14, interval: 1.12 },
@@ -31,12 +31,12 @@
       boltMultiplier: 0.5, warning: "Wardens halve bolt damage unless you research Siege tips."
     }
   };
-  const FORT = { left: 7, right: 19, top: 4, bottom: 14 };
-  const BEACON = { col: 13, row: 9 };
+  const FORT = { left: 19, right: 35, top: 13, bottom: 25 };
+  const BEACON = { col: 27, row: 19 };
   const SPAWNS = [
-    { col: COLS - 1, row: ROWS - 3, label: "Southeast" },
-    { col: COLS - 3, row: 0, label: "Northeast" },
-    { col: 0, row: 12, label: "West" }
+    { col: COLS - 1, row: ROWS - 6, label: "Southeast" },
+    { col: COLS - 6, row: 0, label: "Northeast" },
+    { col: 0, row: 24, label: "West" }
   ];
 
   window.FortSimulation = {

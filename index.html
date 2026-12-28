@@ -6,37 +6,46 @@
   <meta name="theme-color" content="#141713">
   <title>Hollowkeep</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2320241b'/%3E%3Cpath d='m11 8 10 0-1 5 2 10-2 2h-8l-2-2 2-10zM12 13h8m-4 2 2 5-2 2-2-2z' fill='none' stroke='%23eec478' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles/layout.css">
-  <link rel="stylesheet" href="styles/controls.css">
-  <link rel="stylesheet" href="styles/strategy.css">
-  <link rel="stylesheet" href="styles/relics.css">
-  <script defer src="scripts/simulation/rules.js"></script>
-  <script defer src="scripts/simulation/engineering.js"></script>
-  <script defer src="scripts/simulation/waves.js"></script>
-  <script defer src="scripts/simulation/strategy.js"></script>
-  <script defer src="scripts/simulation/battlefield.js"></script>
-  <script defer src="scripts/simulation/relics.js"></script>
-  <script defer src="scripts/simulation/weapons.js"></script>
-  <script defer src="scripts/simulation/combat.js"></script>
-  <script defer src="scripts/simulation/game.js"></script>
-  <script defer src="scripts/rendering/canvas-art.js"></script>
-  <script defer src="scripts/rendering/terrain.js"></script>
-  <script defer src="scripts/rendering/atmosphere.js"></script>
-  <script defer src="scripts/rendering/walls.js"></script>
-  <script defer src="scripts/rendering/structures.js"></script>
-  <script defer src="scripts/rendering/particles.js"></script>
-  <script defer src="scripts/rendering/combat-effects.js"></script>
-  <script defer src="scripts/rendering/siege.js"></script>
-  <script defer src="scripts/rendering/battlefield.js"></script>
-  <script defer src="scripts/ui/tool-art.js"></script>
-  <script defer src="scripts/ui/wall-drag.js"></script>
-  <script defer src="scripts/ui/construction.js"></script>
-  <script defer src="scripts/ui/strategy.js"></script>
-  <script defer src="scripts/ui/viewport.js"></script>
-  <script defer src="scripts/ui/relic-art.js"></script>
-  <script defer src="scripts/ui/collection.js"></script>
-  <script defer src="scripts/ui/expedition.js"></script>
-  <script defer src="scripts/ui/game.js"></script>
+  <link rel="stylesheet" href="styles/layout.css?v=maze-1">
+  <link rel="stylesheet" href="styles/controls.css?v=maze-1">
+  <link rel="stylesheet" href="styles/strategy.css?v=maze-1">
+  <link rel="stylesheet" href="styles/relics.css?v=maze-1">
+  <link rel="stylesheet" href="styles/viewport.css?v=maze-1">
+  <link rel="stylesheet" href="styles/launcher.css?v=maze-1">
+  <link rel="stylesheet" href="styles/war-room.css?v=maze-1">
+  <link rel="stylesheet" href="styles/widescreen.css?v=maze-1">
+  <script defer src="scripts/simulation/rules.js?v=maze-1"></script>
+  <script defer src="scripts/simulation/geography.js?v=maze-1"></script>
+  <script defer src="scripts/simulation/engineering.js?v=maze-1"></script>
+  <script defer src="scripts/simulation/waves.js?v=maze-1"></script>
+  <script defer src="scripts/simulation/strategy.js?v=maze-1"></script>
+  <script defer src="scripts/simulation/battlefield.js?v=maze-1"></script>
+  <script defer src="scripts/simulation/relics.js?v=maze-1"></script>
+  <script defer src="scripts/simulation/weapons.js?v=maze-1"></script>
+  <script defer src="scripts/simulation/combat.js?v=maze-1"></script>
+  <script defer src="scripts/simulation/game.js?v=maze-1"></script>
+  <script defer src="scripts/rendering/canvas-art.js?v=maze-1"></script>
+  <script defer src="scripts/rendering/terrain.js?v=maze-1"></script>
+  <script defer src="scripts/rendering/geography.js?v=maze-1"></script>
+  <script defer src="scripts/rendering/atmosphere.js?v=maze-1"></script>
+  <script defer src="scripts/rendering/walls.js?v=maze-1"></script>
+  <script defer src="scripts/rendering/structures.js?v=maze-1"></script>
+  <script defer src="scripts/rendering/particles.js?v=maze-1"></script>
+  <script defer src="scripts/rendering/combat-effects.js?v=maze-1"></script>
+  <script defer src="scripts/rendering/siege.js?v=maze-1"></script>
+  <script defer src="scripts/rendering/roads.js?v=maze-1"></script>
+  <script defer src="scripts/rendering/battlefield.js?v=maze-1"></script>
+  <script defer src="scripts/ui/tool-art.js?v=maze-1"></script>
+  <script defer src="scripts/ui/minimap.js?v=maze-1"></script>
+  <script defer src="scripts/ui/viewport.js?v=maze-1"></script>
+  <script defer src="scripts/ui/wall-drag.js?v=maze-1"></script>
+  <script defer src="scripts/ui/construction.js?v=maze-1"></script>
+  <script defer src="scripts/ui/strategy.js?v=maze-1"></script>
+  <script defer src="scripts/ui/relic-art.js?v=maze-1"></script>
+  <script defer src="scripts/ui/collection.js?v=maze-1"></script>
+  <script defer src="scripts/ui/expedition.js?v=maze-1"></script>
+  <script defer src="scripts/ui/launcher.js?v=maze-1"></script>
+  <script defer src="scripts/ui/game.js?v=maze-1"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -49,11 +58,36 @@
   </svg>
 
   <main class="game-shell">
+    <dialog id="launcher" aria-labelledby="game-title">
+      <div class="horizon">
+        <div class="cover">
+          <div class="crest" aria-hidden="true">
+            <svg viewBox="0 0 120 88">
+              <path d="M60 3 66 30 90 37 66 43 60 72 54 43 30 37 54 30Z" fill="currentColor"/>
+              <path d="M60 16V58L55 37Z" fill="#9a571b" stroke="none"/>
+              <path d="M48 17a22 22 0 0 0-10 11m34-11a22 22 0 0 1 10 11M24 37H4m92 0h20M34 50q4 14 18 18m16 0q14-4 18-18M60 80v2"/>
+            </svg>
+          </div>
+          <h2 id="game-title">Hollowkeep</h2>
+          <p class="premise">Build a maze. Guard the beacon.<br>Survive ten nights.</p>
+          <fieldset>
+            <legend>Difficulty</legend>
+            <div id="difficulties"></div>
+            <p id="difficulty-info" aria-live="polite"></p>
+          </fieldset>
+          <div class="campaign-actions">
+            <button id="start-run" class="primary-button" type="button">Start run <svg aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+            <button id="start-daily" type="button" title="A shared map and relic draft, refreshed at midnight UTC">Daily challenge</button>
+          </div>
+          <button id="resume-run" type="button" hidden>Return to fort (Esc)</button>
+        </div>
+      </div>
+    </dialog>
     <header class="hud">
       <h1><svg aria-hidden="true"><use href="#icon-lantern"/></svg> Hollowkeep</h1>
       <div class="resource">
         <img src="art/game/timber-pile.png" alt="">
-        <span>Timber <strong id="timber-value">24</strong></span>
+        <span>Timber <strong id="timber-value">36</strong></span>
       </div>
       <div class="resource">
         <img src="art/game/beacon.png" alt="">
@@ -84,10 +118,13 @@
             </div>
           </div>
         </div>
+        <div id="overview-dock"><h3>Battlefield</h3></div>
+        <div id="route-meter" aria-label="Ground routes in tiles"></div>
         <div id="run-bar">
           <button id="relic-bag" type="button" aria-keyshortcuts="l">
             <span id="bag-label">Relics (l)</span><span id="relic-strip"></span>
           </button>
+          <span id="difficulty"></span>
           <span id="score"></span>
         </div>
         <section id="tactics" aria-label="Battle orders">
@@ -105,7 +142,7 @@
           <p id="power-info"></p>
         </section>
         <div class="board-footer">
-          <span id="board-help">Drag to build walls, or use arrows and <kbd>Enter</kbd>.</span>
+          <span id="board-help">Drag walls or use arrows + <kbd>Enter</kbd>. Zoom, then Shift-drag to pan.</span>
           <span id="game-notice" role="status"></span>
         </div>
       </div>
@@ -133,6 +170,8 @@
           <h3 id="forecast-heading">Next wave</h3>
           <p id="weather"></p>
           <p id="mission"></p>
+          <p id="elite"></p>
+          <p id="guard"></p>
           <p id="enemy-forecast"></p>
           <p id="lane-forecast"></p>
           <details id="threats"><summary>Enemy abilities</summary><p id="enemy-warnings"></p></details>
@@ -156,7 +195,6 @@
       <div id="collection" hidden></div>
       <div class="vault-actions">
         <button id="reroll" type="button">Reroll once (r)</button>
-        <button id="daily" type="button">Daily challenge</button>
         <button id="collection-toggle" type="button">Collection</button>
         <button id="vault-back" type="button">View fort</button>
       </div>

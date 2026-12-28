@@ -4,7 +4,7 @@
   const { TILE, ellipse, polygon, strokePath, glow, painting, paintSprite } = window.FortRendering;
   const colors = {
     beacon: '#ffcf6e', tower: '#79ffe7', ember: '#ff9353',
-    lightning: '#bfacff', shatter: '#8de6ff', hit: '#ff8875'
+    lightning: '#bfacff', shatter: '#8de6ff', hit: '#ff8875', thorn: '#b3fa69'
   };
 
   function ring(ctx, x, y, radius, color, width) {

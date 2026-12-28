@@ -12,12 +12,12 @@
 
   function createExpedition(game, elements, write, restart, refreshForecast) {
     const { state } = game;
-    const { vault, reroll, daily } = elements;
+    const { vault, reroll } = elements;
     const blood = elements["blood-moon"];
     let dailyDate = "";
 
     function updateScore() {
-      const key = dailyDate ? "hollowkeep.daily." + dailyDate : "hollowkeep.best";
+      const key = `hollowkeep.${state.difficulty}.${dailyDate || "best"}`;
       let best = state.score;
       try {
         const saved = Number(localStorage.getItem(key)) || 0;
@@ -83,7 +83,6 @@
         : "Effects are shown per rank. Relics last until your fort falls.");
       elements["relic-cards"].replaceChildren(...ids.map((id, i) => card(id, i, draft)));
       reroll.hidden = !draft || !state.rerolls;
-      daily.hidden = !!dailyDate || state.wave !== 1 || !draft || !!state.buildHistory.length;
       write("vault-back", draft ? "Inspect fort" : "Back to fort");
       if (!vault.open) vault.showModal();
       vault.scrollTop = 0;
@@ -113,7 +112,6 @@
       write("collection-toggle", state.offers.length ? "Back to choices" : "Active relics");
       elements["relic-cards"].hidden = true;
       elements.collection.hidden = false;
-      daily.hidden = true;
       reroll.hidden = true;
       vault.scrollTop = 0;
     });
@@ -124,10 +122,6 @@
     });
     elements["relic-bag"].addEventListener("click", showVault);
     elements["vault-back"].addEventListener("click", () => vault.close());
-    daily.addEventListener("click", () => {
-      vault.close();
-      restart(new Date().toISOString().slice(0, 10));
-    });
     reroll.addEventListener("click", () => {
       if (game.reroll()) {
         showVault();
@@ -143,9 +137,9 @@
       }
     });
 
-    function reset(date) {
+    function reset(date, difficulty) {
       dailyDate = date;
-      game.reset(date ? Number(date.replaceAll("-", "")) : undefined);
+      game.reset(date ? Number(date.replaceAll("-", "")) : undefined, difficulty);
     }
     return { updatePhase, showVault, reset, retry: () => restart(dailyDate) };
   }

@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const { COLS, ROWS } = window.FortCore;
+  const { COLS } = window.FortCore;
 
   function createWallDrag(board, game, tilePlan, showFeedback) {
     const { state } = game;
@@ -27,11 +27,10 @@
     }
 
     function update(event) {
-      const bounds = board.getBoundingClientRect();
-      const col = Math.floor((event.clientX - bounds.left) * COLS / bounds.width);
-      const row = Math.floor((event.clientY - bounds.top) * ROWS / bounds.height);
-      const dx = Math.max(0, Math.min(COLS - 1, col)) - start.col;
-      const dy = Math.max(0, Math.min(ROWS - 1, row)) - start.row;
+      const end = window.FortViewport.point(board, event.clientX, event.clientY, true);
+      if (!end) return;
+      const dx = end.col - start.col;
+      const dy = end.row - start.row;
       const horizontal = Math.abs(dx) >= Math.abs(dy);
       const length = Math.max(Math.abs(dx), Math.abs(dy));
       if (!length && !preview) return;
@@ -52,9 +51,9 @@
         if (!valid) continue;
         count++;
         total += plan.cost;
-        walls.set(tile.row * COLS + tile.col, { hp: 1 });
+        walls.set(tile.row * COLS + tile.col, { ...tile, kind: plan.kind, hp: 1 });
       }
-      preview = { tiles, walls };
+      preview = { tiles, walls, routes: game.previewRoutes(walls) };
       showFeedback(`${count} of ${tiles.length} tiles · ${total} timber`);
     }
 
@@ -63,7 +62,7 @@
       suppressClick = false;
       if (!board.classList.contains("wall-brush") || state.phase !== "day" ||
           event.shiftKey || board.closest(".panning")) return;
-      const tile = window.FortMap.point(board, event.clientX, event.clientY);
+      const tile = window.FortViewport.point(board, event.clientX, event.clientY);
       if (!tile) return;
       start = { ...tile, pointerId: event.pointerId };
       board.setPointerCapture(event.pointerId);
@@ -84,6 +83,7 @@
     board.addEventListener("lostpointercapture", event => {
       if (start?.pointerId === event.pointerId) cancel();
     });
+    board.addEventListener("viewchange", cancel);
     board.addEventListener("click", event => {
       if (suppressClick) event.stopImmediatePropagation();
       suppressClick = false;

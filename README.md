@@ -20,3 +20,5 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Press Ctrl+C in the terminal to stop the server.
+
+See the [roadmap](docs/ROADMAP.md) for current features, playtests, and future plans.

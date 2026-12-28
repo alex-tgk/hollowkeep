@@ -84,6 +84,26 @@
     }
   }
 
+  let lastRoutes;
+  function updateRoutes(routes) {
+    const meter = elements["route-meter"];
+    meter.hidden = state.phase !== "day" || !state.showRoutes;
+    if (meter.hidden || routes === lastRoutes) return;
+    lastRoutes = routes;
+    const lanes = routes.map(({ label, distance, breaches, bends }, i) => {
+      const lane = document.createElement("span");
+      const delta = distance - state.routes[i].distance;
+      const change = delta ? ` (${delta > 0 ? "+" : ""}${delta})` : "";
+      const turns = bends.length === 1 ? "1 bend" : `${bends.length} bends`;
+      const status = breaches ? "Breach!" : turns;
+      lane.textContent = `${label} · ${distance}${change} tiles · ${status}`;
+      lane.title = "Bends beside walls strip March Guard from night 3. Four bends remove it.";
+      lane.className = breaches || delta < 0 ? "danger" : delta > 0 ? "gain" : "";
+      return lane;
+    });
+    meter.replaceChildren(...lanes);
+  }
+
   function selectSpeed(value) {
     speed = value;
     for (const button of speedButtons) {
@@ -126,7 +146,7 @@
     }
   });
   document.addEventListener("keydown", event => {
-    if (elements.vault.open || elements.council.open || event.defaultPrevented || event.repeat || event.isComposing || event.altKey ||
+    if (elements.launcher.open || elements.vault.open || elements.council.open || event.defaultPrevented || event.repeat || event.isComposing || event.altKey ||
         event.ctrlKey || event.metaKey || event.shiftKey || event.target.isContentEditable ||
         event.target.matches?.("input, textarea, select") || state.phase === "lost") return;
     const key = event.key.toLowerCase();
@@ -141,10 +161,11 @@
     event.preventDefault();
   });
 
-  function restart(date = "") {
+  function restart(date = "", difficulty = state.difficulty) {
     setPaused(false);
-    expedition.reset(date);
-    window.FortViewport.setZoom(false);
+    expedition.reset(date, difficulty);
+    write("difficulty", window.FortCore.DIFFICULTIES[difficulty].label);
+    window.FortViewport.centerFort();
     previousPhase = undefined;
     feedback = "";
     construction.reset();
@@ -152,11 +173,15 @@
     if (!elements.vault.open) board.focus({ preventScroll: true });
   }
 
-  elements.restart.addEventListener("click", () => restart());
+  window.FortLauncher.setup(elements, state, restart);
   elements["try-again"].addEventListener("click", expedition.retry);
-  updateHud();
 
   function frame(time) {
+    if (elements.launcher.open) {
+      previousTime = undefined;
+      requestAnimationFrame(frame);
+      return;
+    }
     const dt = previousTime === undefined ? 0 : Math.min((time - previousTime) / 1000, 0.1);
     const phase = state.phase;
     const elapsed = paused || elements.council.open || elements.vault.open ? 0 : phase === "night" ? dt * BASE_BATTLE_SPEED * speed : dt;
@@ -164,7 +189,10 @@
     renderTime += elapsed * 1000;
     if (state.phase !== phase) feedback = null;
     updateHud();
-    draw(board, state, construction.preview(), renderTime);
+    const hover = construction.preview();
+    const camera = window.FortViewport.update(state, hover);
+    draw(board, state, hover, renderTime, camera);
+    updateRoutes(hover?.routes ?? state.routes);
     previousTime = time;
     requestAnimationFrame(frame);
   }

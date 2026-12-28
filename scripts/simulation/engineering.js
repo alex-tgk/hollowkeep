@@ -26,9 +26,14 @@
         return null;
       }
       const index = indexOf(col, row);
+      if (state.terrain?.has(index)) return null;
       const structure = state.structures.get(index);
       if (structure) return structurePlan(structure, kind);
       const wall = state.walls.get(index);
+      if (wall && kind === "salvage") {
+        const refund = wall.hp > 0 ? Math.floor(BUILD_ITEMS[wall.kind].cost / 2) : 0;
+        return { kind: wall.kind, cost: refund ? -refund : 0 };
+      }
       if (wall?.kind === "wall" && (kind === "upgrade" || kind === "bulwark")) {
         return { kind: "bulwark", cost: BUILD_ITEMS.bulwark.cost, replace: true };
       }
@@ -83,8 +88,9 @@
       history.push({ index, wall: state.walls.get(index), structures, cost });
       state.wood -= cost;
       if (tool === "salvage") {
-        state.structures.delete(index);
-        state.notice = `${item.label} salvaged for ${-cost} timber.`;
+        if (item.hp) state.walls.delete(index);
+        else state.structures.delete(index);
+        state.notice = cost ? `${item.label} salvaged for ${-cost} timber.` : `${item.label} removed.`;
       } else if (tool === "upgrade" && !plan.replace) {
         state.structures.set(index, { ...state.structures.get(index), level });
         state.notice = `${item.label} upgraded to level ${level}.`;
@@ -111,7 +117,7 @@
         cost += change.cost;
       }
       state.wood += cost;
-      state.notice = cost < 0 ? "Salvage undone." : `Returned ${cost} timber.`;
+      state.notice = cost <= 0 ? "Salvage undone." : `Returned ${cost} timber.`;
       return true;
     }
 

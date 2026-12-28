@@ -9,7 +9,7 @@
     perfect: ["Unbroken", "Clear night 5 or later without beacon damage."],
     victory: ["Keeper", "Complete the ten-night campaign."],
     daily: ["Daybreak", "Complete a daily campaign."],
-    all: ["Curator", "Collect all 12 relics across runs."]
+    all: ["Curator", `Collect all ${Object.keys(RELICS).length} relics across runs.`]
   };
 
   // Independent keys let two open runs add discoveries without overwriting each other.

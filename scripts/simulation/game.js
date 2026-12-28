@@ -7,7 +7,14 @@
     starterWalls, createBattlefield, createCombat
   } = window.FortSimulation;
 
-  function createGame(seed) {
+  const DIFFICULTIES = {
+    casual:    { label: "Casual",    strength: 0.72, timber: 42 },
+    normal:    { label: "Normal",    strength: 1,    timber: 36 },
+    hard:      { label: "Hard",      strength: 1.45, timber: 36 },
+    nightmare: { label: "Nightmare", strength: 2.1,  timber: 36 }
+  };
+
+  function createGame(seed, difficulty) {
     const state = {};
     const battlefield = createBattlefield(state);
     const combat = createCombat(state, battlefield);
@@ -18,7 +25,8 @@
     let timeBank;
     let wavePlan;
 
-    function reset(runSeed = Math.floor(Math.random() * 0x100000000)) {
+    function reset(runSeed = Math.floor(Math.random() * 0x100000000), level = state.difficulty ?? "hard") {
+      const settings = DIFFICULTIES[level];
       Object.assign(state, {
         phase: "day",
         wave: 1,
@@ -34,7 +42,10 @@
         showRoutes: true,
         victory: false,
         report: null,
-        wood: 24,
+        wood: settings.timber,
+        difficulty: level,
+        difficultyMultiplier: settings.strength,
+        terrain: window.FortSimulation.makeTerrain(runSeed),
         beacon: { ...BEACON, hp: BEACON_HP },
         walls: starterWalls(),
         structures: new Map(),
@@ -109,9 +120,9 @@
     function finishNight() {
       if (state.phase !== "night" || state.incoming || state.enemies.length) return;
       state.phase = "day";
-      const kills = state.report.tower + state.report.beacon + state.report.ember;
+      const kills = state.report.tower + state.report.beacon + state.report.ember + state.report.thorns;
       state.score += 100 * state.wave + 10 * kills + state.beacon.hp;
-      state.lastReward = 9 + Math.min(state.wave, 6) + relics.reward();
+      state.lastReward = 8 + Math.min(state.wave, 6) + relics.reward();
       if (state.bloodMoon) {
         state.lastReward += 6;
         state.score += 250;
@@ -121,7 +132,7 @@
         state.lastReward += BUILD_ITEMS[kind].income ?? 0;
       }
       state.wood += state.lastReward;
-      state.beacon.hp = Math.min(BEACON_HP, state.beacon.hp + relics.heal() + (state.research.has("sanctuary") ? 18 : 8));
+      state.beacon.hp = Math.min(BEACON_HP, state.beacon.hp + relics.heal() + (state.research.has("sanctuary") ? 16 : 6));
       state.wave += 1;
       state.notice = "";
       state.victory = state.wave === CAMPAIGN_LENGTH + 1;
@@ -142,15 +153,15 @@
       if (state.phase !== "night" && !state.effects.length) timeBank = 0;
     }
 
-    reset(seed);
+    reset(seed, difficulty);
     return {
-      state, buildCost, canBuild, build, buildRun, undoBuild, switchPower, chooseResearch,
+      state, buildCost, canBuild, previewRoutes: battlefield.projectRoutes, build, buildRun, undoBuild, switchPower, chooseResearch,
       chooseRelic: relics.choose, reroll, toggleBloodMoon, startNight, step, reset
     };
   }
 
   window.FortCore = {
     COLS, ROWS, WALL_HP, BEACON_HP, WALL_COST, REPAIR_COST, BUILD_ITEMS,
-    createGame
+    DIFFICULTIES, createGame
   };
 })();

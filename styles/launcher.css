@@ -1,0 +1,137 @@
+body:has(#launcher[open]) { overflow: hidden; }
+#launcher {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  background: #080f1d;
+  color: #fff3d5;
+}
+#launcher::backdrop { background: #080f1d; }
+.horizon {
+  display: flex;
+  position: relative;
+  min-height: 100%;
+  align-items: center;
+  padding: 36px 7vw;
+  background:
+    linear-gradient(90deg, #050b19f2, #0b1125be 30%, transparent 66%),
+    linear-gradient(0deg, #04091670, transparent 45%),
+    url("../art/game/keep.jpg") 65% center / cover;
+}
+.horizon::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid #f9cf8554;
+  outline: 1px solid #f9cf8522;
+  outline-offset: 5px;
+  pointer-events: none;
+}
+.cover {
+  width: min(43vw, 620px);
+  text-align: center;
+  text-shadow: 0 3px 15px #000;
+  animation: sunrise .75s ease-out both;
+}
+.crest {
+  color: #ffda8b;
+  filter: drop-shadow(0 0 13px #ffa4439c);
+}
+.crest svg { width: 114px; height: 83px; stroke-width: 1.4; }
+#game-title {
+  font: 500 min(8.4vw, 120px)/1 Georgia, serif;
+  letter-spacing: -.055em;
+  color: #fff2ca;
+  text-shadow: 0 3px 3px #4a2513, 0 5px 28px #dd752754;
+}
+.premise {
+  margin: 1.2em auto 2em;
+  font: normal clamp(17px, 1.6vw, 25px)/1.45 Georgia, serif;
+  color: #ecdfcf;
+}
+.cover fieldset { margin: 0; border: 0; padding: 0; min-width: 0; }
+.cover legend {
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+  width: 100%;
+  color: #f5cc87;
+  font-size: .74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .23em;
+}
+.cover legend::before, .cover legend::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, #f5cc87ab);
+}
+.cover legend::after { transform: scaleX(-1); }
+#difficulties, .campaign-actions { display: grid; gap: 6px; }
+#difficulties { grid-template-columns: repeat(4, 1fr); margin: 14px 0; }
+.cover button {
+  border-radius: 3px;
+  padding: 13px 2px;
+  font-size: clamp(.8rem, 1.1vw, 1.04rem);
+}
+.cover button:not(.primary-button) {
+  background: linear-gradient(#1a253ce8, #0b1428f2);
+  border: 1px solid #9babc36b;
+  color: #dbe5ff;
+}
+.cover button:not(.primary-button):hover { border-color: #ffda85; }
+#difficulties button[aria-pressed="true"] {
+  color: #ffe0a1;
+  border-color: #ffd580;
+  background: linear-gradient(#644428, #291d1b);
+  box-shadow: inset 0 0 0 3px #291d1b, inset 0 0 0 4px #ffcd7b59, 0 0 20px #ffbb4f1c;
+}
+#difficulty-info { color: #d3d9e2; font-size: .92rem; }
+.campaign-actions { grid-template-columns: 1.25fr 1fr; gap: 12px; margin-top: 2rem; }
+.campaign-actions button {
+  font: bold clamp(1.06rem, 1.5vw, 1.4rem) Georgia, serif;
+  padding: 17px 4px;
+}
+#start-run { display: flex; align-items: center; gap: 10px; justify-content: center; }
+#resume-run { margin-top: 18px; background: none; border: none; padding: 8px; }
+@keyframes sunrise {
+  from { opacity: .3; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .cover { animation: none; } }
+@media (max-width: 950px) {
+  .cover { width: min(58vw, 540px); }
+  #game-title { font-size: 10.5vw; }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  .horizon {
+    padding: max(27vh, 110px) 6vw 7vh;
+    align-items: end;
+    background:
+      linear-gradient(transparent 9vh, #091122aa 30vh, #081022 66vh),
+      url("../art/game/keep.jpg") 88% top / auto 66vh no-repeat;
+  }
+  .cover { width: 100%; }
+  #game-title { font-size: 16vw; }
+  .crest svg { width: 74px; height: 54px; }
+  .premise { margin: 1em auto 1.6em; }
+  #difficulty-info { font-size: .8rem; }
+  #difficulties { gap: 3px; }
+  #difficulties button { font-size: clamp(.7rem, 3vw, .86rem); }
+  .campaign-actions { gap: 7px; margin-top: 1.4rem; }
+  .campaign-actions button { font-size: 1rem; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .cover { width: min(65vw, 480px); }
+  #game-title { font-size: min(10vw, 64px); }
+  .crest { display: none; }
+  .premise { margin: .6em auto; }
+  .campaign-actions { margin-top: 1em; }
+}

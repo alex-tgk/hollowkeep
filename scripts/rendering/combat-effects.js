@@ -95,6 +95,12 @@
   }
 
   function drawEnemyHealth(ctx, enemy, x, y) {
+    if (enemy.guard > 0) {
+      ctx.fillStyle = '#152839';
+      ctx.fillRect(x - 11, y - 4, 22, 4);
+      ctx.fillStyle = '#84dcff';
+      ctx.fillRect(x - 11, y - 4, 22 * enemy.guard / 60, 3);
+    }
     if (enemy.hp < enemy.maxHp) {
       ctx.fillStyle = '#16121e';
       ctx.fillRect(x - 11, y, 22, 3);

@@ -11,21 +11,31 @@
     let wavePlan;
 
     function spawn() {
-      const { kind, lane } = wavePlan[spawned];
+      const { kind, lane, elite } = wavePlan[spawned];
       const type = ENEMY_TYPES[kind];
       const { col, row } = SPAWNS[lane];
       const tile = indexOf(col, row);
-      const health = type.health + state.wave * 3 + Math.max(0, state.wave - 6) * 5;
+      const baseHp = type.health + state.wave * 3 + Math.max(0, state.wave - 6) * 5;
+      // Wisps skip the entire maze, so their HP grows more slowly.
+      const growth = type.flying ? 1 + 0.065 * (state.wave - 1) : 1.5 + 0.28 * (state.wave - 1);
+      const health = Math.round(baseHp * growth * (state.difficultyMultiplier ?? 1));
+      const speed = type.speed + Math.min(state.wave - 1, 8) * 0.035;
       state.enemies.push({
         id: spawned,
         kind,
+        elite,
         tile,
         destination: null,
+        direction: null,
+        steps: 0,
+        wallSteps: 0,
+        stall: 0,
+        guard: type.flying ? 0 : state.mission.guard,
         x: col + 0.5,
         y: row + 0.5,
         hp: health,
         maxHp: health,
-        speed: type.speed + Math.min(state.wave - 1, 8) * 0.035,
+        speed: speed * 1.55 * (elite === "swift" ? 1.35 : 1),
         slowed: false,
         attackDelay: 0.12
       });
@@ -35,7 +45,7 @@
 
     function start(plan) {
       wavePlan = plan;
-      state.report = { bloodMoon: state.bloodMoon, beacon: 0, tower: 0, ember: 0, breaches: 0, damage: 0 };
+      state.report = { bloodMoon: state.bloodMoon, beacon: 0, tower: 0, ember: 0, thorns: 0, breaches: 0, damage: 0 };
       state.incoming = plan.length;
       weapons.reset();
       spawned = 0;
@@ -52,18 +62,35 @@
       state.enemies = state.enemies.filter(enemy => enemy.hp > 0);
     }
 
+    function turnToward(enemy, destination) {
+      // A turn can end in an attack. Record the heading before stalling
+      // so subsequent attacks do not keep stripping the same guard.
+      const direction = destination - enemy.tile;
+      if (enemy.direction !== null && enemy.direction !== direction && rules.besideWall(enemy.tile, state.walls)) {
+        enemy.guard = Math.max(0, enemy.guard - state.mission.guard / 4);
+        enemy.stall = (state.relics.turnstile ?? 0) * 0.35;
+      }
+      enemy.direction = direction;
+    }
+
     function moveOrAttack(enemy, dt) {
       const type = ENEMY_TYPES[enemy.kind];
       enemy.attackDelay = Math.max(0, enemy.attackDelay - dt);
+      enemy.stall = Math.max(0, enemy.stall - dt);
+      if (enemy.stall > 0) return;
       const destination = enemy.destination ?? nextCell(enemy.tile, type);
+      if (enemy.destination === null && !type.flying) {
+        turnToward(enemy, destination);
+        if (enemy.stall > 0) return;
+      }
       const { x, y } = CELLS[destination];
       const wall = state.walls.get(destination);
       const isBeacon = destination === BEACON_CELL;
 
       if ((wall?.hp > 0 && !type.flying) || isBeacon) {
         if (enemy.attackDelay > 0) return;
-        enemy.attackDelay = type.interval;
-        const damageFactor = state.power === "aegis" ? 0.5 : 1;
+        enemy.attackDelay = type.interval * (enemy.elite === "frenzied" ? 0.5 : 1);
+        const damageFactor = (state.difficultyMultiplier ?? 1) * (state.power === "aegis" ? 0.5 : 1);
         if (isBeacon) {
           const damage = Math.round((5 + state.wave) * type.attack * damageFactor);
           const amount = Math.min(state.beacon.hp, damage);
@@ -89,7 +116,8 @@
       }
 
       const distance = Math.hypot(enemy.x - x, enemy.y - y);
-      const slow = state.power === "winter" ? 0.35 : 0.52;
+      const frost = state.power === "winter" ? 0.65 : 0.48;
+      const slow = 1 - frost * (enemy.elite === "rime" ? 0.35 : 1);
       const haste = enemy.hasted ? ENEMY_TYPES.herald.haste : 1;
       const weather = state.weather === "snow" ? 0.9 : 1;
       const moveDistance = enemy.speed * haste * (enemy.slowed ? slow : 1) * weather * dt;
@@ -98,6 +126,11 @@
         enemy.y = y;
         enemy.tile = destination;
         enemy.destination = null;
+        enemy.steps++;
+        if (state.relics.thorn && !type.flying && rules.besideWall(destination, state.walls)) {
+          enemy.wallSteps++;
+          if (enemy.wallSteps % 2 === 0) weapons.thorn(enemy);
+        }
       } else {
         enemy.destination = destination;
         enemy.x += (x - enemy.x) * moveDistance / distance;
@@ -119,12 +152,12 @@
       const recovery = 1 + (state.relics.hourglass ?? 0) * 0.5;
       state.lockout = Math.max(0, state.lockout - dt * recovery);
       weapons.fire(dt);
-      clearDefeated();
       for (const enemy of state.enemies) {
+        if (enemy.hp <= 0) continue;
         moveOrAttack(enemy, dt);
-        if (state.phase === "lost") return;
+        if (state.phase === "lost") break;
       }
-
+      clearDefeated();
     }
 
     return { start, tick };

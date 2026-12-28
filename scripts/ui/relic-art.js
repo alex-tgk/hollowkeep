@@ -3,6 +3,10 @@
 
   // Each carved emblem has a silhouette and a second cut for its lit facets.
   const carvings = {
+    thorn: ["#a5f081", "M-22 32 L-14 6 L-33 -5 L-9 -3 L-5 -29 L4 -11 L30 -31 L10 0 L27 8 L4 9 L-4 30 L-8 12Z", "M-22 32 L-4 0 L30 -31 L10 0 L4 9Z"],
+    turnstile: ["#82e7eb", "M-29 30 V-12 H7 V-29 L33 -6 L7 16 V1 H-15 V30Z", "M-29 30 L-22 -6 H33 L7 16 V1 H-15 V30Z"],
+    trail: ["#ffcf83", "M-27 10 Q-35 -24 -17 -20 Q-1 -16 -9 9Z M-25 16 H-10 V29 H-24Z M8 -3 Q-1 -33 17 -34 Q33 -30 25 0Z M9 4 L24 6 L22 18 L8 16Z", "M-27 10 Q-35 -24 -17 -20Z M8 -3 Q-1 -33 17 -34Z"],
+    gauntlet: ["#fda174", "M-18 31 L-16 13 L-31 -7 L-25 -14 L-15 -6 V-26 L-7 -30 V-14 H-3 V-33 H6 V-14 H10 V-29 H18 V-10 H22 V-22 H30 L25 2 L15 14 L18 31Z", "M-18 31 L-16 13 L15 14Z M-15 -6 L25 2 L-10 9Z"],
     storm: ["#70caff", "M8 -35 L-22 5 H-5 L-12 36 L24 -7 H6 L16 -35Z", "M8 -35 L-5 5 H-22Z M6 -7 L-12 36 L-5 5Z"],
     glacier: ["#77e5ff", "M0 -16 L13 -28 L28 -21 L32 -5 L0 33 L-32 -5 L-28 -21 L-13 -28Z", "M0 -16 L11 -2 L0 33 L-11 -2Z M-32 -5 L-13 -28 L-11 -2Z M28 -21 L11 -2 L32 -5Z"],
     cinder: ["#ff8358", "M-7 -34 Q1 -12 -16 -7 L-18 -19 Q-40 22 0 32 Q34 26 24 -12 L16 -2 Q18 -23 -7 -34Z", "M1 29 Q-16 15 -5 2 L-3 11 L7 -10 Q26 18 1 29Z"],
