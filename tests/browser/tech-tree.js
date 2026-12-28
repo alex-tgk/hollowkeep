@@ -21,9 +21,12 @@ async page => {
     await page.keyboard.press("1");
     await el("vault").waitFor({ state: "hidden" });
   }
-  async function chooseResearch() {
+  async function chooseResearch(night) {
+    await el("council").waitFor({ state: "visible", timeout: 45000 }).catch(async error => {
+      throw Error(`Expected the night ${night} council; run is ${await el("phase-title").innerText()}, night ${await el("round-value").innerText()}: ${error.message}`);
+    });
     const pick = el("blueprints").getByRole("button").last();
-    await pick.click({ timeout: 45000 });
+    await pick.click();
     await el("council").waitFor({ state: "hidden" });
   }
   async function startNight() {
@@ -47,20 +50,23 @@ async page => {
   }
   await closeTech();
 
-  const board = await el("battlefield").boundingBox();
-  const tile = (col, row) => [
-    board.x + board.width * (col + 0.5) / 32,
-    board.y + board.height * (row + 0.5) / 18
-  ];
+  async function tile(col, row) {
+    const battlefield = el("battlefield");
+    await battlefield.scrollIntoViewIfNeeded();
+    const bounds = await battlefield.boundingBox();
+    return [bounds.x + bounds.width * (col + 0.5) / 32, bounds.y + bounds.height * (row + 0.5) / 18];
+  }
   async function place(key, col, row) {
     await page.keyboard.press(key);
-    await page.mouse.click(...tile(col, row));
+    await page.mouse.click(...await tile(col, row));
   }
   async function fence(from, through, row) {
     await page.keyboard.press("b");
-    await page.mouse.move(...tile(from, row));
+    const start = await tile(from, row);
+    const end = await tile(through, row);
+    await page.mouse.move(...start);
     await page.mouse.down();
-    await page.mouse.move(...tile(through, row));
+    await page.mouse.move(...end);
     await page.mouse.up();
   }
 
@@ -77,7 +83,7 @@ async page => {
   await place("f", 17, 10);
   await fence(8, 10, 10);
   await startNight();
-  await chooseResearch();
+  await chooseResearch(3);
 
   await place("f", 14, 12);
   await startNight();
@@ -108,10 +114,10 @@ async page => {
   // learned node at the next dawn, just like other daytime purchases.
   await place("y", 16, 8);
   await startNight();
-  await chooseResearch();
+  await chooseResearch(5);
   await page.reload();
   await el("load-dawn").click();
-  await chooseResearch();
+  await chooseResearch(5);
   await openTech();
   if (await status("foundations") !== "learned" || await picks.count() !== 0) {
     throw Error("Resumed dawn lost its learned tech or granted a second pick");
