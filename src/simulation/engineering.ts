@@ -1,7 +1,7 @@
 import { BEACON_CELL, inBounds, indexOf } from "./cells.ts";
 import type { BuildHistoryEntry, BuildKind, BuildTool, GameState, Structure, Wall } from "./model.ts";
 import { constructionCost, MATERIALS } from "./materials.ts";
-import { isTowerKind, PATHS } from "./paths.ts";
+import { isTowerKind, PATHS, type PathOption } from "./paths.ts";
 import { BUILD_ITEMS, SPAWNS } from "./rules.ts";
 import { BRACING_HP } from "./strategy.ts";
 
@@ -121,24 +121,55 @@ export function createEngineering(state: GameState) {
     return true;
   }
 
+  function commitTowerChange(
+    index: number, tower: Structure, timber: number, recipe?: Pick<PathOption, "material" | "cost">
+  ) {
+    state.buildHistory.push([{
+      index, wall: state.walls.get(index), structures: new Map(state.structures),
+      cost: timber, materials: recipe ? { ...state.materials } : undefined
+    }]);
+    state.wood -= timber;
+    if (recipe) state.materials[recipe.material] -= recipe.cost;
+    state.structures.set(index, tower);
+  }
+
   function specialize(col: number, row: number, path: "a" | "b"): boolean {
     if (!canEdit(col, row) || (path !== "a" && path !== "b")) return false;
     const index = indexOf(col, row);
     const structure = state.structures.get(index);
     if (!structure || !isTowerKind(structure.kind) || structure.path) return false;
-    const { label, cost, material } = PATHS[structure.kind][path];
-    if (state.materials[material] < cost) {
-      state.notice = `Not enough ${material}.`;
+    const recipe = PATHS[structure.kind][path];
+    if (state.materials[recipe.material] < recipe.cost) {
+      state.notice = `Not enough ${recipe.material}.`;
       return false;
     }
 
-    state.buildHistory.push([{
-      index, wall: state.walls.get(index), structures: new Map(state.structures),
-      cost: 0, materials: { ...state.materials }
-    }]);
-    state.materials[material] -= cost;
-    state.structures.set(index, { ...structure, path });
-    state.notice = `${BUILD_ITEMS[structure.kind].label} specialized: ${label}.`;
+    commitTowerChange(index, { ...structure, path }, 0, recipe);
+    state.notice = `${BUILD_ITEMS[structure.kind].label} specialized: ${recipe.label}.`;
+    return true;
+  }
+
+  function promote(col: number, row: number, path?: Structure["path"]): boolean {
+    if (!canEdit(col, row) || (path !== undefined && path !== "a" && path !== "b")) return false;
+    const index = indexOf(col, row);
+    const structure = state.structures.get(index);
+    if (!structure || !isTowerKind(structure.kind) || (path && structure.path)) return false;
+
+    const plan = structurePlan(structure, "upgrade");
+    const upgrade = plan?.action === "upgrade" ? plan : null;
+    const recipe = path ? PATHS[structure.kind][path] : undefined;
+    if (!upgrade && !recipe) return false;
+    const timber = upgrade?.cost ?? 0;
+    if (state.wood < timber || (recipe && state.materials[recipe.material] < recipe.cost)) return false;
+
+    const level = upgrade?.level ?? structure.level;
+    const tower = { ...structure, level };
+    if (path) tower.path = path;
+    commitTowerChange(index, tower, timber, recipe);
+    const label = BUILD_ITEMS[structure.kind].label;
+    if (upgrade && recipe) state.notice = `${label} promoted to level ${level}: ${recipe.label}.`;
+    else if (upgrade) state.notice = `${label} upgraded to level ${level}.`;
+    else if (recipe) state.notice = `${label} specialized: ${recipe.label}.`;
     return true;
   }
 
@@ -161,5 +192,5 @@ export function createEngineering(state: GameState) {
     return true;
   }
 
-  return { buildCost, canBuild, build, specialize, undoBuild };
+  return { buildCost, canBuild, build, specialize, promote, undoBuild };
 }

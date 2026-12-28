@@ -6,25 +6,32 @@ import {
 } from "../src/simulation/index.ts";
 import { arena, near } from "./arena.ts";
 
-test("a tech draft is a single pick every three completed nights", () => {
+test("the first draft starts from one shared root, then fans out", () => {
   const { state } = createGame(42);
+  assert.deepEqual(TECH_TREE.filter(node => !node.requires.length).map(node => node.id), ["foundations"]);
   assert.deepEqual(Array.from({ length: 13 }, (_, n) => n + 1).filter(isTechMilestone), [4, 7, 10, 13]);
   state.wave = 4;
   assert.equal(hasTechChoices(state), true);
-  assert.equal(purchaseTech(state, "fletching"), false);
+  assert.equal(purchaseTech(state, "foundations"), false);
   state.techPending = true;
-  assert.ok(purchaseTech(state, "fletching"));
+  assert.deepEqual(TECH_TREE.filter(node => getTechStatus(state, node.id) === null).map(node => node.id), ["foundations"]);
+  assert.ok(purchaseTech(state, "foundations"));
   assert.equal(state.techPending, false);
-  assert.equal(purchaseTech(state, "infusion"), false);
+  near(techRange(state.tech, "frost"), 0.2);
+  near(techRange(state.tech, "signal"), 0);
 
   state.wave = 7;
   state.techPending = true;
+  assert.equal(TECH_TREE.filter(node => getTechStatus(state, node.id) === null).length, 5);
   state.phase = "night";
-  assert.equal(purchaseTech(state, "flak-chaser"), false);
+  assert.equal(purchaseTech(state, "fletching"), false);
   state.phase = "day";
+  assert.ok(purchaseTech(state, "fletching"));
+  state.wave = 10;
+  state.techPending = true;
   assert.ok(purchaseTech(state, "flak-chaser"));
   assert.equal(getTechStatus(state, "headhunter"), "Other path chosen");
-  state.wave = 10;
+  state.wave = 13;
   state.techPending = true;
   assert.ok(purchaseTech(state, "truesight"));
   assert.equal(getTechStatus(state, "truesight"), "Learned");
@@ -34,13 +41,13 @@ test("hybrid tech checks both branches and cannot award a second pick", () => {
   const { state } = createGame(42);
   state.wave = 10;
   state.techPending = true;
-  state.tech = new Set<TechId>(["fletching", "flak-chaser"]);
+  state.tech = new Set<TechId>(["foundations", "fletching", "flak-chaser"]);
   assert.equal(getTechStatus(state, "focused-flak"), "Requires Flak Chaser and Surveying");
   assert.equal(purchaseTech(state, "focused-flak"), false);
   state.tech.add("survey");
   assert.ok(purchaseTech(state, "focused-flak"));
-  near(techRange(state.tech, "sky"), 0.9);
-  near(techRange(state.tech, "tower"), 0.4);
+  near(techRange(state.tech, "sky"), 1.1);
+  near(techRange(state.tech, "tower"), 0.6);
   assert.equal(state.techPending, false);
 
   const allReachable = TECH_TREE.filter(node => ![
@@ -52,18 +59,21 @@ test("hybrid tech checks both branches and cannot award a second pick", () => {
   assert.equal(hasTechChoices(state), false);
 });
 
-test("checkpoint tech validates order, branch exclusivity and gates while retaining legacy IDs", () => {
-  const valid = ["fletching", "headhunter", "truesight"];
+test("checkpoint tech validates root, order, branch exclusivity and legacy gates", () => {
+  const valid = ["foundations", "fletching", "headhunter", "truesight"];
   assert.deepEqual(validateTech(valid, 12), new Set(valid));
-  assert.deepEqual(validateTech(valid.slice(0, 1), 2), new Set(["fletching"]));
-  assert.deepEqual(validateTech(valid.slice(0, 2), 5), new Set(["fletching", "headhunter"]));
+  assert.deepEqual(validateTech(["fletching"], 2, true), new Set(valid.slice(0, 2)));
+  assert.deepEqual(validateTech(["fletching", "headhunter"], 5, true), new Set(valid.slice(0, 3)));
+  assert.deepEqual(validateTech(valid.slice(0, 2), 2), new Set(valid.slice(0, 2)));
+  assert.equal(validateTech(["fletching"], 13), null);
   assert.equal(validateTech(valid, 9), null);
-  assert.equal(validateTech(["fletching", "headhunter", "flak-chaser"], 12), null);
-  assert.equal(validateTech(["headhunter", "fletching"], 12), null);
-  assert.equal(validateTech(["fletching", "fletching"], 12), null);
-  assert.equal(validateTech(["unknown"], 12), null);
-  assert.equal(validateTech(["fletching", "flak-chaser", "focused-flak"], 13), null);
-  const hybrid = ["fletching", "flak-chaser", "survey", "focused-flak"];
+  assert.equal(validateTech(["foundations"], 2), null);
+  assert.equal(validateTech(["foundations", "fletching", "headhunter", "flak-chaser"], 12), null);
+  assert.equal(validateTech(["foundations", "headhunter", "fletching"], 12), null);
+  assert.equal(validateTech(["foundations", "fletching", "fletching"], 12), null);
+  assert.equal(validateTech(["foundations", "unknown"], 12), null);
+  assert.equal(validateTech(["foundations", "fletching", "flak-chaser", "focused-flak"], 13), null);
+  const hybrid = ["foundations", "fletching", "flak-chaser", "survey", "focused-flak"];
   assert.deepEqual(validateTech(hybrid, 13), new Set(hybrid));
 });
 

@@ -32,7 +32,8 @@ is not a promise to implement it or a description of the current rules.
 - Draft one of three relics at the start and on even nights. Duplicates stack;
   one reroll is available per run. Research and fortress choices appear on nights 3, 5, 7, 9, 11,
   13, 15, 19, 21, 25 and 29. For example, Thermal shock doubles Ember damage against slowed targets.
-- Choose one free tech after every third night. The tree includes crossover
+- The first draft grants Foundations; later drafts let you specialize. Choose
+  one free tech after every third night. The tree includes crossover
   upgrades that require picks from two branches. Tech is separate from council
   choices and does not carry into new runs.
 

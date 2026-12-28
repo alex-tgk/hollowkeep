@@ -143,6 +143,12 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
     return true;
   }
 
+  function promote(col: number, row: number, path?: "a" | "b") {
+    if (!battlefield.promote(col, row, path)) return false;
+    state.routes = battlefield.projectRoutes();
+    return true;
+  }
+
   function undoBuild() {
     if (!battlefield.undoBuild()) return false;
     state.routes = battlefield.projectRoutes();
@@ -201,7 +207,7 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
 
   startRun();
   return {
-    state, saveDawn, resumeDawn, buildCost, canBuild, previewRoutes: battlefield.projectRoutes, build, buildRun, specialize, undoBuild, switchPower, chooseResearch,
+    state, saveDawn, resumeDawn, buildCost, canBuild, previewRoutes: battlefield.projectRoutes, build, buildRun, specialize, promote, undoBuild, switchPower, chooseResearch,
     learnTech: (id: string) => purchaseTech(state, id),
     chooseRelic: relics.choose, reroll, toggleBloodMoon, startNight, step, reset
   };

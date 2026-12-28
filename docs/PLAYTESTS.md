@@ -1,5 +1,19 @@
 # Hollowkeep playtest log
 
+## Shared tech root and tower promotions
+
+The first milestone offers Foundations only; all 32 nodes are reachable from
+that root. Repeated `npm run balance -- --tech` on seeds 0, 1, 2, and 89.
+Every plan cleared all four Hard and Nightmare runs; each invested run
+completed its intended branch or crossover. The Hard runs took no beacon
+damage. On Nightmare, mean damage was 6 without tech and 3 in each tech plan.
+These are matched switchbacks, not general win rates.
+
+The tutorial test now promotes the guided Bolt to Rank II Longbow at dawn
+across the same seeds and difficulties. One Undo restores rank, path, timber,
+and Iron. The promotion suite also covers rejected purchases, promotions on
+bound paths, and material-only binding for unbound rank III towers.
+
 ## Tower ranks favor upgrading
 
 The same two rank upgrades still cost 6 and 10 timber. Offensive damage

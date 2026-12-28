@@ -60,9 +60,16 @@ for (const level of Object.keys(DIFFICULTIES) as Difficulty[]) {
       assert.equal(state.offers.length, 3);
       assert.deepEqual(state.materials, { iron: 2, fang: 4, aether: 0 });
       assert.ok(game.chooseRelic(state.offers[0]));
-      assert.ok(game.specialize(col, row + 4, "a"));
+      const timber = state.wood;
+      assert.ok(game.promote(col, row + 4, "a"));
+      assert.equal(state.wood, timber - 6);
+      const boltCell = indexOf(col, row + 4);
+      assert.equal(state.structures.get(boltCell)?.level, 2);
+      assert.equal(state.structures.get(boltCell)?.path, "a");
       assert.equal(state.materials.iron, 0);
       assert.ok(game.undoBuild());
+      assert.equal(state.wood, timber);
+      assert.equal(state.structures.get(boltCell)?.level, 1);
       assert.equal(state.materials.iron, 2);
     }
   });

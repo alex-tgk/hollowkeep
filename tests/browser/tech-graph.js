@@ -34,14 +34,24 @@ async page => {
           }
         }
       }
+      const root = catalogue.filter(node => node.requires.length === 0).map(node => node.id);
+      const reached = new Set(root);
+      for (let pass = 0; pass < catalogue.length; pass++) {
+        for (const node of catalogue) {
+          if (node.requires.every(id => reached.has(id))) reached.add(node.id);
+        }
+      }
       return {
-        cards: cards.size,
+        root, reached: reached.size, cards: cards.size,
         edgeCount: catalogue.reduce((sum, node) => sum + node.requires.length, 0),
         overlaps
       };
     });
-    if (geometry.cards !== 31 || await tree.locator(".tech-map button[data-tech]").count() !== 31) {
-      throw Error("Expected one real card per technology, all 31 in the graph");
+    if (geometry.cards !== 32 || await tree.locator(".tech-map button[data-tech]").count() !== 32) {
+      throw Error("Expected one real card per technology, all 32 in the graph");
+    }
+    if (geometry.root.join() !== "foundations" || geometry.reached !== geometry.cards) {
+      throw Error("Every node must branch from the one Foundations root");
     }
     if (geometry.overlaps.length) {
       throw Error("Prerequisites must sit to the left of their targets: " + geometry.overlaps.join(", "));
@@ -51,11 +61,17 @@ async page => {
   }
 
   await checkGraph();
+  const copy = await tree.locator('button[data-tech="fletching"] .tech-node-copy').textContent();
+  if (!copy.startsWith("+10%") || !copy.includes("Bolt") || copy.length > 65) {
+    throw Error("Fletching should use a compact stat line instead of a paragraph: " + copy);
+  }
   const crossover = tree.locator('button[data-tech="focused-flak"]');
   const requirements = await crossover.locator(".tech-node-prereq").textContent();
   if (!requirements.includes("Flak Chaser") || !requirements.includes("Surveying")) {
     throw Error("Focused Flak no longer shows both cross-branch requirements");
   }
+  // Isolate keyboard focus from any card underneath the current pointer.
+  await page.mouse.move(15, 15);
   await crossover.focus();
   await page.waitForFunction(() => ["flak-chaser", "survey"].every(id =>
     document.querySelector(`[data-tech="${id}"]`).classList.contains("tech-connected")
@@ -81,5 +97,5 @@ async page => {
   await tree.waitFor({ state: "hidden" });
   await page.waitForFunction(() => document.activeElement?.id === "tech-open");
   if (problems.length) throw Error(problems.join("; "));
-  return "Desktop and mobile tech graph preserves all 31 nodes, left-to-right prerequisite links and keyboard focus";
+  return "Desktop and mobile tech graph shows 32 nodes stemming from Foundations, concise stat lines and keyboard focus";
 }

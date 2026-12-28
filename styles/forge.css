@@ -60,7 +60,7 @@
   text-align: center;
 }
 .forge-stock small { display: block; }
-.tower-catalog button, .forge-paths > *, .forge-current {
+.tower-catalog button, .forge-paths > *, .forge-current, .forge-promotions > button {
   border: 1px solid #515b6c;
   border-radius: 6px;
   color: var(--ink);
@@ -85,7 +85,12 @@
   text-align: left;
   padding: 15px;
 }
-.forge-current { background: linear-gradient(125deg, #354d50, #122034 55%); }
+.forge-current {
+  padding: 8px 12px;
+  background: linear-gradient(125deg, #354d50, #122034 55%);
+}
+#forge-body .forge-current canvas { width: 58px; }
+.forge-current strong, .forge-current small { display: block; }
 .forge-current > div { flex: 1; }
 .forge-current button { padding: 12px; border-color: #9c7541; background: linear-gradient(#473521,#2b211d); }
 .forge-current button small { display: block; margin-top: 5px; }
@@ -93,14 +98,61 @@
 .forge-paths { grid-template-columns: 1fr 1fr; }
 .forge-paths > :first-child { background: radial-gradient(ellipse at left, #46382c, #151e2e); }
 .forge-paths > :last-child { background: radial-gradient(ellipse at left, #253e52, #151e2e); }
-.forge-paths button:disabled { opacity: 1; }
-.forge-paths .affordable { border-color: #c9a05a; box-shadow: inset 0 0 18px #ffce7630; }
-.forge-rank { display: flex; align-items: center; justify-content: center; gap: 10px; }
-#forge-body .forge-rank canvas { width: 56px; }
-#forge-body .forge-rank:disabled { opacity: .72; }
-.forge-paths .bound { border-color: #80eed7; box-shadow: inset 0 0 16px #3bdeb52b; }
-.forge-paths .sealed { opacity: .6; }
 .forge-paths .ore { font-size: .82rem; }
+.forge-promotion-panel { display: grid; gap: 9px; }
+.forge-promotion-heading, .forge-budget, .forge-promotion-cost {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.forge-promotion-heading { justify-content: space-between; }
+.forge-promotion-heading h3, #forge-body > h3 {
+  color: var(--gold);
+  font: 600 1.25rem Georgia, serif;
+}
+.forge-budget { color: #c1d1e8; font-size: .81rem; }
+.forge-budget .ore, .forge-promotion-cost .ore { font-size: inherit; line-height: inherit; }
+.forge-budget .mineral, .forge-promotion-cost .mineral { width: 16px; height: 16px; }
+.forge-promotions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 8px;
+}
+#forge-body .forge-promotions button {
+  display: grid;
+  align-content: start;
+  min-height: 145px;
+  padding: 12px;
+  gap: 5px;
+  text-align: left;
+  border-color: #c59857;
+  background: radial-gradient(ellipse at top right, #49402d, #182437 82%);
+}
+#forge-body .forge-promotions button[data-promotion="a"] { background: radial-gradient(ellipse at top right, #39463c, #182437 82%); }
+#forge-body .forge-promotions button[data-promotion="b"] { background: radial-gradient(ellipse at top right, #284f5e, #182437 82%); }
+#forge-body .forge-promotions button:enabled:hover, #forge-body .forge-promotions button:focus-visible {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+#forge-body .forge-promotions button:disabled { opacity: 1; border-color: #536072; }
+#forge-body .forge-promotions button:disabled canvas:not(.mineral) { opacity: .6; }
+#forge-body .forge-promotions canvas:not(.mineral) { width: 54px; }
+#forge-body .forge-promotions strong { font-size: 1.08rem; }
+.forge-promotion-cost { color: #ffe0a3; font: 650 .82rem/1.3 system-ui, sans-serif; }
+.forge-specialty, .forge-shortfall { font: 500 .82rem/1.32 system-ui, sans-serif; }
+.forge-specialty { color: #d5e0ec; }
+.forge-shortfall { color: #ffba9f; }
+@media (max-width: 610px) {
+  #forge-body .forge-promotions button {
+    min-height: 0;
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+  #forge-body .forge-promotions canvas:not(.mineral) { width: 44px; grid-row: 1 / span 5; }
+  #forge-body .forge-promotions :is(strong, small, .forge-promotion-cost, .forge-specialty, .forge-shortfall) { grid-column: 2; }
+}
+
 @media (min-width: 1550px) {
   #stockpile { margin-inline: -1.3vw; }
 }

@@ -29,7 +29,8 @@
       ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
       ctx.clearRect(0, 0, width, height);
       const origin = map.getBoundingClientRect();
-      const selected = hovered || focused;
+      const keyboardFocused = focused && cards.get(focused).button.matches(":focus-visible");
+      const selected = keyboardFocused ? focused : hovered || focused;
       const bounds = new Map();
       const connected = new Set();
       for (const [id, { button }] of cards) {

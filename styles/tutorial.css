@@ -44,7 +44,7 @@
 }
 #mentor button:last-child { grid-column: -2; }
 #mentor button:focus-visible { outline-color: #5cf6f6; outline-offset: 2px; }
-#vault #mentor {
+#vault #mentor, #forge #mentor {
   margin-top: 14px;
   border: 1px solid #9d8159;
   border-radius: 6px;

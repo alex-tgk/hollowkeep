@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { BUILD_ITEMS, PATHS, MATERIALS, COLS, towerStats } = window.FortCore;
+  const { BUILD_ITEMS, PATHS, MATERIALS, COLS, UPGRADE_COSTS, towerStats } = window.FortCore;
   const { availability } = window.FortAvailability;
   const { badge, sources, ids } = window.FortMaterials;
   const ranks = ["", "I", "II", "III"];
@@ -41,8 +41,10 @@
       return el;
     }
 
-    function open(heading, preview) {
+    function open(heading, preview, cell) {
       controls.clear();
+      if (cell === undefined) delete forge.dataset.towerCell;
+      else forge.dataset.towerCell = String(cell);
       back.hidden = !preview;
       title.textContent = heading;
       body.replaceChildren();
@@ -86,72 +88,100 @@
       return attack + round(range) + " range";
     }
 
-    function inspect(structure, preview = false) {
-      const { col, row, kind, level, path } = structure;
-      const item = BUILD_ITEMS[kind];
-      const branches = PATHS[kind];
-      if (!branches) return;
-      open(item.label, preview);
-      const details = node("section", "", "forge-current");
-      const summary = node("div");
-      const name = path ? branches[path].label : "Unbound";
-      summary.append(node("strong", `Rank ${ranks[level]} · ${name}`), node("p", item.description), node("small", stats(structure)));
-      details.append(art(structure), summary);
-      body.append(details);
-
-      function spend(action) {
-        if (!action()) return;
-        close();
-        refresh(null);
+    function showPreview(structure, summary, details) {
+      const { kind } = structure;
+      const { price, reason } = availability(state, kind);
+      summary.append(node("p", [price, reason].filter(Boolean).join(" · ")));
+      if (reason) details.classList.add("unfunded");
+      if (state.phase === "day" && !reason) {
+        const tool = elements["build-tools"].querySelector(`[data-tool="${kind}"]`);
+        details.append(button("Select build tool", () => { close(); tool.click(); }));
       }
-      if (preview) {
-        const { price, reason } = availability(state, kind);
-        if (reason) details.classList.add("unfunded");
-        summary.append(node("p", price + (reason ? " · " + reason : "")));
-        if (state.phase === "day" && !reason) {
-          const tool = elements["build-tools"].querySelector(`[data-tool="${kind}"]`);
-          details.append(button("Select", () => { close(); tool.click(); }));
-        }
-      } else if (!preview && level < 3) {
-        const cost = game.buildCost(col, row, "upgrade");
-        const rank = button("", () => spend(() => game.build(col, row, "upgrade")), "u");
-        const next = { ...structure, level: level + 1 };
-        const upgrade = node("span");
-        upgrade.append(node("strong", "Rank " + ranks[next.level] + " (u) · " + cost + " timber"),
-          node("small", stats(next)));
-        rank.className = "forge-rank";
-        rank.append(art(next), upgrade);
-        rank.disabled = cost === null || state.wood < cost;
-        details.append(rank);
-      } else if (!preview) details.append(node("strong", "Max rank"));
-      body.append(deposits());
-      body.append(node("p", path ? "This tower is bound to " + name + "." :
-        "Choose one path at any rank. Timber upgrades keep your path. Salvage does not return materials."));
+      body.append(node("h3", "Specialty paths · preview"));
       const paths = node("div", "", "forge-paths");
-      for (const [index, id] of ["a", "b"].entries()) {
-        const branch = branches[id];
-        const { cost, material } = branch;
-        const afford = state.materials[material] >= cost;
-        const key = String(index + 1);
-        const active = id === path;
-        const locked = !!path && !active;
-        const card = preview || path ? node("div") : button("", () => spend(() => game.specialize(col, row, id)), key);
-        if (!preview && !path) {
-          card.disabled = !afford;
-          card.classList.toggle("affordable", afford);
-        }
-        card.dataset.path = id;
-        if (path) card.classList.add(active ? "bound" : "sealed");
-        const letter = id.toUpperCase();
-        const choice = active ? "Active path" : locked ? "Other path" : preview ? "Path " + letter :
-          afford ? "Bind " + letter + " (" + key + ")" : "Need " + (cost - state.materials[material]) + " more";
+      for (const [id, path] of Object.entries(PATHS[kind])) {
+        const card = node("div");
         const info = node("div");
-        info.append(node("strong", letter + " · " + branch.label), node("p", branch.info),
-          badge(material, cost + " " + MATERIALS[material].label + " · " + choice));
+        info.append(node("strong", path.label), node("p", path.info),
+          badge(path.material, path.cost + " " + MATERIALS[path.material].label));
         card.append(art({ ...structure, path: id }), info);
         paths.append(card);
       }
       body.append(paths);
+    }
+
+    function promotions(structure) {
+      const { col, row, kind, level, path } = structure;
+      const nextLevel = Math.min(ranks.length - 1, level + 1);
+      const timber = UPGRADE_COSTS[level - 1] ?? 0;
+      const choices = [];
+      if (timber) choices.push({ key: "u", label: `Promote to Rank ${ranks[nextLevel]} (u)` });
+      if (!path) {
+        for (const [index, id] of ["a", "b"].entries()) {
+          const branch = PATHS[kind][id];
+          const key = String(index + 1);
+          const prefix = timber ? "Rank " + ranks[nextLevel] + " · " : "Bind ";
+          choices.push({ key, label: prefix + branch.label + " (" + key + ")", id, branch });
+        }
+      }
+      if (!choices.length) return;
+
+      const section = node("section", "", "forge-promotion-panel");
+      const heading = node("div", "", "forge-promotion-heading");
+      heading.append(node("h3", timber ? "Promote tower" : "Bind a specialty"));
+      const budget = node("div", "", "forge-budget");
+      if (timber) budget.append(node("span", state.wood + " timber"));
+      const materials = new Set(choices.flatMap(choice => choice.branch ? [choice.branch.material] : []));
+      for (const material of materials) budget.append(badge(material, state.materials[material] + " " + MATERIALS[material].label));
+      heading.append(budget);
+      const cards = node("div", "", "forge-promotions");
+      section.append(heading, cards);
+
+      for (const { key, label, id, branch } of choices) {
+        const card = button("", () => {
+          if (!game.promote(col, row, id)) return;
+          close();
+          refresh(null);
+        }, key);
+        card.dataset.promotion = id ?? "plain";
+        const next = { ...structure, level: nextLevel, path: id ?? path };
+        const cost = node("span", "", "forge-promotion-cost");
+        const missing = [];
+        if (timber) {
+          cost.append(node("span", timber + " timber"));
+          if (state.wood < timber) missing.push((timber - state.wood) + " timber");
+        }
+        if (branch) {
+          const material = MATERIALS[branch.material].label;
+          cost.append(badge(branch.material, branch.cost + " " + material));
+          if (state.materials[branch.material] < branch.cost) missing.push((branch.cost - state.materials[branch.material]) + " " + material);
+        }
+        const reason = state.phase !== "day" ? "Available at dawn" : missing.length ? "Need " + missing.join(" + ") + " more" : "";
+        card.disabled = !!reason;
+        card.append(art(next), node("strong", label), cost, node("small", stats(next)));
+        if (branch) card.append(node("span", branch.info, "forge-specialty"));
+        if (reason) card.append(node("span", reason, "forge-shortfall"));
+        cards.append(card);
+      }
+      body.append(section);
+    }
+
+    function inspect(structure, preview = false) {
+      if (!structure) return;
+      const { col, row, kind, level, path } = structure;
+      const branches = PATHS[kind];
+      if (!branches) return;
+      const name = preview ? BUILD_ITEMS[kind].label + " preview" : BUILD_ITEMS[kind].label;
+      open(name, preview, preview ? undefined : row * COLS + col);
+      const details = node("section", "", "forge-current");
+      const summary = node("div");
+      const specialty = path ? " · " + branches[path].label : "";
+      summary.append(node("strong", "Rank " + ranks[level] + specialty), node("small", stats(structure)));
+      if (preview) summary.append(node("p", BUILD_ITEMS[kind].description));
+      details.append(art(structure), summary);
+      body.append(details);
+      if (preview) showPreview(structure, summary, details);
+      else promotions(structure);
     }
 
     forge.addEventListener("keydown", event => {

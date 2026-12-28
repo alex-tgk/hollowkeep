@@ -22,8 +22,11 @@ removes the dialogue and spotlights without restarting the game.
 8. Place an Ember Brazier (e) at the right end of the upper row. The whole plan costs 36 timber.
 9. Start night (n). Weapons fire automatically. Pause (p) to inspect the
    ambush or change speed (1–3). At dawn the first wave has earned you 2 Iron
-   and 4 Fang. Click the Bolt Tower to bind Longbow with the Iron or spend
-   the Fangs on a Repeater. See the [Arsenal](ARSENAL.md).
+   and 4 Fang.
+10. Pick a relic, then click **Open tower** or the marked Bolt Tower.
+    Choose **Rank II · Longbow (1)** for 6 timber and 2 Iron. It raises the
+    rank and binds Longbow together. **Promote (u)** raises the rank without
+    binding a path. See the [Arsenal](ARSENAL.md).
 
 For either wall type, drag from the first tile to the last and release. Or turn
 on **Two taps (j)** and click the two ends separately. Esc cancels a pending

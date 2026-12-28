@@ -128,10 +128,10 @@ if (process.argv.includes("--tech")) {
   const techSeeds = [0, 1, 2, 89];
   const plans = {
     none: [],
-    marksman: ["fletching", "flak-chaser", "truesight"],
-    artificer: ["infusion", "cryoconductor", "overcharge"],
-    architect: ["survey", "kill-corridors", "gauntlet-engineering"],
-    crossover: ["survey", "fletching", "flak-chaser", "focused-flak"]
+    marksman: ["foundations", "fletching", "flak-chaser", "truesight"],
+    artificer: ["foundations", "infusion", "cryoconductor", "overcharge"],
+    architect: ["foundations", "survey", "kill-corridors", "gauntlet-engineering"],
+    crossover: ["foundations", "survey", "fletching", "flak-chaser", "focused-flak"]
   } as const satisfies Record<string, readonly TechId[]>;
   console.log("Tech tree comparison · matched seeds:", techSeeds.join(" "));
   for (const level of ["hard", "nightmare"] as const) {

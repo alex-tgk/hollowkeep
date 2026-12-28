@@ -3,12 +3,13 @@
 
   const { TECH_TREE, getTechStatus, hasTechChoices, TECH_INTERVAL } = window.FortCore;
   const branches = {
-    marksman: ["Marksman", "Projectile towers, support counters and anti-air"],
-    artificer: ["Artificer", "Elemental towers, area damage and frost combos"],
-    architect: ["Architect", "Maze paths, tower coverage and choke points"],
-    vanguard: ["Vanguard", "Counters for elites, heavy enemies and support"],
-    aegis: ["Aegis", "Beacon firepower and resilience"],
-    crossover: ["Crossovers", "Combine discoveries from different branches"]
+    foundation: "Start",
+    marksman: "Marksman",
+    artificer: "Artificer",
+    architect: "Architect",
+    vanguard: "Vanguard",
+    aegis: "Aegis",
+    crossover: "Crossovers"
   };
   const nodesById = new Map(TECH_TREE.map(node => [node.id, node]));
 
@@ -53,7 +54,9 @@
     function prerequisiteList(node) {
       if (!node.requires.length) return null;
       const prefix = node.requires.length < 2 ? "Requires: " : node.requiresAll ? "Requires all: " : "Requires one: ";
-      const list = element("span", "tech-node-prereq", prefix);
+      const list = element("span", "tech-node-prereq");
+      list.append(element("span", "tech-sr-only", prefix));
+      if (node.branch !== "crossover") list.classList.add("tech-sr-only");
       list.id = "tech-prereq-" + node.id;
       for (const [index, id] of node.requires.entries()) {
         if (index > 0) list.append(node.requiresAll ? " + " : " / ");
@@ -96,31 +99,35 @@
     graph.setAttribute("role", "region");
     graph.setAttribute("aria-label", "Scrollable prerequisite graph");
     const map = element("div", "tech-map");
-    const tiers = [...new Set(TECH_TREE.filter(node => node.branch !== "crossover").map(node => node.night))]
+    const tiers = [...new Set(TECH_TREE.filter(node => !["foundation", "crossover"].includes(node.branch)).map(node => node.night))]
       .sort((a, b) => a - b);
     map.style.setProperty("--tier-count", tiers.length);
-    const tierNames = ["Foundation", "Fork", "Capstone", "Mastery"];
+    const tierNames = ["Branch", "Fork", "Capstone", "Mastery"];
+    const start = TECH_TREE.find(node => node.branch === "foundation");
+    map.append(element("span", "tech-map-caption", "Start · N" + start.night));
     for (const [index, night] of tiers.entries()) {
       const caption = element("span", "tech-map-caption", (tierNames[index] ?? "Tier " + (index + 1)) + " · N" + night);
-      caption.style.gridColumn = index + 1;
+      caption.style.gridColumn = index + 2;
       map.append(caption);
     }
     const crossoverNight = Math.min(...TECH_TREE.filter(node => node.branch === "crossover").map(node => node.night));
     map.append(element("span", "tech-map-caption", "Crossovers · N" + crossoverNight + "+"));
 
-    const branchCount = Object.keys(branches).length - 1;
-    for (const [index, [branch, [label, summary]]] of Object.entries(branches).entries()) {
+    const branchCount = Object.keys(branches).length - 2;
+    for (const [index, [branch, label]] of Object.entries(branches).entries()) {
       const nodes = TECH_TREE.filter(node => node.branch === branch);
       if (!nodes.length) continue;
       const section = element("section", "tech-branch");
       section.dataset.branch = branch;
       const crossover = branch === "crossover";
-      section.style.gridRow = crossover ? "2 / span " + branchCount : index + 2;
+      const foundation = branch === "foundation";
+      const side = crossover || foundation;
+      section.style.gridRow = side ? "2 / span " + branchCount : index + 1;
       const name = element("h3", "", label);
       name.id = "tech-branch-" + branch;
       name.tabIndex = -1;
       section.setAttribute("aria-labelledby", name.id);
-      section.append(name, element("p", "tech-branch-copy", summary));
+      section.append(name);
 
       const jump = element("button", "tech-link", label);
       jump.type = "button";
@@ -130,15 +137,15 @@
         const bounds = section.getBoundingClientRect();
         const scroll = graph.getBoundingClientRect();
         graph.scrollTo({
-          left: crossover ? graph.scrollWidth : 0,
-          top: crossover ? 0 : graph.scrollTop + bounds.top - scroll.top - 8
+          left: graph.scrollLeft + bounds.left - scroll.left - 8,
+          top: side ? 0 : graph.scrollTop + bounds.top - scroll.top - 8
         });
       });
       links.append(jump);
       branchLinks.set(branch, jump);
 
       const path = element("div", "tech-path");
-      if (crossover) {
+      if (side) {
         path.append(...nodes.map(card));
       } else {
         for (const night of tiers) {
@@ -178,7 +185,9 @@
         const reason = getTechStatus(state, id);
         button.dataset.status = state.tech.has(id) ? "learned" : reason === null ? "available" : "locked";
         button.setAttribute("aria-disabled", String(reason !== null));
-        status.textContent = reason ?? "Learn upgrade";
+        const shortReason = reason?.startsWith("Requires ") ? "Locked"
+          : reason === "Available at the next tech draft" ? "Next draft" : reason;
+        status.textContent = shortReason ?? "Learn";
         if (reason === null) {
           const { branch } = nodesById.get(id);
           choices.set(branch, (choices.get(branch) ?? 0) + 1);
@@ -188,7 +197,7 @@
       for (const [branch, jump] of branchLinks) {
         const count = choices.get(branch) ?? 0;
         jump.dataset.choices = count > 0 ? String(count) : "";
-        jump.setAttribute("aria-label", branches[branch][0] + (count ? `, ${count} available` : ""));
+        jump.setAttribute("aria-label", branches[branch] + (count ? `, ${count} available` : ""));
       }
     }
 

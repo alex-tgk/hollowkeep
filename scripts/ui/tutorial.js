@@ -19,9 +19,9 @@
 
   const mill = line(BEACON.col - 2, BEACON.col - 2, BEACON.row - 1, "mill");
 
-  function create(game, elements, construction) {
+  function create(game, elements, construction, inspectTower) {
     const { state } = game;
-    const { battlefield, vault, undo } = elements;
+    const { battlefield, vault, forge, undo } = elements;
     const viewport = elements["map-viewport"];
     const panel = document.createElement("section");
     panel.id = "mentor";
@@ -43,6 +43,11 @@
     action.type = skip.type = "button";
     panel.append(portrait, message, action, skip);
 
+    const openPromotion = document.createElement("button");
+    openPromotion.addEventListener("click", () => {
+      window.FortViewport.centerFort();
+      inspectTower(tower[0]);
+    });
     const overlay = document.createElement("div");
     overlay.id = "lesson-marks";
 
@@ -84,16 +89,18 @@
       trigger?.classList.add("lesson-target");
       target = tiles;
       lastView = "";
-      speaker.textContent = step ? `Captain Rowan  ·  ${step} of 9` : "Captain Rowan";
+      speaker.textContent = step ? `Captain Rowan  ·  ${step} of 10` : "Captain Rowan";
       title.textContent = heading;
       hint.textContent = "“" + text + "”";
       action.hidden = !button;
       action.textContent = label ?? "";
-      skip.textContent = state.wave > 1 ? "Finish" : "Skip tutorial";
+      skip.textContent = state.wave > 1 && !step ? "Finish" : "Skip tutorial";
       overlay.replaceChildren(...tiles.map(() => document.createElement("span")));
       overlay.toggleAttribute("data-cue", !!tiles.length);
       if (tiles.length) overlay.firstChild.dataset.call = button === undo ? "Undo (z)" : "Build here";
-      if (vault.open) {
+      if (forge.open) {
+        if (panel.parentNode !== forge) elements["forge-body"].before(panel);
+      } else if (vault.open) {
         if (panel.parentNode !== vault) elements["vault-description"].after(panel);
       } else if (panel.nextSibling !== viewport) viewport.before(panel);
     }
@@ -133,17 +140,40 @@
       spotlight.mark(overlay.firstElementChild, name, () => construction.place(tile));
     }
 
+    function teachPromotion() {
+      const [tile] = tower;
+      const bolt = state.structures.get(tile.index);
+      if (vault.open || state.offers.length) {
+        return show(10, "Promote your first tower", "Pick a relic first. Then we’ll use the timber and Iron you earned to make your Bolt Tower stronger.",
+          vault.open ? undefined : elements["relic-bag"], "Choose relic (l)");
+      }
+      if (bolt?.kind !== "tower") {
+        return show(0, "First watch complete", "Click any tower to see its next rank. A specialty promotion raises the rank and binds a path together.");
+      }
+      if (bolt.level > 1 || bolt.path) {
+        return show(0, "Tower promoted", "Upgrade a tower to strengthen the lane it already covers. After night three, choose a fort upgrade in the tech tree (F2).");
+      }
+      if (forge.open && forge.dataset.towerCell === String(tile.index)) {
+        const specialty = forge.querySelector('[data-promotion="a"]:not(:disabled)');
+        const plain = forge.querySelector('[data-promotion="plain"]:not(:disabled)');
+        const choice = specialty || plain;
+        const hint = specialty
+          ? "Pick Rank II Longbow to add damage and range in one promotion. You can also pick a different option."
+          : plain ? "Promote to Rank II to add damage and range. Specialty promotions also need materials."
+          : "Rank II costs 6 timber. A specialty adds a material cost. Come back when you can afford a promotion.";
+        return show(10, "Choose a promotion", hint, choice, specialty ? "Promote to Longbow" : "Promote to Rank II");
+      }
+      show(10, "Promote your first tower", "Click your gold-marked Bolt Tower to see its next rank. Promoting it can also bind a specialty.",
+        openPromotion, "Open tower", forge.open ? [] : tower);
+      if (overlay.firstChild) overlay.firstChild.dataset.call = "Open tower";
+    }
+
     function guide() {
-      if (state.phase === "lost" || state.wave > 1 && state.phase === "night") return stop();
+      if (state.phase === "lost" || state.wave > 2 || state.wave > 1 && state.phase === "night") return stop();
       if (vault.open && !elements.collection.hidden) {
         return show(0, "The reliquary", "Each new relic joins this collection. Return to your run to continue.", elements["collection-toggle"], "Return");
       }
-      if (state.wave > 1) {
-        const tip = tower.every(placed) && state.materials.iron >= 2
-          ? "Pick a relic, then click your Bolt Tower to bind Longbow with 2 Iron."
-          : "Spend materials on new towers or click a tower to upgrade it.";
-        return show(0, "First watch complete", `We held! You earned ${state.lastReward} timber. After night three, choose an upgrade in the tech tree (F2). ${tip}`);
-      }
+      if (state.wave > 1) return teachPromotion();
       if (state.phase === "night") {
         return show(0, "Watch the ambush", "Here they come, down the southeast road! Watch your towers fire as they turn. Pause with (p).", elements["speed-controls"].lastElementChild, "3× speed (3)");
       }
@@ -169,7 +199,7 @@
     function update(camera) {
       if (!active) return;
       const selected = elements["build-tools"].querySelector('[aria-pressed="true"]')?.dataset.tool;
-      const mode = [selected, state.phase, state.wave, state.offers.length, vault.open, elements.collection.hidden].join("/");
+      const mode = [selected, state.phase, state.wave, state.offers.length, vault.open, elements.collection.hidden, forge.open, forge.dataset.towerCell].join("/");
       if (mode !== lastMode || lastRoutes !== state.routes) {
         lastMode = mode;
         lastRoutes = state.routes;

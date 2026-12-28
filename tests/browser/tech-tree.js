@@ -37,7 +37,9 @@ async page => {
   await el("start-daily").click();
   await chooseRelic();
   await openTech();
-  if (await status("fletching") !== "locked") throw Error("Tech is available before the first milestone");
+  if (await status("foundations") !== "locked") throw Error("Tech is available before the first milestone");
+  const rootPrereq = await card("fletching").locator(".tech-node-prereq").textContent();
+  if (!rootPrereq.includes("Foundations")) throw Error("Fletching does not require the shared root");
   const needs = await card("focused-flak").locator(".tech-node-prereq").textContent();
   if (!needs.includes("Flak Chaser") || !needs.includes("Surveying")) {
     throw Error("Crossover card does not show both prerequisites");
@@ -80,7 +82,10 @@ async page => {
   await startNight();
   await chooseRelic();
   await tree.waitFor({ state: "visible" });
-  if (await status("fletching") !== "available") throw Error("Milestone has no starting tech");
+  const picks = tree.locator('[data-tech][data-status="available"]');
+  if (await picks.count() !== 1 || await picks.first().getAttribute("data-tech") !== "foundations") {
+    throw Error("First milestone must have exactly one choice: Foundations");
+  }
 
   // A deferred pick survives a reload and still gates the next night.
   await page.reload();
@@ -90,10 +95,10 @@ async page => {
   await closeTech();
   await el("start-night").click();
   await tree.waitFor({ state: "visible" });
-  if (await status("fletching") !== "available") throw Error("Pending tech did not block Start night");
-  await card("fletching").click();
+  if (await status("foundations") !== "available") throw Error("Pending tech did not block Start night");
+  await card("foundations").click();
   if (!await tree.isVisible()) await openTech();
-  if (await status("fletching") !== "learned" || await status("survey") !== "locked") {
+  if (await status("foundations") !== "learned" || await picks.count() !== 0) {
     throw Error("Milestone did not consume exactly one pick");
   }
   await closeTech();
@@ -108,10 +113,10 @@ async page => {
   await el("load-dawn").click();
   await chooseResearch();
   await openTech();
-  if (await status("fletching") !== "learned" || await status("survey") !== "locked") {
+  if (await status("foundations") !== "learned" || await picks.count() !== 0) {
     throw Error("Resumed dawn lost its learned tech or granted a second pick");
   }
   await closeTech();
   if (problems.length) throw Error(problems.join("; "));
-  return "Tech prompts at night four, shows crossover prerequisites, gates Start night and restores the learned node";
+  return "Foundations is the only first pick, gates Start night, and persists after the next dawn";
 }

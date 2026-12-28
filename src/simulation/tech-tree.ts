@@ -1,10 +1,11 @@
 import { BEACON, ENEMY_TYPES } from "./rules.ts";
 import {
-  TECH_TREE, damageBonuses, surveyRange, longSightRange, focusedFlakRange, frostfireRange,
+  TECH_TREE, FOUNDATION_TECH, damageBonuses, foundationRange, surveyRange, longSightRange, focusedFlakRange, frostfireRange,
   corridorTiles, lastLineRadius, gauntletTiles, healthyFraction, fieldSurgeryRepair,
   rekindleRepair, bulwarkLightArmor, wardedDomeArmor, bodyguardArmor,
   type TechId, type TechNode
 } from "./tech-catalog.ts";
+import { isUtilityKind } from "./utility.ts";
 import type { Enemy, GameState, Structure } from "./model.ts";
 
 export { TECH_TREE, type TechBranch, type TechId, type TechNode } from "./tech-catalog.ts";
@@ -65,14 +66,23 @@ const legacyGates: Partial<Record<TechId, number>> = {
   "kill-corridors": 5, "last-line": 5
 };
 
-// Replay in purchase order to verify prerequisites and forks. Legacy XP
-// saves may have picked more than one node between milestones.
-export function validateTech(learned: unknown, wave: number): Set<TechId> | null {
-  if (!Array.isArray(learned) || learned.length > TECH_TREE.length) return null;
+function checkpointGate(node: TechNode, hasDescendants: boolean) {
+  // Preserve gates used before Foundations, including saves from the XP era.
+  if (node.id === FOUNDATION_TECH && hasDescendants) return 2;
+  const isDelayedBranch = node.branch !== "crossover" && node.branch !== "foundation" && node.night < 16;
+  return legacyGates[node.id] ?? (isDelayedBranch ? node.night - TECH_INTERVAL : node.night);
+}
+
+// Only old saves may omit the shared root. Resaving a grandfathered build
+// preserves it and must continue to accept any already-learned early nodes.
+export function validateTech(learned: unknown, wave: number, preFoundation = false): Set<TechId> | null {
+  if (!Array.isArray(learned)) return null;
+  const ids: unknown[] = preFoundation && learned.length ? [FOUNDATION_TECH, ...learned] : learned;
+  if (ids.length > TECH_TREE.length) return null;
   const tech = new Set<TechId>();
-  for (const id of learned) {
+  for (const id of ids) {
     const node = typeof id === "string" ? byId.get(id) : undefined;
-    if (!node || progressStatus({ wave, tech }, node, legacyGates[node.id]) !== null) return null;
+    if (!node || progressStatus({ wave, tech }, node, checkpointGate(node, ids.length > 1)) !== null) return null;
     tech.add(node.id);
   }
   return tech;
@@ -84,8 +94,9 @@ const supportsOrBosses = new Set<Enemy["kind"]>(["necromancer", "herald", "shiel
 const heavies = new Set<Enemy["kind"]>(["brute", "breaker", "warden"]);
 
 export function techRange(tech: ReadonlySet<TechId>, kind: Structure["kind"]) {
-  if (kind === "mill") return 0;
-  let extra = tech.has("survey") ? surveyRange : 0;
+  if (kind === "mill" || isUtilityKind(kind)) return 0;
+  let extra = tech.has(FOUNDATION_TECH) ? foundationRange : 0;
+  if (tech.has("survey")) extra += surveyRange;
   if (bowTowers.has(kind) && tech.has("long-sight")) extra += longSightRange;
   if (kind === "sky" && tech.has("focused-flak")) extra += focusedFlakRange;
   if (kind === "frost" && tech.has("frostfire-grid")) extra += frostfireRange;

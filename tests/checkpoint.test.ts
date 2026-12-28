@@ -86,12 +86,15 @@ test("bad or incompatible saves never partially replace a live run", () => {
 
 test("legacy dawns keep beacon health percentage and any purchased tech", () => {
   const save = JSON.parse(firstDawn().saveDawn()!);
-  for (const version of [1, 2]) {
+  for (const version of [1, 2, 3]) {
     const game = createGame();
-    assert.ok(game.resumeDawn(JSON.stringify({ ...save, version, beaconHp: 55, xp: 100, tech: ["fletching"] })));
+    assert.ok(game.resumeDawn(JSON.stringify({ ...save, version, beaconHp: version === 3 ? 165 : 55, xp: 100, tech: ["fletching"] })));
     assert.equal(game.state.beacon.hp, BEACON_HP * 0.55);
-    assert.deepEqual([...game.state.tech], version === 2 ? ["fletching"] : []);
+    assert.deepEqual([...game.state.tech], version === 1 ? [] : ["foundations", "fletching"]);
     assert.equal(game.state.techPending, false);
+    const reloaded = createGame();
+    assert.ok(reloaded.resumeDawn(game.saveDawn()!));
+    assert.deepEqual(reloaded.state, game.state);
   }
 });
 
@@ -103,9 +106,23 @@ test("a milestone choice survives reload and only one upgrade can be picked", ()
   assert.equal(game.state.techPending, true);
   assert.ok(game.chooseRelic(game.state.offers[0]));
   assert.equal(game.startNight(), false);
-  assert.ok(game.learnTech("fletching"));
+  assert.equal(game.learnTech("fletching"), false);
+  assert.ok(game.learnTech("foundations"));
   assert.equal(game.state.techPending, false);
   assert.equal(game.learnTech("survey"), false);
   assert.ok(game.startNight());
   assert.equal(game.learnTech("survey"), false);
+});
+
+test("an older night-four draft with branch tech already learned can continue", () => {
+  const save = JSON.parse(firstDawn().saveDawn()!);
+  const raw = JSON.stringify({
+    ...save, version: 3, wave: 4, research: ["salvo"], techPending: true, tech: ["fletching"]
+  });
+  const game = createGame();
+  assert.ok(game.resumeDawn(raw));
+  assert.deepEqual([...game.state.tech], ["foundations", "fletching"]);
+  assert.equal(game.state.techPending, false);
+  assert.ok(game.chooseRelic(game.state.offers[0]));
+  assert.ok(game.startNight());
 });

@@ -126,7 +126,7 @@
   const forge = window.FortForge.create(game, elements, giveFeedback);
   const construction = createConstruction(board, elements["build-tools"], game, giveFeedback, forge.inspect);
 
-  const tutorial = window.FortTutorial.create(game, elements, construction);
+  const tutorial = window.FortTutorial.create(game, elements, construction, forge.inspect);
   elements["start-night"].addEventListener("click", () => {
     if (state.offers.length) return expedition.showVault();
     if (state.choices.length) return orders.showCouncil();

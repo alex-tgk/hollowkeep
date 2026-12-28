@@ -8,7 +8,8 @@ import { CAMPAIGN_LENGTH } from "./waves.ts";
 
 import { hasTechChoices, isTechMilestone, validateTech } from "./tech-tree.ts";
 
-const VERSION = 3;
+const VERSION = 4;
+const MILESTONE_VERSION = 3;
 const LEGACY_BEACON_HP = 100;
 
 // A dawn is a single point in the run, before the player spends the reward.
@@ -39,7 +40,7 @@ const inventory = (bag: Inventory) => [bag.iron, bag.fang, bag.aether].every(cou
 
 function validRun(data: Save) {
   const { wave, report, research: learned, offers, relics, seed } = data;
-  if (![1, 2, VERSION].includes(data.version) || !report || !count(wave) || wave < 2 || wave > 10000 ||
+  if (![1, 2, MILESTONE_VERSION, VERSION].includes(data.version) || !report || !count(wave) || wave < 2 || wave > 10000 ||
       !(typeof seed === "string" || Number.isFinite(seed)) ||
       !Object.hasOwn(DIFFICULTIES, data.difficulty) || typeof data.expert !== "boolean" ||
       !Object.hasOwn(powers, data.power) || typeof data.showRoutes !== "boolean" ||
@@ -47,7 +48,7 @@ function validRun(data: Save) {
 
   if (![data.score, data.wood, data.lastReward, data.rerolls, data.beaconHp, data.stream,
       report.beacon, report.damage, report.breaches, report.tower, report.ember, report.thorns].every(count) ||
-      data.beaconHp < 1 || data.beaconHp > (data.version < VERSION ? LEGACY_BEACON_HP : BEACON_HP) || data.stream > 0xffffffff ||
+      data.beaconHp < 1 || data.beaconHp > (data.version < MILESTONE_VERSION ? LEGACY_BEACON_HP : BEACON_HP) || data.stream > 0xffffffff ||
       typeof report.bloodMoon !== "boolean" || !inventory(data.materials) || !inventory(report.drops)) return false;
 
   if (!Array.isArray(offers) || offers.length !== (wave % 2 === 0 ? 3 : 0) ||
@@ -94,12 +95,15 @@ export function readDawn(raw: string) {
     const { seed, difficulty, expert, wave, score, wood, materials, lastReward, report,
       power, priority, showRoutes, rerolls, relics, offers } = data;
     const research = new Set(data.research);
-    const tech = validateTech(data.version === 1 ? [] : data.tech, wave);
+    const tech = validateTech(data.version === 1 ? [] : data.tech, wave, data.version < VERSION);
     if (!tech) return null;
     const canDraft = isTechMilestone(wave) && hasTechChoices({ wave, tech });
-    if (data.version === VERSION && (typeof data.techPending !== "boolean" || (data.techPending && !canDraft))) return null;
-    const techPending = data.version === VERSION ? data.techPending : canDraft;
-    const beaconHp = data.version < VERSION ? data.beaconHp * BEACON_HP / LEGACY_BEACON_HP : data.beaconHp;
+    const savedDraft = data.version >= MILESTONE_VERSION;
+    if (savedDraft && (typeof data.techPending !== "boolean" || (data.techPending && !isTechMilestone(wave)))) return null;
+    if (data.version === VERSION && data.techPending && !canDraft) return null;
+    // An old draft may no longer offer a pick once the new tier gates apply.
+    const techPending = canDraft && (!savedDraft || data.techPending);
+    const beaconHp = data.version < MILESTONE_VERSION ? data.beaconHp * BEACON_HP / LEGACY_BEACON_HP : data.beaconHp;
     const run = {
       seed, difficulty, expert, wave, score, wood, materials, lastReward, report,
       power, priority, showRoutes, rerolls, relics, offers, research, techPending, tech, ...fort,

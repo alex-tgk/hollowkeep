@@ -14,13 +14,15 @@ the shortfall and where to find the required material.
 | Aether | Wisp +1, Herald +2, Necromancer +2, Warden +3 |
 
 Drops are automatic. Placing an advanced tower spends the recipe **each time**.
-Click a placed tower during the day, or use Upgrade (v), to open its forge.
-Timber raises its rank (u): II costs 6, III costs another 10. Offensive
-towers deal 1×, 1.8×, and 3.1× their base damage at ranks I–III. Every rank
-also extends range; Frost Wards gain 0.75 tiles per rank. Upgrade to cover the
-same lane more efficiently, or build another tower to reach a different lane. Bind one of two
-paths with (1) or (2) at any rank. The path costs materials separately; raising
-rank keeps it. Look for changes in the tower art, rank pips and A/B marks.
+Click a placed tower or use Upgrade (v) to open its promotions. Rank II costs
+6 timber and rank III costs 10. Use **Promote (u)** for rank only, or choose
+a specialty promotion (1 or 2) to raise the rank and bind the path together
+for timber plus the shown materials. A bound path stays active. An unbound
+rank III tower can still bind a path for materials only.
+
+Offensive towers deal 1×, 1.8×, and 3.1× base damage at ranks I–III. Every
+rank extends range; Frost Wards gain 0.75 tiles per rank. Upgrade to strengthen
+the same lane efficiently or build another tower to reach a different lane.
 
 | Tower | Timber | Also costs | A | B |
 | --- | ---: | --- | --- | --- |
@@ -93,7 +95,9 @@ charges left. They follow normal routes. None attacks buildings along an open pa
 After nights **3, 6, 9, …**, choose one free upgrade. The tree opens once
 any other dawn choices are dismissed. Close it to inspect the board;
 you’ll need to make your pick before starting the next night. **Tech (F2)**
-lets you browse the full tree at any time. Read the graph from left to right;
+lets you browse the full tree at any time. The first draft grants
+**Foundations** (+0.2 tower and ward range). The second draft opens the five
+branches from that shared starting node. Read the graph from left to right;
 hover or focus a card to trace its links. On small screens, pan the graph or
 use the branch shortcuts above it.
 
@@ -101,7 +105,8 @@ Branch upgrades have prerequisites or exclusive forks. Crossover upgrades
 require every prerequisite, so plan investments in more than one branch
 if you're aiming for a hybrid. Tech stacks with relics, tower paths, and
 council research. New runs reset the tree. Dawn checkpoints preserve learned
-tech and pending choices. Older saves keep their learned upgrades; XP is gone.
+tech and pending choices. Older saves keep their learned upgrades and get
+Foundations automatically if they already have tech.
 
 The beacon now has **300 HP** on every difficulty. Older saves preserve
 their percentage of health, and beacon health contributes the same maximum
