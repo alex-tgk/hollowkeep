@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const { BUILD_ITEMS, MATERIALS, constructionCost, PATHS } = window.FortSimulation;
+  const { BUILD_ITEMS, MATERIALS, constructionCost, PATHS, isUtilityKind } = window.FortSimulation;
   const { badge, sources } = window.FortMaterials;
 
   function availability(state, kind) {
@@ -22,7 +22,7 @@
   }
 
   function create(palette, state) {
-    const tools = [...palette.querySelectorAll("[data-tool]")].filter(b => PATHS[b.dataset.tool]);
+    const tools = [...palette.querySelectorAll("[data-tool]")].filter(b => PATHS[b.dataset.tool] || isUtilityKind(b.dataset.tool));
     const entries = tools.map(button => {
       const kind = button.dataset.tool;
       const { recipe } = availability(state, kind);

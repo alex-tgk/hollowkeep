@@ -45,6 +45,7 @@
     write("phase-title", day ? "Day" : lost ? "Fallen" : "Night");
     elements["phase-icon"].setAttribute("href", day ? "#icon-sun" : "#icon-moon");
     elements["build-tools"].hidden = !day;
+    elements["utility-builds"].hidden = !day;
     elements.undo.hidden = !day;
     elements["scout-intel"].hidden = lost;
     elements["defense-tools"].hidden = day || lost;

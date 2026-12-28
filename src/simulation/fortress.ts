@@ -1,4 +1,5 @@
 import { BEACON_CELL, CELLS } from "./cells.ts";
+import { isTowerKind } from "./paths.ts";
 import type { EmitEffect, Strike } from "./damage.ts";
 import type { GameState, Point } from "./model.ts";
 
@@ -9,7 +10,7 @@ const distance = (from: Point, to: Point) => Math.hypot(to.x - from.x, to.y - fr
 export function findRelays(state: GameState, previewCell?: number) {
   const remaining = new Set<Point>();
   for (const [cell, tower] of state.structures) {
-    if (tower.kind !== "mill" && tower.integrity !== 0) remaining.add(CELLS[cell]);
+    if (isTowerKind(tower.kind) && tower.integrity !== 0) remaining.add(CELLS[cell]);
   }
   if (previewCell !== undefined && CELLS[previewCell]) remaining.add(CELLS[previewCell]);
   const paths: Point[][] = [[beacon]];

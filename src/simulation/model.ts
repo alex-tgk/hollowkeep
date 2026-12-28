@@ -71,6 +71,7 @@ export interface Enemy extends Point {
   maxHp: number;
   speed: number;
   slowed: boolean;
+  snare?: number;
   hasted?: boolean;
   shielded?: boolean;
   raises?: number;

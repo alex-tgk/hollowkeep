@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const { COLS, ROWS, BUILD_ITEMS } = window.FortCore;
+  const { COLS, ROWS, BUILD_ITEMS, isUtilityKind, SIGNAL_RADIUS } = window.FortCore;
   const { availability } = window.FortAvailability;
   const { point } = window.FortViewport;
   const { FORT, PATHS, towerStats } = window.FortSimulation;
@@ -12,11 +12,13 @@
     t: "tower", f: "frost", e: "ember",
     d: "storm", c: "cannon", o: "venom",
     i: "prism", y: "sky", x: "repeater",
+    6: "snare", 7: "signal", 8: "waystone",
     v: "upgrade", s: "salvage"
   };
   const names = { wall: "Build", mill: "Mill", tower: "Bolt", frost: "Frost", ember: "Ember", storm: "Storm", cannon: "Cannon" };
 
   function createConstruction(board, palette, game, showFeedback, inspect) {
+    const utility = document.getElementById("utility-tools");
     const { state } = game;
     const cursor = { ...initialTile };
     let selectedTool = "wall";
@@ -34,7 +36,7 @@
       drag.select(tool);
       selectedTool = tool;
       document.getElementById("tool-info").textContent = descriptions[tool];
-      for (const button of [...palette.children, ...workshop]) {
+      for (const button of [...palette.children, ...utility.children, ...workshop]) {
         button.setAttribute("aria-pressed", button.dataset.tool === tool);
       }
     }
@@ -58,7 +60,8 @@
       const repairing = wall && (selectedTool === "wall" || selectedTool === wall.kind);
       const kind = repairing ? wall.kind : selectedTool;
       const action = repairing ? "repair" : "build";
-      const range = PATHS[kind] ? towerStats({ kind, level: 1 }, state).range : undefined;
+      const range = kind === "signal" ? SIGNAL_RADIUS
+        : PATHS[kind] ? towerStats({ kind, col, row, level: 1 }, state).range : undefined;
       return { action, kind, cost, range, valid: game.canBuild(col, row, selectedTool) };
     }
 
@@ -68,13 +71,14 @@
         const name = tower.path ? PATHS[tower.kind][tower.path].label : BUILD_ITEMS[tower.kind].label;
         return `${name} · Rank ${tower.level} · Enter to inspect`;
       }
+      if (action !== "salvage" && isUtilityKind(tower?.kind)) return descriptions[tower.kind];
       if (cost === null) {
         const index = tile.row * COLS + tile.col;
         const wall = state.walls.get(index);
         if (state.expert && wall && wall.hp < wall.maxHp) {
           return "Expert: damaged walls cannot be repaired or replaced.";
         }
-        if (action === "salvage") return "Select a wall, weapon, ward or mill.";
+        if (action === "salvage") return "Select a wall or building.";
         if (action === "upgrade") return "Select a wooden wall, weapon or ward.";
         if (tile.col === state.beacon.col && tile.row === state.beacon.row) {
           return "The beacon occupies this tile.";
@@ -82,13 +86,14 @@
         if (action === "repair") return "This wall is already at full strength.";
         if (state.terrain.has(index)) return "Natural barriers block building and ground troops.";
         if (state.structures.has(index) || wall?.hp) return "This tile is occupied.";
-        if (kind === "mill") {
-          const mills = [...state.structures.values()].filter(item => item.kind === "mill");
-          if (mills.length >= BUILD_ITEMS.mill.limit) return "Timber mill limit reached.";
+        const item = BUILD_ITEMS[kind];
+        if (item?.limit) {
+          const count = [...state.structures.values()].filter(structure => structure.kind === kind).length;
+          if (count >= item.limit) return `${item.label} limit reached (${item.limit}).`;
         }
         return "Enemy entrances must stay clear.";
       }
-      if (action === "build" && PATHS[kind]) {
+      if (action === "build" && (PATHS[kind] || isUtilityKind(kind))) {
         const { price, reason } = availability(state, kind);
         return reason || `Place ${BUILD_ITEMS[kind].label} · ${price}`;
       }
@@ -114,7 +119,7 @@
     function chooseTool(kind, keyboard) {
       if (state.expert && kind === "salvage") return showFeedback(lockedSalvage);
       selectTool(kind);
-      if (PATHS[kind]) {
+      if (PATHS[kind] || isUtilityKind(kind)) {
         const { reason } = availability(state, kind);
         if (reason) {
           showFeedback(reason);
@@ -156,7 +161,7 @@
         <span class="tool-cost" aria-label="${item.cost} timber">${item.cost}</span>`;
       window.FortToolArt.draw(button.querySelector("canvas"), kind);
       button.addEventListener("click", event => chooseTool(kind, event.detail === 0));
-      palette.append(button);
+      (isUtilityKind(kind) ? utility : palette).append(button);
     }
     for (const button of workshop) {
       button.addEventListener("click", event => chooseTool(button.dataset.tool, event.detail === 0));
@@ -254,7 +259,9 @@
       const placed = state.structures.get(index);
       const plan = selectedTool !== "salvage" && PATHS[placed?.kind]
         ? { ...hover, action: "upgrade", kind: placed.kind, range: towerStats(placed, state).range, valid: true }
-        : { ...hover, ...tilePlan(hover) };
+        : selectedTool !== "salvage" && placed?.kind === "signal"
+          ? { ...hover, action: "inspect", kind: "signal", range: SIGNAL_RADIUS, valid: true }
+          : { ...hover, ...tilePlan(hover) };
       if (plan.valid && BUILD_ITEMS[plan.kind]?.hp) {
         const walls = new Map(state.walls);
         if (plan.action === "salvage") walls.delete(index);
@@ -281,7 +288,11 @@
     }
 
     const refreshCosts = window.FortAvailability.create(palette, state);
-    const update = () => refreshCosts(selectedTool);
+    const refreshUtility = window.FortAvailability.create(utility, state);
+    function update() {
+      refreshCosts(selectedTool);
+      refreshUtility(selectedTool);
+    }
     function aim(tile) {
       Object.assign(cursor, { col: tile.col, row: tile.row });
       usingKeyboard = true;

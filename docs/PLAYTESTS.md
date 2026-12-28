@@ -1,5 +1,20 @@
 # Hollowkeep playtest log
 
+## Milestone tech and 300 HP beacon
+
+`npm run balance -- --tech`: 40 matched runs, seeds 0, 1, 2 and 89. All
+plans used the same switchback, 300 HP cap and tower priorities. The no-tech
+control bypasses mandatory choices only in the benchmark. Each of the five
+Hard plans cleared 4/4 with zero beacon damage. On Nightmare, the control
+cleared 3/4 and the Marksman, Artificer, Architect and Focused Flak plans
+each cleared 4/4. Every invested run completed its selected tech plan.
+This compares choices with the new shared health cap, not against old runs
+with 100 HP or the earlier XP system.
+
+Chromium regression covered automatic first draft after night 3, closing to
+inspect, the Start night gate, the two named crossover requirements, and
+reloading both a pending draft and a learned pick.
+
 ## Historical: run XP and branching tech
 
 On revision `77dc3ab` (before tech milestones and 300 beacon HP),

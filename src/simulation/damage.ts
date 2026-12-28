@@ -10,7 +10,7 @@ export type BoltSource = "beacon" | "tower";
 type Weapon = BoltSource | "ember" | "thorns";
 type DamageSource = Weapon | "lightning" | "shatter" | "thorn" | "storm" | "cannon" | "venom" | "prism" | "sky" | "repeater";
 type EffectKind = "bolt" | "lightning" | "ember" | "shatter" | "hit" | "damage" | "kill"
-  | "cannon" | "prism" | "flak" | "freeze" | "tempest" | "blizzard" | "revive";
+  | "cannon" | "prism" | "flak" | "freeze" | "tempest" | "blizzard" | "revive" | "snare" | "waystone";
 
 export type EmitEffect = (
   kind: EffectKind,

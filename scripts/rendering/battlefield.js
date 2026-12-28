@@ -4,7 +4,7 @@
   const { TILE, WIDTH, HEIGHT,
     palettes, drawGeography, drawGrid, watchLight, drawMists, drawAtmosphere, sceneryTime,
     wallSpans, paintPalisade, drawTimberStake, drawBulwark, drawWall,
-    decorations, drawDecoration, drawBeacon, drawStructure, drawEnemy, drawEffects,
+    decorations, drawDecoration, drawBeacon, drawStructure, drawEnemy, drawEffects, isGroundUtility,
     drawRoutes, drawFlightRoutes, drawApproaches, drawBreachWarnings, drawEliteCrown, drawSiegeAura, drawBossHealth } = window.FortRendering;
 
   const wholeMap = { x: 0, y: 0, width: WIDTH, height: HEIGHT };
@@ -86,6 +86,10 @@
     const visible = ({ col, row }) =>
       (col + 2) * TILE > camera.x && (col - 1) * TILE < camera.x + camera.width &&
       (row + 2) * TILE > camera.y && (row - 1) * TILE < camera.y + camera.height;
+    const visibleStructures = Array.from(structures?.values() ?? []).filter(visible);
+    for (const utility of visibleStructures) {
+      if (isGroundUtility(utility.kind)) drawStructure(ctx, utility, night, time);
+    }
     for (const enemy of enemies) drawSiegeAura(ctx, enemy, time);
     const items = [
       {y: beacon.row + 0.5, render: () => drawBeacon(ctx, state, time, night, hover)},
@@ -97,7 +101,7 @@
         y: wall.row + 0.55,
         render: () => drawWall(ctx, wall, walls, night, beacon, time),
       })),
-      ...Array.from(structures?.values() ?? []).filter(visible).map((structure) => ({
+      ...visibleStructures.filter(structure => !isGroundUtility(structure.kind)).map((structure) => ({
         y: structure.row + (structure.kind === 'frost' ? 0.02 : 0.6),
         render: () => drawStructure(ctx, structure, night, time),
       })),

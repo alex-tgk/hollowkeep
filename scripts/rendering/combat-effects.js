@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { TILE, WIDTH, ellipse, polygon, strokePath, painting, magic, drawSupport, drawSupportMarks, drawRevive,
+  const { TILE, WIDTH, ellipse, polygon, strokePath, painting, magic, drawSupport, drawSupportMarks, drawRevive, drawUtilityTrigger,
     signature, freeze, drawTowerStrike, drawProjectile, drawBlast, drawLightning, drawImpact, drawKill } = window.FortRendering;
   const { halo, glint, ring, reduced, colors } = magic;
   const pelts = {
@@ -135,6 +135,7 @@
   }
 
   const renderers = {
+    snare: drawUtilityTrigger, waystone: drawUtilityTrigger,
     built: drawBuilt, revive: drawRevive,
     freeze, blizzard: signature, tempest: signature,
     prism: drawTowerStrike, cannon: drawTowerStrike, flak: drawTowerStrike,

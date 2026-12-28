@@ -1,8 +1,12 @@
 import { techRange } from "./tech-tree.ts";
 import { BUILD_ITEMS } from "./rules.ts";
 import type { GameState, Material, Structure } from "./model.ts";
+import { isUtilityKind, signalRangeBonus, type UtilityKind } from "./utility.ts";
 
-export type TowerKind = Exclude<Structure["kind"], "mill">;
+export type TowerKind = Exclude<Structure["kind"], "mill" | UtilityKind>;
+export function isTowerKind(kind: Structure["kind"]): kind is TowerKind {
+  return kind !== "mill" && !isUtilityKind(kind);
+}
 export interface PathOption {
   label: string;
   info: string;
@@ -51,12 +55,13 @@ export const PATHS: Record<TowerKind, Record<"a" | "b", PathOption>> = {
 
 // Permanent stats for the inspector and combat. Temporary modifiers are
 // resolved on the battlefield.
-export function towerStats(structure: Structure, state: GameState) {
+export function towerStats(structure: Structure, state: GameState, signalBonus?: number) {
   const { kind, level, path } = structure;
-  if (kind === "mill") return { range: 0, damage: 0, interval: 0 };
+  if (!isTowerKind(kind)) return { range: 0, damage: 0, interval: 0 };
   const item = BUILD_ITEMS[kind];
   const bonus = (level - 1) * 0.5;
-  let range = item.range + bonus + techRange(state.tech, kind);
+  const signal = signalBonus ?? signalRangeBonus(state.structures.values(), structure);
+  let range = item.range + bonus + techRange(state.tech, kind) + signal;
   let damage = (item.damage ?? 0) * (1 + bonus);
   let interval = item.interval ?? 0;
   if (kind === "tower" && state.research.has("eagle")) range += 1.5;

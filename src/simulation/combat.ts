@@ -1,6 +1,7 @@
 import { ENEMY_TYPES, SPAWNS } from "./rules.ts";
 import { indexOf, CELLS, BEACON_CELL, besideWall, blocksTravel, towerBlocks, towerIntegrity, type Battlefield } from "./battlefield.ts";
 import { techBeaconArmor } from "./tech-tree.ts";
+import { SNARE_SPEED, triggerGroundUtility } from "./utility.ts";
 import { createWeapons, type EmitEffect } from "./weapons.ts";
 import { raiseFallen } from "./support.ts";
 import type { Enemy, GameState, WavePlan } from "./model.ts";
@@ -92,6 +93,7 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
     const type = ENEMY_TYPES[enemy.kind];
     enemy.attackDelay = Math.max(0, enemy.attackDelay - dt);
     enemy.stall = Math.max(0, enemy.stall - dt);
+    if (enemy.snare) enemy.snare = Math.max(0, enemy.snare - dt);
     if (enemy.stall > 0) return;
     const destination = enemy.destination ?? nextCell(enemy.tile, type);
     if (destination === null) return;
@@ -145,16 +147,21 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
 
     const distance = Math.hypot(enemy.x - x, enemy.y - y);
     const frost = state.power === "winter" ? 0.65 : 0.48;
-    const slow = 1 - frost * (enemy.elite === "rime" ? 0.35 : 1);
+    const frostSpeed = enemy.slowed ? 1 - frost * (enemy.elite === "rime" ? 0.35 : 1) : 1;
+    const slow = enemy.snare ? Math.min(SNARE_SPEED, frostSpeed) : frostSpeed;
     const haste = enemy.hasted ? ENEMY_TYPES.herald.haste : 1;
     const weather = state.weather === "snow" ? 0.9 : 1;
-    const moveDistance = enemy.speed * haste * (enemy.slowed ? slow : 1) * weather * dt;
+    const moveDistance = enemy.speed * haste * slow * weather * dt;
     if (distance <= moveDistance) {
       enemy.x = x;
       enemy.y = y;
       enemy.tile = destination;
       enemy.destination = null;
       enemy.steps++;
+      if (!type.flying) {
+        const trigger = triggerGroundUtility(enemy, tower, state.mission.guard);
+        if (trigger) effect(trigger, x, y, trigger === "snare" ? 0.36 : 0.42, {});
+      }
       if (!type.flying && (state.relics.thorn || state.tech.has("kill-corridors") || state.tech.has("furnace-lanes")) &&
           besideWall(destination, state.walls)) {
         enemy.wallSteps++;

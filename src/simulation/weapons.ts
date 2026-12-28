@@ -3,7 +3,8 @@ import { CELLS, BEACON_CELL } from "./cells.ts";
 import { createDamage, type EmitEffect, type BoltSource } from "./damage.ts";
 import { createSpecialists } from "./specialists.ts";
 import { createFortress } from "./fortress.ts";
-import { towerStats } from "./paths.ts";
+import { isTowerKind, towerStats } from "./paths.ts";
+import { signalRangeBonus } from "./utility.ts";
 import type { Enemy, GameState, Point, Structure } from "./model.ts";
 
 export type { EmitEffect } from "./damage.ts";
@@ -13,6 +14,7 @@ export function createWeapons(state: GameState, effect: EmitEffect) {
   const specialists = createSpecialists(state, effect, strike);
   const fortress = createFortress(state, effect, strike);
   let nextBolt = 0;
+  let signalPosts: Structure[] | undefined;
   let boltsFired = 0;
 
   function targetAt(origin: Point, range: number, kind?: Structure["kind"], exclude?: Enemy): Enemy | null {
@@ -91,10 +93,12 @@ export function createWeapons(state: GameState, effect: EmitEffect) {
 
   function fireStructure(structure: Structure, origin: Point, dt: number) {
     const { kind } = structure;
-    if (kind === "mill" || kind === "frost") return;
+    if (!isTowerKind(kind) || kind === "frost") return;
     structure.cooldown = Math.max(0, structure.cooldown - dt);
     if (structure.cooldown > 0) return;
-    const { range, damage, interval } = towerStats(structure, state);
+    // Posts are immobile and cannot be damaged during a battle.
+    const signal = signalPosts && signalRangeBonus(signalPosts, structure);
+    const { range, damage, interval } = towerStats(structure, state, signal);
     const focus = kind === "prism" ? specialists.focused(structure, origin, range) : null;
     const target = focus ?? targetAt(origin, range, kind);
     if (!target) return;
@@ -139,6 +143,7 @@ export function createWeapons(state: GameState, effect: EmitEffect) {
   }
 
   function reset() {
+    signalPosts = [...state.structures.values()].filter(structure => structure.kind === "signal");
     specialists.reset();
     fortress.reset();
     nextBolt = 0;

@@ -1,4 +1,5 @@
 import type { Difficulty, EnemyType } from "./model.ts";
+import { UTILITY_BUILDINGS } from "./utility.ts";
 
 interface Item {
   label: string;
@@ -57,7 +58,8 @@ export const BUILD_ITEMS = defineItems({
   prism: { label: "Prism", cost: 11, description: "Sustained beams ramp up to triple damage on one target", range: 3.3, damage: 4, interval: 0.36 },
   sky: { label: "Skywatch", cost: 9, description: "Fires heavy bolts at flying enemies only", range: 4.7, damage: 36, interval: 0.8 },
   repeater: { label: "Repeater", cost: 8, description: "Rapid fire for cutting down runners at close range", range: 2.8, damage: 5, interval: 0.26 },
-  mill: { label: "Timber Mill", cost: 7, description: "+3 timber at dawn, up to 2 mills", income: 3, limit: 2 }
+  mill: { label: "Timber Mill", cost: 7, description: "+3 timber at dawn, up to 2 mills", income: 3, limit: 2 },
+  ...UTILITY_BUILDINGS
 });
 export const ENEMY_TYPES = defineEnemies({
   prowler: { label: "Prowler", health: 27, speed: 1.4, attack: 1, siege: 1, interval: 0.7 },

@@ -23,7 +23,7 @@
         drawBulwark(ctx, 36, 43, false);
       } else {
         const height = { tower: 74, storm: 65, cannon: 50, venom: 64, sky: 65, prism: 68,
-          repeater: 65, mill: 45, frost: 53, ember: 52 }[kind] ?? 60;
+          repeater: 65, mill: 45, frost: 53, ember: 52, snare: 32, signal: 60, waystone: 41 }[kind] ?? 60;
         const scale = Math.min(1, 69 / (height + (level > 1 || path ? 30 : 22)));
         ctx.translate(36, 2 + height * scale);
         ctx.scale(scale, scale);

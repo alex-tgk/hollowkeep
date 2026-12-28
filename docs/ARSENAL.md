@@ -50,6 +50,21 @@ integrity is 60, 90 or 120 by rank. A red X means it's offline: enemies can
 walk through it, it stops attacking or slowing them and it can't relay Storm
 Citadel lightning. It recovers at dawn with its rank and path intact.
 
+## Utility buildings
+
+The Utility row adds tools that never block a route. Build them on open tiles;
+they don't gain tower ranks or take part in Storm Citadel relays.
+
+| Building | Timber | Limit | Effect |
+| --- | ---: | ---: | --- |
+| Snare Bed (6) | 4 | 3 | Ground enemies crossing it move 40% slower for 0.8s. |
+| Signal Post (7) | 6 | 2 | Weapons within 2.5 tiles gain +0.6 range. Does not stack or extend Frost Wards. |
+| Waystone (8) | 5 | 2 | Ground enemies crossing it lose one quarter of their starting March Guard. |
+
+Place Snare Beds in tower range, and put Waystones before your first bend so
+weapons get a head start on armored packs. Snare slow does not count as frost
+for tower synergies. Signal Posts can cover several weapons from one tile.
+
 ## Read the sky
 
 Paths (r) displays ground and air routes. Violet wing markers identify flyers.

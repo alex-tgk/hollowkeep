@@ -1,4 +1,5 @@
 import type { GameState, Inventory, Structure, Wall } from "./model.ts";
+import { isTowerKind } from "./paths.ts";
 import { BEACON, BEACON_HP, BUILD_ITEMS, DIFFICULTIES } from "./rules.ts";
 import { inBounds, indexOf, BEACON_CELL } from "./cells.ts";
 import { RELICS } from "./relics.ts";
@@ -76,6 +77,7 @@ function rebuildFort(data: Save) {
     const { kind, level, cooldown, path } = tower;
     if (!Object.hasOwn(BUILD_ITEMS, kind) || BUILD_ITEMS[kind].hp || ![1, 2, 3].includes(level) ||
         !Number.isFinite(cooldown) || (path !== undefined && path !== "a" && path !== "b")) return null;
+    if (!isTowerKind(kind) && (level !== 1 || path !== undefined || tower.integrity !== undefined)) return null;
     structures.set(location(tower), tower);
   }
   return { walls, structures };

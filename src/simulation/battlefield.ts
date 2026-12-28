@@ -1,5 +1,6 @@
 import { BEACON_CELL, CELL_COUNT, CELLS, indexOf } from "./cells.ts";
 import { createEngineering } from "./engineering.ts";
+import { isTowerKind } from "./paths.ts";
 import type { EnemyType, GameState, Point, Route, Structure, Wall } from "./model.ts";
 import { BEACON, BUILD_ITEMS, ENEMY_TYPES, FORT, WALL_HP } from "./rules.ts";
 
@@ -11,7 +12,7 @@ export type RouteWalls = ReadonlyMap<number, Pick<Wall, "hp" | "kind">>;
 type RouteStructures = ReadonlyMap<number, Pick<Structure, "kind" | "integrity">>;
 
 export function towerBlocks(tower: Pick<Structure, "kind" | "integrity"> | undefined) {
-  return !!tower && tower.kind !== "mill" && tower.integrity !== 0;
+  return !!tower && isTowerKind(tower.kind) && tower.integrity !== 0;
 }
 
 export function towerIntegrity(level: number) {

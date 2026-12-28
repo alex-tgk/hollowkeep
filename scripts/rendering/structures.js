@@ -2,7 +2,7 @@
   'use strict';
 
   const { COLS, TILE, ellipse, polygon, strokePath, glow, painting, paintSprite, lightPool, fire,
-    towerColors, towerHeads, drawRank, drawBranchAura } = window.FortRendering;
+    towerColors, towerHeads, drawRank, drawBranchAura, utilityBuildings } = window.FortRendering;
 
   const { left, right, top, bottom } = window.FortSimulation.FORT;
   const decorations = [
@@ -168,9 +168,14 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.shadowBlur = 0;
+    const clock = time + (x + y) * 2;
+    if (Object.hasOwn(utilityBuildings, kind)) {
+      utilityBuildings[kind](ctx, night, clock);
+      ctx.restore();
+      return;
+    }
     lightPool(ctx, 6, 12, 41, '#130e17ed');
     ellipse(ctx, 1, 13, 26, 10, '#0d0e1d70');
-    const clock = time + (x + y) * 2;
     if (integrity === 0) ctx.globalAlpha *= .35;
     else if (path) drawBranchAura(ctx, path, clock);
     if (kind === 'mill') drawMill(ctx, night, clock);

@@ -1,7 +1,7 @@
 import { BEACON_CELL, inBounds, indexOf } from "./cells.ts";
 import type { BuildHistoryEntry, BuildKind, BuildTool, GameState, Structure, Wall } from "./model.ts";
 import { constructionCost, MATERIALS } from "./materials.ts";
-import { PATHS } from "./paths.ts";
+import { isTowerKind, PATHS } from "./paths.ts";
 import { BUILD_ITEMS, SPAWNS } from "./rules.ts";
 import { BRACING_HP } from "./strategy.ts";
 
@@ -125,7 +125,7 @@ export function createEngineering(state: GameState) {
     if (!canEdit(col, row) || (path !== "a" && path !== "b")) return false;
     const index = indexOf(col, row);
     const structure = state.structures.get(index);
-    if (!structure || structure.kind === "mill" || structure.path) return false;
+    if (!structure || !isTowerKind(structure.kind) || structure.path) return false;
     const { label, cost, material } = PATHS[structure.kind][path];
     if (state.materials[material] < cost) {
       state.notice = `Not enough ${material}.`;

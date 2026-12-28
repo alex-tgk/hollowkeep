@@ -31,7 +31,7 @@ export function raiseFallen(enemies: Enemy[], effect: EmitEffect) {
     const hp = Math.ceil(fallen.maxHp * 0.4);
     enemies[i] = {
       ...fallen, revived: true, hp, maxHp: hp, poisoned: false, shielded: false,
-      slowed: false, hasted: false, stall: 0.6, attackDelay: 0.8
+      slowed: false, hasted: false, snare: 0, stall: 0.6, attackDelay: 0.8
     };
     effect("revive", fallen.x, fallen.y, 0.85, { fromX: caster.x, fromY: caster.y });
   }
