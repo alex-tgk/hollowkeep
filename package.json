@@ -7,6 +7,7 @@
     "build": "npm run check && node tools/build.mjs",
     "dev": "node tools/build.mjs --watch",
     "test": "tsx --test tests/*.test.ts",
+    "availability": "tsx tests/availability.ts",
     "balance": "tsx tests/balance.ts"
   },
   "devDependencies": {
