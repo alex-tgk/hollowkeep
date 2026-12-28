@@ -1,11 +1,10 @@
-"use strict";
-
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const {
+import test from "node:test";
+import assert from "node:assert/strict";
+import type { EnemyKind, EliteKind, GameState, Structure, WavePlan } from "../src/simulation/index.ts";
+import {
   createGame, createCombat, planWave, indexOf, BEACON_CELL,
   BEACON, SPAWNS, STEP_SECONDS
-} = require("./simulation");
+} from "../src/simulation/index.ts";
 
 test("the vanguard varies by seed without rerolling on Blood Moon", () => {
   const modifiers = new Set();
@@ -21,12 +20,13 @@ test("the vanguard varies by seed without rerolling on Blood Moon", () => {
       if (wave < 3) {
         assert.equal(elite, null);
       } else {
+        assert.ok(elite);
         assert.equal(elite.lane, SPAWNS[plan[0].lane].label);
         assert.equal(elite.kind, plan[0].elite);
         modifiers.add(elite.kind);
         lanes.add(elite.lane);
       }
-      const wardens = enemies => enemies.filter(enemy => enemy.kind === "warden").length;
+      const wardens = (enemies: WavePlan) => enemies.filter(enemy => enemy.kind === "warden").length;
       if (wave <= 10) assert.equal(wardens(plan), wave % 5 ? 0 : wave / 5);
       state.bloodMoon = true;
       const blood = planWave(state);
@@ -43,9 +43,17 @@ test("the vanguard varies by seed without rerolling on Blood Moon", () => {
 
 // A compact four-corner path isolates movement and weapon effects from the
 // seeded map. Start far enough from the beacon to exclude its automatic fire.
-const path = [[8, 8], [9, 8], [9, 9], [10, 9], [10, 10], [11, 10]].map(p => indexOf(...p));
+const path = [[8, 8], [9, 8], [9, 9], [10, 9], [10, 10], [11, 10]].map(([x, y]) => indexOf(x, y));
 
-function encounter({ kind = "prowler", elite, relics = {}, weapon, attacking = false }) {
+interface Encounter {
+  kind?: EnemyKind;
+  elite?: EliteKind;
+  relics?: GameState["relics"];
+  weapon?: Structure["kind"];
+  attacking?: boolean;
+}
+
+function encounter({ kind = "prowler", elite, relics = {}, weapon, attacking = false }: Encounter) {
   const { state } = createGame(33, "normal");
   state.phase = "night";
   state.wave = 8;
@@ -53,15 +61,15 @@ function encounter({ kind = "prowler", elite, relics = {}, weapon, attacking = f
   state.weather = "clear";
   state.relics = relics;
   state.mission.guard = 60;
-  for (const tile of [[7, 8], [8, 9], [9, 7], [10, 8], [9, 10], [11, 9]]) {
-    state.walls.set(indexOf(...tile), { hp: 100, kind: "wall" });
+  for (const [col, row] of [[7, 8], [8, 9], [9, 7], [10, 8], [9, 10], [11, 9]]) {
+    state.walls.set(indexOf(col, row), { col, row, maxHp: 100, hp: 100, kind: "wall" });
   }
-  if (weapon) state.structures.set(indexOf(8, 7), { kind: weapon, level: 1 });
+  if (weapon) state.structures.set(indexOf(8, 7), { col: 8, row: 7, cooldown: 0, kind: weapon, level: 1 });
   const combat = createCombat(state, {
     updateRoutes() {},
     nextCell: tile => attacking ? BEACON_CELL : path[path.indexOf(tile) + 1]
   });
-  combat.start([{ kind, lane: 0, delay: 1, elite }]);
+  combat.start([{ kind, lane: 0, delay: 1, elite: elite ?? null }]);
   const enemy = state.enemies[0];
   const { col, row } = attacking ? { col: BEACON.col + 1, row: BEACON.row } : { col: 8, row: 8 };
   Object.assign(enemy, { tile: indexOf(col, row), x: col + 0.5, y: row + 0.5 });
@@ -69,7 +77,7 @@ function encounter({ kind = "prowler", elite, relics = {}, weapon, attacking = f
 }
 
 test("each wall bend strips guard once and stalls; only walkers take thorns", () => {
-  for (const kind of ["prowler", "wisp"]) {
+  for (const kind of ["prowler", "wisp"] as const) {
     const { enemy, tick } = encounter({ kind, relics: { turnstile: 1, thorn: 1 } });
     const guard = new Set();
     let elapsed = 0;
@@ -96,16 +104,16 @@ test("thorn damage bypasses guard and counts the kill exactly once", () => {
   const { enemy, tick, state } = encounter({ relics: { thorn: 1 } });
   enemy.hp = 3;
   for (let i = 0; i < 240; i++) tick();
-  assert.equal(state.report.thorns, 1);
+  assert.equal(state.report?.thorns, 1);
   assert.equal(state.enemies.length, 0);
 });
 
-function near(actual, expected) {
+function near(actual: number, expected: number) {
   assert.ok(Math.abs(actual - expected) < 1e-6, actual + " != " + expected);
 }
 
 test("distance, crossfire, guard and fire resistance stack on ground targets only", () => {
-  function damage(kind, elite) {
+  function damage(kind: EnemyKind, elite?: EliteKind) {
     const { enemy, tick } = encounter({ kind, elite, relics: { trail: 1, gauntlet: 1 }, weapon: "ember" });
     enemy.steps = 90;
     tick();
@@ -116,14 +124,15 @@ test("distance, crossfire, guard and fire resistance stack on ground targets onl
 });
 
 test("elite movement and attack modifiers match the forecast", () => {
-  function distance(elite) {
+  function distance(elite?: EliteKind) {
     const { enemy, tick } = encounter({ elite, weapon: "frost" });
     tick();
     return enemy.x - 8.5;
   }
-  function damage(elite) {
+  function damage(elite?: EliteKind) {
     const { state, tick } = encounter({ elite, attacking: true });
     for (let i = 0; i < 40; i++) tick();
+    assert.ok(state.report);
     return state.report.damage;
   }
   near(distance("swift") / distance(), 1.35);

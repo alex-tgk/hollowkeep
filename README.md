@@ -1,6 +1,6 @@
 # Hollowkeep
 
-Build a fortress by day and defend your beacon at night in this browser-based roguelike.
+Build a maze by day and defend your beacon at night. [Play Hollowkeep](https://alex-tgk.github.io/hollowkeep/).
 
 ## Run locally
 
@@ -20,5 +20,12 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Press Ctrl+C in the terminal to stop the server.
+
+## Develop
+
+With Node.js 22+ installed, run `npm ci` once. Edit the simulation in
+`src/simulation/`, then run `npm run build` and `npm test`. Use `npm run dev`
+to rebuild on TypeScript changes. Commit the generated browser script and
+updated `index.html` so direct play and GitHub Pages work without Node.js.
 
 See the [roadmap](docs/ROADMAP.md) for current features, playtests, and future plans.

@@ -57,7 +57,7 @@
   .game-shell {
     --map-height: calc(100svh - 76px);
     --sidebar: clamp(325px, 12vw, 465px);
-    max-width: calc(var(--map-height) * 3.12 + var(--sidebar) * 2);
+    max-width: calc(var(--map-height) * 3.06 + var(--sidebar) * 2);
   }
   .board-column {
     display: grid;
@@ -76,7 +76,6 @@
   #overview-dock #minimap {
     position: static;
     width: 100%;
-    aspect-ratio: 1.4;
   }
   #run-bar, #route-meter, #tactics, .board-footer {
     padding: 14px;

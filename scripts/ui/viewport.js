@@ -16,6 +16,7 @@
 
   const minimap = document.createElement("canvas");
   minimap.id = "minimap";
+  minimap.style.aspectRatio = COLS + " / " + ROWS;
   minimap.width = COLS * 6;
   minimap.height = ROWS * 6;
   minimap.hidden = true;

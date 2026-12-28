@@ -1,6 +1,23 @@
 # Hollowkeep playtest log
 
-## 2026-12-28 · The maze update
+## 2026-12-28 · Smaller battlefield and TypeScript
+
+The map is now 52 × 38, down from 56 × 40. The fort remains 17 × 13 including
+its perimeter. Grove and crossing placement now follows the map and fort bounds.
+The scenarios below use beacon-relative construction coordinates.
+
+- Ran the same 120 campaigns with `npm run balance`. Only the Normal cluster
+  result changed: 4/10 instead of 3/10. Both Nightmare maze wins remain.
+- Checked the three approaches on 700 seeds after resizing. Run `npm test` for
+  the smaller repeatable suite covering paths, previews, breaches, undo, salvage,
+  combat, relics and elite behavior.
+- In Chrome, drafted a daily relic and verified zoom, gate-drag previews,
+  spending and grouped undo at widths 390, 1221, 1920, 2560 and 3840. Placed a
+  tower and played through to the second draft using pause and 3× speed.
+- At 225% zoom the new map shows about 32 columns at 1920×1080 and 46 at
+  2560×1080, both at 47.5px per tile. At 3840×1080 it shows 49 at 59.4px.
+
+## 2026-12-28 · The maze update (6bca825, 56 × 40)
 
 **Question:** Can the same pool of timber win by concentrating weapons near the
 beacon, or does routing ground enemies through a switchback matter?

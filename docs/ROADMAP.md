@@ -12,8 +12,8 @@ is not a promise to implement it or a description of the current rules.
 
 | Area | Playable now | Still missing |
 | --- | --- | --- |
-| Battlefield | 56 × 40 seeded map, forests, rock, water crossings, three approaches, a central fort | Harvesting, height advantages, starting location choice |
-| Mazes | Ground troops prefer open paths and breach sealed defenses. Wisps fly straight through. Preview routes, tile counts and breaches while building. | Operable gates, traps and terrain interactions |
+| Battlefield | 52 × 38 seeded map, forests, rock, water crossings, three approaches, a central fort | Harvesting, height advantages, starting location choice |
+| Mazes | Ground troops prefer open paths and breach sealed defenses. Wisps fly straight through. Preview routes, wall bends, tile counts and breaches while building. | Operable gates, traps and terrain interactions |
 | Construction | Drag palisades or bulwarks along either axis. Build also repairs. Replace wood with stone, salvage, upgrade or undo a stroke. | Crews, material logistics and construction time |
 | Combat | Bolt Towers, Ember Braziers, Frost Wards, beacon powers and targeting orders. Pause and 1×/2×/3× speed. | Troops, siege engines and multi-stage bosses |
 | Threats | Prowlers, Runners, Brutes, Breakers, Wisps, Heralds and Wardens. Forecasts show incoming lanes and enemy abilities. | Enemies adapting to previous nights |
@@ -114,14 +114,26 @@ in the game are listed above; unchecked items below are experiments.
 - [ ] Expand achievement rewards and personal records without making permanent
   stat bonuses necessary to win a fresh run.
 
+## TypeScript migration
+
+- [x] Move the simulation and tests into strict TypeScript. Export named modules
+  and keep the existing browser interface through `src/simulation/browser.ts`.
+  The simulation no longer needs a DOM to run in tests.
+- [x] Generate the static browser bundle and version local scripts and styles
+  by content. Play still works directly from disk and on GitHub Pages.
+- [ ] Port the camera, build previews and key bindings next. Reuse the shared
+  tile, route, state and item types. Check high-DPI and wide-screen input.
+- [ ] Port rendering and remaining dialogs. Once the last classic script is
+  gone, replace the two global namespaces with direct imports.
+
 ## Working agreements
 
-- Keep the browser build dependency-free. Separate rules in `scripts/simulation/`,
+- Keep play dependency-free. Separate rules in `src/simulation/`,
   art and effects in `scripts/rendering/`, and controls in `scripts/ui/`.
   Prefer focused modules around 100–200 lines; split before 400 where practical.
 - Extend data registries for items, enemies and relics. Keep seeded gameplay
   independent of visual randomness. Add repeatable simulations for new mechanics.
-- Run `node --test` and `node tests/balance.js` after gameplay changes. Check
+- Run `npm run build`, `npm test` and `npm run balance` after gameplay changes. Check
   keyboard hints, mouse and touch in a browser. Record the tested revision,
   scenarios, failures and open questions in the playtest log.
 - Commit and push substantial, verified changes to `main`; check the published
