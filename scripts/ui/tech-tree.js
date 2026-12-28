@@ -1,12 +1,16 @@
 (() => {
   "use strict";
 
-  const { TECH_TREE, getTechStatus } = window.FortCore;
+  const { TECH_TREE, getTechStatus, hasTechChoices, TECH_INTERVAL } = window.FortCore;
   const branches = {
-    marksman: ["Marksman", "Bolt, Repeater and Skywatch"],
-    artificer: ["Artificer", "Elemental towers and area damage"],
-    architect: ["Architect", "Maze bends and tower coverage"]
+    marksman: ["Marksman", "Projectile towers, support counters and anti-air"],
+    artificer: ["Artificer", "Elemental towers, area damage and frost combos"],
+    architect: ["Architect", "Maze paths, tower coverage and choke points"],
+    vanguard: ["Vanguard", "Counters for elites, heavy enemies and support"],
+    aegis: ["Aegis", "Beacon firepower and resilience"],
+    crossover: ["Crossovers", "Combine discoveries from different branches"]
   };
+  const nodesById = new Map(TECH_TREE.map(node => [node.id, node]));
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -19,7 +23,7 @@
     const { state } = game;
     const dialog = elements["tech-tree"];
     const opener = elements["tech-open"];
-    const hud = elements["tech-xp"];
+    const hud = elements["tech-status"];
 
     const title = element("h2", "", "Tech tree");
     title.id = "tech-title";
@@ -30,98 +34,149 @@
     const heading = element("div", "tech-heading");
     heading.append(title, close);
 
-    const budget = element("strong");
-    budget.id = "tech-budget";
-    const spent = element("span");
+    const milestone = element("strong", "tech-milestone");
+    const learned = element("span");
     const totals = element("div", "tech-totals");
-    totals.append(budget, spent);
-    const meter = element("meter", "tech-meter");
-    meter.setAttribute("aria-label", "Share of earned XP spent");
-    const feedback = element("p", "tech-feedback", "Earn XP at dawn. Choose one route through each fork.");
+    totals.append(milestone, learned);
+    const feedback = element("p", "tech-feedback");
     feedback.id = "tech-feedback";
     feedback.setAttribute("role", "status");
+    const links = element("nav", "tech-links");
+    links.setAttribute("aria-label", "Tech branches");
     const header = element("header", "tech-header");
-    header.append(heading, totals, meter, feedback);
+    header.append(heading, totals, feedback, links);
     dialog.append(header);
 
     const cards = new Map();
+    const branchLinks = new Map();
+
+    function prerequisiteList(node) {
+      if (!node.requires.length) return null;
+      const prefix = node.requires.length < 2 ? "Requires: " : node.requiresAll ? "Requires all: " : "Requires one: ";
+      const list = element("span", "tech-node-prereq", prefix);
+      list.id = "tech-prereq-" + node.id;
+      for (const [index, id] of node.requires.entries()) {
+        if (index > 0) list.append(node.requiresAll ? " + " : " / ");
+        const prerequisite = nodesById.get(id);
+        const requirement = element("span", "tech-requirement", prerequisite.label);
+        requirement.dataset.branch = prerequisite.branch;
+        list.append(requirement);
+      }
+      return list;
+    }
+
+    function card(node) {
+      const button = element("button", "tech-node");
+      button.type = "button";
+      button.dataset.tech = node.id;
+      const label = element("strong", "", node.label);
+      const gate = element("span", "tech-node-gate", "From Night " + node.night);
+      const info = element("span", "tech-node-copy", node.info);
+      const prereqs = prerequisiteList(node);
+      const status = element("span", "tech-node-status");
+      label.id = "tech-label-" + node.id;
+      gate.id = "tech-gate-" + node.id;
+      info.id = "tech-info-" + node.id;
+      status.id = "tech-state-" + node.id;
+      button.setAttribute("aria-labelledby", label.id);
+      button.setAttribute("aria-describedby", [info, prereqs, gate, status].filter(Boolean).map(item => item.id).join(" "));
+      button.append(label, info);
+      if (prereqs) button.append(prereqs);
+      button.append(gate, status);
+      button.addEventListener("click", () => {
+        if (!game.learnTech(node.id)) return;
+        close.textContent = "Done (Esc)";
+        feedback.textContent = node.label + " learned.";
+        update();
+      });
+      cards.set(node.id, { button, status });
+      return button;
+    }
+
     const graph = element("div", "tech-graph");
     for (const [branch, [label, summary]] of Object.entries(branches)) {
+      const nodes = TECH_TREE.filter(node => node.branch === branch);
+      if (!nodes.length) continue;
       const section = element("section", "tech-branch");
       section.dataset.branch = branch;
       const name = element("h3", "", label);
       name.id = "tech-branch-" + branch;
+      name.tabIndex = -1;
       section.setAttribute("aria-labelledby", name.id);
       section.append(name, element("p", "tech-branch-copy", summary));
+
+      const jump = element("button", "tech-link", label);
+      jump.type = "button";
+      jump.dataset.branch = branch;
+      jump.addEventListener("click", () => {
+        name.focus({ preventScroll: true });
+        const top = section.getBoundingClientRect().top - dialog.getBoundingClientRect().top;
+        dialog.scrollTop += top - header.offsetHeight - 8;
+      });
+      links.append(jump);
+      branchLinks.set(branch, jump);
+
       const path = element("div", "tech-path");
-      for (const [position, node] of TECH_TREE.filter(node => node.branch === branch).entries()) {
-        const button = element("button", "tech-node");
-        button.type = "button";
-        button.dataset.tech = node.id;
-        button.dataset.position = position === 0 ? "root" : position === 3 ? "capstone" : "fork";
-        const label = element("strong", "", node.label);
-        const price = element("span", "tech-node-price", node.cost + " XP");
-        const info = element("span", "tech-node-copy", node.info);
-        const status = element("span", "tech-node-status");
-        label.id = "tech-name-" + node.id;
-        info.id = "tech-copy-" + node.id;
-        price.id = "tech-price-" + node.id;
-        status.id = "tech-status-" + node.id;
-        button.setAttribute("aria-labelledby", label.id);
-        button.setAttribute("aria-describedby", [info, price, status].map(item => item.id).join(" "));
-        button.append(label, price, info, status);
-        button.addEventListener("click", () => {
-          if (getTechStatus(state, node.id) !== null || !game.learnTech(node.id)) return;
-          feedback.textContent = node.label + " learned · −" + node.cost + " XP";
-          update();
-        });
-        cards.set(node.id, { button, status });
-        path.append(button);
+      if (branch === "crossover") {
+        path.append(...nodes.map(card));
+      } else {
+        const tiers = [...new Set(nodes.map(node => node.night))].sort((a, b) => a - b);
+        for (const night of tiers) {
+          const row = element("div", "tech-tier");
+          row.append(...nodes.filter(node => node.night === night).map(card));
+          path.append(row);
+        }
       }
       section.append(path);
       graph.append(section);
     }
     dialog.append(graph);
 
-    let previousXP;
-    let previousWave;
-    let previousPhase;
+    let previousState;
     let previousTech;
-    let previousSize;
 
     function update(force = false) {
-      if (!force && previousXP === state.xp && previousWave === state.wave &&
-          previousPhase === state.phase && previousTech === state.tech && previousSize === state.tech.size) return;
-      previousXP = state.xp;
-      previousWave = state.wave;
-      previousPhase = state.phase;
+      const current = [state.wave, state.phase, state.techPending, state.tech.size].join("/");
+      if (!force && previousState === current && previousTech === state.tech) return;
+      previousState = current;
       previousTech = state.tech;
-      previousSize = state.tech.size;
 
-      const available = TECH_TREE.some(node => getTechStatus(state, node.id) === null);
-      hud.textContent = state.xp + " XP";
-      opener.classList.toggle("tech-ready", available);
+      const ready = state.phase === "day" && state.techPending;
+      const next = state.wave + TECH_INTERVAL - 1 - (state.wave - 1) % TECH_INTERVAL;
+      const complete = !hasTechChoices({ tech: state.tech, wave: Infinity });
+      hud.textContent = ready ? "Pick ready" : complete ? "Complete" : "After N" + next;
+      opener.classList.toggle("tech-ready", ready);
       if (!dialog.open) return;
 
-      const spentXP = TECH_TREE.reduce((total, node) => total + (state.tech.has(node.id) ? node.cost : 0), 0);
-      budget.textContent = state.xp + " XP available";
-      spent.textContent = spentXP + " XP invested";
-      meter.max = Math.max(1, spentXP + state.xp);
-      meter.value = spentXP;
+      milestone.textContent = ready ? "Choose one upgrade"
+        : complete ? "No choices remaining" : "Next draft: after night " + next;
+      learned.textContent = state.tech.size + (state.tech.size === 1 ? " upgrade learned" : " upgrades learned");
+      const choices = new Map();
       for (const [id, { button, status }] of cards) {
         const reason = getTechStatus(state, id);
         button.dataset.status = state.tech.has(id) ? "learned" : reason === null ? "available" : "locked";
         button.setAttribute("aria-disabled", String(reason !== null));
         status.textContent = reason ?? "Learn upgrade";
+        if (reason === null) {
+          const { branch } = nodesById.get(id);
+          choices.set(branch, (choices.get(branch) ?? 0) + 1);
+        }
+      }
+      for (const [branch, jump] of branchLinks) {
+        const count = choices.get(branch) ?? 0;
+        jump.dataset.choices = count > 0 ? String(count) : "";
+        jump.setAttribute("aria-label", branches[branch][0] + (count ? `, ${count} available` : ""));
       }
     }
 
     function open() {
       if (dialog.open) return;
-      feedback.textContent = state.phase === "day"
-        ? "Earn XP at dawn. Choose one route through each fork."
-        : "Browse the tree now. Spend XP at dawn.";
+      close.textContent = "Close (Esc)";
+      feedback.textContent = state.techPending
+        ? "Your choice lasts for this run. Close the tree to inspect your fort."
+        : "Earn a choice after every " + TECH_INTERVAL + " cleared nights.";
       dialog.showModal();
+      dialog.scrollTop = 0;
       update(true);
       close.focus({ preventScroll: true });
     }

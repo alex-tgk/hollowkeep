@@ -72,21 +72,20 @@ charges left. They follow normal routes. None attacks buildings along an open pa
 
 ## Train your defenses
 
-Open **Tech (F2)**. Surviving a night grants 40 XP plus 1 per unique kill
-(up to 25). Taking no beacon damage adds 8 XP; clearing a Blood Moon adds
-another 8. Spend it during the day:
+After nights **3, 6, 9, …**, choose one free upgrade. The tree opens once
+any other dawn choices are dismissed. Close it to inspect the board;
+you’ll need to make your pick before starting the next night. **Tech (F2)**
+lets you browse the full tree at any time.
 
-| Branch | Starter · 48 XP | Choose one fork · 200 XP | Capstone · 450 XP |
-| --- | --- | --- | --- |
-| Marksman | Master Fletching boosts Bolt, Repeater and Skywatch | Headhunter counters supports and Wardens, or Flak Chaser counters flyers | True Sight boosts those towers further |
-| Artificer | Infusion boosts Ember, Cannon, Venom, Storm and Prism | Flashover boosts blasts, or Cryoconductor rewards Frost Ward pairings | Overcharge strengthens infused towers |
-| Architect | Surveying extends tower and ward range | Kill Corridors rewards wall-side paths, or Last Line strengthens beacon coverage | Gauntlet Engineering rewards long ground routes |
+Branch upgrades have prerequisites or exclusive forks. Crossover upgrades
+require every prerequisite, so plan investments in more than one branch
+if you're aiming for a hybrid. Tech stacks with relics, tower paths, and
+council research. New runs reset the tree. Dawn checkpoints preserve learned
+tech and pending choices. Older saves keep their learned upgrades; XP is gone.
 
-Forks open from night 5, capstones from night 10. You can invest in multiple
-branches but cannot buy both sides of the same fork. Tech stacks with relics,
-tower paths, and council research. It resets on a new run. XP and purchases
-are included in dawn checkpoints, so a purchase made after a checkpoint is
-recorded at the next dawn. Older saves receive the base XP for nights cleared.
+The beacon now has **300 HP** on every difficulty. Older saves preserve
+their percentage of health, and beacon health contributes the same maximum
+of 100 points per dawn toward score.
 
 ## Expert rules and dawn saves
 

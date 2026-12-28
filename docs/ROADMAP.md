@@ -17,7 +17,7 @@ is not a promise to implement it or a description of the current rules.
 | Construction | Drag palisades or bulwarks along either axis or use Two taps (j). Build also repairs. Replace wood with stone, salvage, upgrade or undo a stroke. | Crews, material logistics and construction time |
 | Combat | [Nine towers](ARSENAL.md), 18 material paths, visible ranks, Storm Citadel and Frost Bastion. Pause and 1×/2×/3× speed. | Troops, siege engines and multi-stage bosses |
 | Threats | Prowlers, Runners, Brutes, Breakers, Wisps, Heralds, Shield Bearers, Necromancers and Wardens. Forecasts show incoming lanes and enemy abilities. | Enemies adapting to previous nights |
-| Progression | Thirty nights in three realms with six boss encounters, then Endless. Casual, Normal, Hard and Nightmare. Branching XP tech tree, optional Expert (no salvage or wall repairs), dawn saves, Daily UTC seed, local best scores, achievements and relic discovery. | Multiple save slots, deeper campaigns |
+| Progression | Thirty nights in three realms with six boss encounters, then Endless. Casual, Normal, Hard and Nightmare. Milestone tech drafts and crossovers, optional Expert (no salvage or wall repairs), dawn saves, Daily UTC seed, local best scores, achievements and relic discovery. | Multiple save slots, deeper campaigns |
 | Presentation | Painted citadel and meadow, compass courtyard, interactive [tutorial](TUTORIAL.md), camera, minimap, nightfall, weather, Blood Moon and combat effects | Full animation sets, building destruction and soundscape |
 
 ### What rewards a maze?
@@ -32,8 +32,9 @@ is not a promise to implement it or a description of the current rules.
 - Draft one of three relics at the start and on even nights. Duplicates stack;
   one reroll is available per run. Research and fortress choices appear on nights 3, 5, 7, 9, 11,
   13, 15, 19, 21, 25 and 29. For example, Thermal shock doubles Ember damage against slowed targets.
-- Earn XP at dawn to specialize in Marksman, Artificer, or Architect.
-  The tech tree is separate from council choices and does not carry into new runs.
+- Choose one free tech after every third night. The tree includes crossover
+  upgrades that require picks from two branches. Tech is separate from council
+  choices and does not carry into new runs.
 
 ## Design boundaries
 

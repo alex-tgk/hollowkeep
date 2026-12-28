@@ -5,26 +5,30 @@ async page => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.reload();
   const el = id => page.locator("#" + id);
-  const card = id => el("tech-tree").locator(`button[data-tech="${id}"]`);
+  const tree = el("tech-tree");
+  const card = id => tree.locator(`button[data-tech="${id}"]`);
   const status = id => card(id).getAttribute("data-status");
-  const xp = async () => {
-    const budget = await el("tech-xp").innerText();
-    const amount = budget.match(/\d[\d,]*/)?.[0];
-    if (!amount) throw Error("Missing XP from HUD: " + budget);
-    return Number(amount.replaceAll(",", ""));
-  };
   async function openTech() {
     await page.keyboard.press("F2");
-    await el("tech-tree").waitFor({ state: "visible" });
+    await tree.waitFor({ state: "visible" });
   }
   async function closeTech() {
     await page.keyboard.press("Escape");
-    await el("tech-tree").waitFor({ state: "hidden" });
+    await tree.waitFor({ state: "hidden" });
   }
   async function chooseRelic() {
     await el("vault").waitFor({ state: "visible", timeout: 45000 });
     await page.keyboard.press("1");
     await el("vault").waitFor({ state: "hidden" });
+  }
+  async function chooseResearch() {
+    const pick = el("blueprints").getByRole("button").last();
+    await pick.click({ timeout: 45000 });
+    await el("council").waitFor({ state: "hidden" });
+  }
+  async function startNight() {
+    await el("start-night").click();
+    await page.keyboard.press("3");
   }
 
   await el("show-tutorial").uncheck();
@@ -33,8 +37,10 @@ async page => {
   await el("start-daily").click();
   await chooseRelic();
   await openTech();
-  if (await xp() !== 0 || await status("fletching") !== "locked") {
-    throw Error("Expected no XP and locked starter tech before the first battle");
+  if (await status("fletching") !== "locked") throw Error("Tech is available before the first milestone");
+  const needs = await card("focused-flak").locator(".tech-node-prereq").textContent();
+  if (!needs.includes("Flak Chaser") || !needs.includes("Surveying")) {
+    throw Error("Crossover card does not show both prerequisites");
   }
   await closeTech();
 
@@ -48,48 +54,64 @@ async page => {
     await page.mouse.click(...tile(col, row));
   }
   async function fence(from, through, row) {
+    await page.keyboard.press("b");
     await page.mouse.move(...tile(from, row));
     await page.mouse.down();
     await page.mouse.move(...tile(through, row));
     await page.mouse.up();
   }
-  // The same first-night maze as the opening guide.
+
+  // The benchmark switchback starts as the tutorial maze.
   await place("t", 15, 12);
   await place("m", 13, 7);
-  await page.keyboard.press("b");
   await fence(16, 22, 12);
   await fence(11, 15, 10);
   await place("e", 16, 10);
-  await el("start-night").click();
-  await page.keyboard.press("3");
+  await startNight();
   await chooseRelic();
 
-  await openTech();
-  const earned = await xp();
-  if (earned < 48 || await status("fletching") !== "available") {
-    throw Error("First dawn did not fund starter tech: " + earned + " XP");
-  }
-  await card("fletching").click();
-  if (await xp() !== earned - 48 || await status("fletching") !== "learned") {
-    throw Error("Purchase did not spend XP and mark Fletching learned");
-  }
-  if (await status("flak-chaser") !== "locked") throw Error("Fork unlocked too early");
-  await closeTech();
+  await place("m", 12, 7);
+  await place("f", 17, 10);
+  await fence(8, 10, 10);
+  await startNight();
+  await chooseResearch();
 
-  await el("start-night").click();
-  await el("council").waitFor({ state: "visible", timeout: 45000 });
-  await el("dismiss").click();
-  const checkpointXp = await xp();
-  if (checkpointXp <= earned - 48) throw Error("Second dawn did not grant XP");
+  await place("f", 14, 12);
+  await startNight();
+  await chooseRelic();
+  await tree.waitFor({ state: "visible" });
+  if (await status("fletching") !== "available") throw Error("Milestone has no starting tech");
+
+  // A deferred pick survives a reload and still gates the next night.
   await page.reload();
   await el("load-dawn").click();
-  await el("council").waitFor({ state: "visible" });
-  await el("dismiss").click();
+  await chooseRelic();
+  await tree.waitFor({ state: "visible" });
+  await closeTech();
+  await el("start-night").click();
+  await tree.waitFor({ state: "visible" });
+  if (await status("fletching") !== "available") throw Error("Pending tech did not block Start night");
+  await card("fletching").click();
+  if (!await tree.isVisible()) await openTech();
+  if (await status("fletching") !== "learned" || await status("survey") !== "locked") {
+    throw Error("Milestone did not consume exactly one pick");
+  }
+  await closeTech();
+
+  // The reload starts the same night with the same fort but records the
+  // learned node at the next dawn, just like other daytime purchases.
+  await place("y", 16, 8);
+  await page.keyboard.press("w");
+  await startNight();
+  await chooseResearch();
+  await page.reload();
+  await el("load-dawn").click();
+  await chooseResearch();
   await openTech();
-  if (await xp() !== checkpointXp || await status("fletching") !== "learned") {
-    throw Error("Resumed dawn lost XP or learned technology");
+  if (await status("fletching") !== "learned" || await status("survey") !== "locked") {
+    throw Error("Resumed dawn lost its learned tech or granted a second pick");
   }
   await closeTech();
   if (problems.length) throw Error(problems.join("; "));
-  return "Tech tree starts locked, earns/spends XP, and resumes the learned node and balance";
+  return "Tech prompts at night four, shows crossover prerequisites, gates Start night and restores the learned node";
 }

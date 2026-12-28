@@ -2,7 +2,7 @@
 // balance changes, not predictions of human win rates.
 import assert from "node:assert/strict";
 import {
-  createGame, DIFFICULTIES, CAMPAIGN_LENGTH, BEACON,
+  createGame, DIFFICULTIES, CAMPAIGN_LENGTH, BEACON, TECH_TREE, getTechStatus,
   type Difficulty, type BuildTool, type RelicId, type ResearchId, type TechId
 } from "../src/simulation/index.ts";
 
@@ -62,7 +62,6 @@ function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 
   let damage = 0;
   let towers = 0;
   let mills = 0;
-  let learned = 0;
   while (state.phase === "day" && !state.victory) {
     if (state.offers.length) {
       const pick = relicPriority.find(id => state.offers.includes(id));
@@ -73,7 +72,16 @@ function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 
       assert.ok(pick, "Missing benchmark research choice");
       assert.ok(game.chooseResearch(pick.id));
     }
-    while (learned < techPlan.length && game.learnTech(techPlan[learned])) learned++;
+    if (state.techPending && !techPlan.length) {
+      // Control: isolate tech bonuses while keeping the same layout and choices.
+      state.techPending = false;
+    } else if (state.techPending) {
+      const preferred = techPlan.find(id => getTechStatus(state, id) === null);
+      const fallback = TECH_TREE.find(node => !techPlan.some(id => node.excludes === id) &&
+        getTechStatus(state, node.id) === null);
+      const pick = preferred ?? fallback?.id;
+      assert.ok(pick && game.learnTech(pick), "No eligible benchmark tech at night " + state.wave);
+    }
     state.priority = state.forecast.some(({ kind }) => kind === "wisp") ? "air" : "nearest";
     if (state.wave >= 4) game.switchPower("winter");
     while (next < build.length) {
@@ -111,18 +119,19 @@ function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 
       assert.equal(thorns + tower + beacon + ember, forecast);
     }
   }
-  return { cleared: state.wave - 1, damage, towers, timber: state.wood, learned };
+  return { cleared: state.wave - 1, damage, towers, timber: state.wood, tech: state.tech };
 }
 
 if (process.argv.includes("--tech")) {
-  // Include two seeds previously lost on Nightmare and two clears. Spend only
-  // in one branch per run; do not change the wall layout or tower priorities.
+  // Same layouts and tower priorities in every run. Each plan prioritizes a
+  // path through the tree, then takes the first available non-conflicting node.
   const techSeeds = [0, 1, 2, 89];
   const plans = {
     none: [],
     marksman: ["fletching", "flak-chaser", "truesight"],
     artificer: ["infusion", "cryoconductor", "overcharge"],
-    architect: ["survey", "kill-corridors", "gauntlet-engineering"]
+    architect: ["survey", "kill-corridors", "gauntlet-engineering"],
+    crossover: ["survey", "fletching", "flak-chaser", "focused-flak"]
   } as const satisfies Record<string, readonly TechId[]>;
   console.log("Tech tree comparison · matched seeds:", techSeeds.join(" "));
   for (const level of ["hard", "nightmare"] as const) {
@@ -131,7 +140,7 @@ if (process.argv.includes("--tech")) {
       const wins = runs.filter(run => run.cleared === CAMPAIGN_LENGTH);
       console.log(level, branch, {
         nights: runs.map(run => run.cleared).join(" "),
-        capstones: plan.length ? runs.filter(run => run.learned === plan.length).length : 0,
+        completedPlans: plan.length ? runs.filter(run => plan.every(id => run.tech.has(id))).length : 0,
         meanDamageInWins: wins.length ? wins.reduce((total, run) => total + run.damage, 0) / wins.length : null
       });
     }
@@ -146,7 +155,7 @@ if (process.argv.includes("--mills")) {
     for (const mills of [0, 1, 2]) {
       const runs = seeds.map(seed => campaign(seed, level, builds.maze, mills));
       const wins = runs.filter(run => run.cleared === CAMPAIGN_LENGTH);
-      const avg = (key: keyof typeof runs[number]) =>
+      const avg = (key: "damage" | "towers" | "timber") =>
         wins.length ? wins.reduce((sum, r) => sum + r[key], 0) / wins.length : null;
       console.log(level, mills, { nights: runs.map(r => r.cleared).join(" "), wins: wins.length,
         winningRuns: { meanDamage: avg("damage"),

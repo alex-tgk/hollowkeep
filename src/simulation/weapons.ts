@@ -1,4 +1,4 @@
-import { ENEMY_TYPES, BUILD_ITEMS } from "./rules.ts";
+import { ENEMY_TYPES, BUILD_ITEMS, BEACON_CRITICAL_HP } from "./rules.ts";
 import { CELLS, BEACON_CELL } from "./cells.ts";
 import { createDamage, type EmitEffect, type BoltSource } from "./damage.ts";
 import { createSpecialists } from "./specialists.ts";
@@ -119,7 +119,7 @@ export function createWeapons(state: GameState, effect: EmitEffect) {
     specialists.tickPoison(dt);
     if (state.fortress) fortress.fire(dt);
     let elapsed = state.power === "barrage" ? dt * 1.35 : dt;
-    if (state.beacon.hp <= 35) elapsed *= 1 + (state.relics.resolve ?? 0) * 0.35;
+    if (state.beacon.hp <= BEACON_CRITICAL_HP) elapsed *= 1 + (state.relics.resolve ?? 0) * 0.35;
     nextBolt -= elapsed;
     if (nextBolt <= 0) {
       const { x, y } = CELLS[BEACON_CELL];

@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const { BEACON_HP, battleXP, createGame } = window.FortCore;
+  const { BEACON_HP, createGame } = window.FortCore;
   const { draw } = window.FortMap;
   const { createConstruction } = window.FortConstruction;
   const game = createGame();
@@ -19,6 +19,7 @@
   let previousPhase;
   let previousTime;
   let feedback = null;
+  let autoOpenTech = false;
 
   function write(id, value) {
     const next = String(value);
@@ -54,11 +55,11 @@
     board.tabIndex = day ? 0 : -1;
     const loot = day && state.report ? window.FortMaterials.list(state.report.drops) : "";
     const dawn = day && previousPhase === "night";
-    const xp = dawn && state.report ? `+${battleXP(state.report)} XP` : "";
+    autoOpenTech = day && state.techPending;
     const saved = dawn ? saves.save(expedition.date) : "";
     if (lost) saves.defeat();
     write("phase-copy", day
-      ? opening ? "" : [`Dawn: +${state.lastReward} timber`, loot, xp, saved].filter(Boolean).join(" · ")
+      ? opening ? "" : [`Dawn: +${state.lastReward} timber`, loot, saved].filter(Boolean).join(" · ")
       : lost ? "The beacon has fallen." : "Your defenses fire automatically.");
     orders.updatePhase();
     refreshForecast();
@@ -91,6 +92,8 @@
     write("timber-value", state.wood);
     elements.undo.disabled = !state.buildHistory.length;
     write("beacon-value", `${health}%`);
+    elements["beacon-value"].title = `${state.beacon.hp} / ${BEACON_HP} HP`;
+    elements["health-track"].setAttribute("aria-valuetext", `${state.beacon.hp} of ${BEACON_HP} HP`);
     elements["health-track"].setAttribute("aria-valuenow", health);
     elements["health-track"].classList.toggle("critical", health <= 35);
     elements["health-fill"].style.width = `${health}%`;
@@ -126,6 +129,7 @@
   elements["start-night"].addEventListener("click", () => {
     if (state.offers.length) return expedition.showVault();
     if (state.choices.length) return orders.showCouncil();
+    if (state.techPending) return tech.open();
     construction.cancelDrag();
     if (!game.startNight()) return;
     feedback = "";
@@ -210,6 +214,10 @@
     const camera = window.FortViewport.update(state, hover);
     draw(board, state, hover, renderTime, camera);
     tutorial.update(camera);
+    if (autoOpenTech && !document.querySelector("dialog[open]")) {
+      autoOpenTech = false;
+      if (state.techPending) tech.open();
+    }
     updateRoutes(hover?.routes ?? state.routes);
     previousTime = time;
     requestAnimationFrame(frame);

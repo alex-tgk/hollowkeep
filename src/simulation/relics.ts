@@ -31,7 +31,7 @@ export const RELICS = {
   },
   resolve: {
     label: "Last Stand", icon: "resolve", type: "Defense",
-    info: "At 35 beacon health or less, weapons fire 35% faster."
+    info: "At 35% beacon health or less, weapons fire 35% faster."
   },
   harvest: {
     label: "Golden Axe", icon: "harvest", type: "Economy",

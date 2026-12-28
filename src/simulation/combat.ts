@@ -1,5 +1,6 @@
 import { ENEMY_TYPES, SPAWNS } from "./rules.ts";
 import { indexOf, CELLS, BEACON_CELL, besideWall, blocksTravel, towerBlocks, towerIntegrity, type Battlefield } from "./battlefield.ts";
+import { techBeaconArmor } from "./tech-tree.ts";
 import { createWeapons, type EmitEffect } from "./weapons.ts";
 import { raiseFallen } from "./support.ts";
 import type { Enemy, GameState, WavePlan } from "./model.ts";
@@ -108,7 +109,7 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
       enemy.attackDelay = type.interval * (enemy.elite === "frenzied" ? 0.5 : 1);
       const damageFactor = (state.difficultyMultiplier ?? 1) * (state.power === "aegis" ? 0.5 : 1);
       if (isBeacon) {
-        const damage = Math.round((5 + state.wave) * type.attack * damageFactor);
+        const damage = Math.round((5 + state.wave) * type.attack * damageFactor * techBeaconArmor(state.tech, enemy));
         const amount = Math.min(state.beacon.hp, damage);
         state.report.damage += amount;
         state.beacon.hp -= amount;
@@ -154,7 +155,7 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
       enemy.tile = destination;
       enemy.destination = null;
       enemy.steps++;
-      if (!type.flying && (state.relics.thorn || state.tech.has("kill-corridors")) &&
+      if (!type.flying && (state.relics.thorn || state.tech.has("kill-corridors") || state.tech.has("furnace-lanes")) &&
           besideWall(destination, state.walls)) {
         enemy.wallSteps++;
         if (state.relics.thorn && enemy.wallSteps % 2 === 0) weapons.thorn(enemy);

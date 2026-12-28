@@ -1,8 +1,9 @@
 # Hollowkeep playtest log
 
-## Run XP and branching tech
+## Historical: run XP and branching tech
 
-Run `npm run balance -- --tech`: fixed switchback, same build order on seeds
+On revision `77dc3ab` (before tech milestones and 300 beacon HP),
+`npm run balance -- --tech` used a fixed switchback and the same build order on seeds
 0, 1, 2, 89. Invest in one branch per run without changing the fort.
 
 | Plan | Hard clears | Nightmare clears |

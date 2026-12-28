@@ -119,7 +119,7 @@ export interface GameState {
   offers: RelicId[];
   relics: Partial<Record<RelicId, number>>;
   research: Set<ResearchId>;
-  xp: number;
+  techPending: boolean;
   tech: Set<TechId>;
   fortress: "citadel" | "bastion" | null;
   fortressCharge: number;

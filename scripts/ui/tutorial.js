@@ -142,7 +142,7 @@
         const tip = tower.every(placed) && state.materials.iron >= 2
           ? "Pick a relic, then click your Bolt Tower to bind Longbow with 2 Iron."
           : "Spend materials on new towers or click a tower to upgrade it.";
-        return show(0, "First watch complete", `We held! You earned ${state.lastReward} timber and XP for the tech tree (F2). ${tip}`);
+        return show(0, "First watch complete", `We held! You earned ${state.lastReward} timber. After night three, choose an upgrade in the tech tree (F2). ${tip}`);
       }
       if (state.phase === "night") {
         return show(0, "Watch the ambush", "Here they come, down the southeast road! Watch your towers fire as they turn. Pause with (p).", elements["speed-controls"].lastElementChild, "3× speed (3)");

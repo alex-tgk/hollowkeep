@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2320241b'/%3E%3Cpath d='m11 8 10 0-1 5 2 10-2 2h-8l-2-2 2-10zM12 13h8m-4 2 2 5-2 2-2-2z' fill='none' stroke='%23eec478' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles/layout.css?v=32261a44d800">
   <link rel="stylesheet" href="styles/controls.css?v=23bee6b3946d">
-  <link rel="stylesheet" href="styles/tech-tree.css?v=d0d49b818db9">
+  <link rel="stylesheet" href="styles/tech-tree.css?v=8b5ec62c6a05">
   <link rel="stylesheet" href="styles/strategy.css?v=848800698cd7">
   <link rel="stylesheet" href="styles/relics.css?v=daa595cf3efc">
   <link rel="stylesheet" href="styles/viewport.css?v=8be221409671">
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="styles/tutorial.css?v=3ae908a52d64">
   <link rel="stylesheet" href="styles/campaign.css?v=50bfdd13a2cf">
   <link rel="stylesheet" href="styles/forge.css?v=afb7c66e744b">
-  <script defer src="scripts/generated/simulation.js?v=e073491cbd37"></script>
+  <script defer src="scripts/generated/simulation.js?v=7e09210fe5d8"></script>
   <script defer src="scripts/rendering/canvas-art.js?v=2b3937790859"></script>
   <script defer src="scripts/rendering/terrain.js?v=9deaad4c7779"></script>
   <script defer src="scripts/rendering/courtyard.js?v=3c1c2a6a9694"></script>
@@ -34,7 +34,7 @@
   <script defer src="scripts/rendering/tower-effects.js?v=94eb5f9cff86"></script>
   <script defer src="scripts/rendering/structures.js?v=e09af9b789ed"></script>
   <script defer src="scripts/rendering/castle.js?v=98236773b0a1"></script>
-  <script defer src="scripts/rendering/beacon.js?v=a05583fb847b"></script>
+  <script defer src="scripts/rendering/beacon.js?v=1655d6910b69"></script>
   <script defer src="scripts/rendering/magic.js?v=8d347c2cac37"></script>
   <script defer src="scripts/rendering/particles.js?v=3771edc25ec6"></script>
   <script defer src="scripts/rendering/fortress-effects.js?v=d952661430bf"></script>
@@ -62,10 +62,10 @@
   <script defer src="scripts/ui/launcher.js?v=59285f64791b"></script>
   <script defer src="scripts/ui/spotlight.js?v=94f45272dfa9"></script>
   <script defer src="scripts/ui/dialogue.js?v=a94bb2b5350d"></script>
-  <script defer src="scripts/ui/tutorial.js?v=ec0c67afe3e7"></script>
+  <script defer src="scripts/ui/tutorial.js?v=fd31cb0e7b0b"></script>
   <script defer src="scripts/ui/route-meter.js?v=1f0d387e33a5"></script>
-  <script defer src="scripts/ui/tech-tree.js?v=b7bcc4cea3dd"></script>
-  <script defer src="scripts/ui/game.js?v=cc2824678dab"></script>
+  <script defer src="scripts/ui/tech-tree.js?v=8c423161f558"></script>
+  <script defer src="scripts/ui/game.js?v=400123ff2bdb"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -171,7 +171,7 @@
           <button id="relic-bag" type="button" aria-keyshortcuts="l">
             <span id="bag-label">Relics (l)</span><span id="relic-strip"></span>
           </button>
-          <button id="tech-open" type="button" aria-keyshortcuts="F2" aria-haspopup="dialog">Tech (F2) <span id="tech-xp"></span></button>
+          <button id="tech-open" type="button" aria-keyshortcuts="F2" aria-haspopup="dialog">Tech (F2) <span id="tech-status"></span></button>
           <span id="difficulty"></span>
           <span id="score"></span>
         </div>

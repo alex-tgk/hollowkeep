@@ -5,9 +5,10 @@ import { RELICS } from "./relics.ts";
 import { BRACING_HP, powers, research, researchChoices } from "./strategy.ts";
 import { CAMPAIGN_LENGTH } from "./waves.ts";
 
-import { BASE_CLEAR_XP, validateTech } from "./tech-tree.ts";
+import { hasTechChoices, isTechMilestone, validateTech } from "./tech-tree.ts";
 
-const VERSION = 2;
+const VERSION = 3;
+const LEGACY_BEACON_HP = 100;
 
 // A dawn is a single point in the run, before the player spends the reward.
 // Never save render effects, past undo entries or computed route caches.
@@ -19,7 +20,7 @@ function snapshot(state: GameState, stream: number) {
     report, power, priority, showRoutes, rerolls, relics, offers, stream,
     beaconHp: state.beacon.hp,
     research: [...state.research],
-    xp: state.xp,
+    techPending: state.techPending,
     tech: [...state.tech],
     walls: [...state.walls.values()],
     structures: [...state.structures.values()]
@@ -37,7 +38,7 @@ const inventory = (bag: Inventory) => [bag.iron, bag.fang, bag.aether].every(cou
 
 function validRun(data: Save) {
   const { wave, report, research: learned, offers, relics, seed } = data;
-  if ((data.version !== 1 && data.version !== VERSION) || !report || !count(wave) || wave < 2 || wave > 10000 ||
+  if (![1, 2, VERSION].includes(data.version) || !report || !count(wave) || wave < 2 || wave > 10000 ||
       !(typeof seed === "string" || Number.isFinite(seed)) ||
       !Object.hasOwn(DIFFICULTIES, data.difficulty) || typeof data.expert !== "boolean" ||
       !Object.hasOwn(powers, data.power) || typeof data.showRoutes !== "boolean" ||
@@ -45,7 +46,7 @@ function validRun(data: Save) {
 
   if (![data.score, data.wood, data.lastReward, data.rerolls, data.beaconHp, data.stream,
       report.beacon, report.damage, report.breaches, report.tower, report.ember, report.thorns].every(count) ||
-      data.beaconHp < 1 || data.beaconHp > BEACON_HP || data.stream > 0xffffffff ||
+      data.beaconHp < 1 || data.beaconHp > (data.version < VERSION ? LEGACY_BEACON_HP : BEACON_HP) || data.stream > 0xffffffff ||
       typeof report.bloodMoon !== "boolean" || !inventory(data.materials) || !inventory(report.drops)) return false;
 
   if (!Array.isArray(offers) || offers.length !== (wave % 2 === 0 ? 3 : 0) ||
@@ -91,14 +92,16 @@ export function readDawn(raw: string) {
     const { seed, difficulty, expert, wave, score, wood, materials, lastReward, report,
       power, priority, showRoutes, rerolls, relics, offers } = data;
     const research = new Set(data.research);
-    // Old runs earn the guaranteed XP for cleared nights, without guessing bonuses.
-    const xp = data.version === 1 ? (wave - 1) * BASE_CLEAR_XP : data.xp;
-    const tech = validateTech(xp, data.version === 1 ? [] : data.tech, wave);
+    const tech = validateTech(data.version === 1 ? [] : data.tech, wave);
     if (!tech) return null;
+    const canDraft = isTechMilestone(wave) && hasTechChoices({ wave, tech });
+    if (data.version === VERSION && (typeof data.techPending !== "boolean" || (data.techPending && !canDraft))) return null;
+    const techPending = data.version === VERSION ? data.techPending : canDraft;
+    const beaconHp = data.version < VERSION ? data.beaconHp * BEACON_HP / LEGACY_BEACON_HP : data.beaconHp;
     const run = {
       seed, difficulty, expert, wave, score, wood, materials, lastReward, report,
-      power, priority, showRoutes, rerolls, relics, offers, research, xp, tech, ...fort,
-      beacon: { ...BEACON, hp: data.beaconHp }, victory: wave === CAMPAIGN_LENGTH + 1,
+      power, priority, showRoutes, rerolls, relics, offers, research, techPending, tech, ...fort,
+      beacon: { ...BEACON, hp: beaconHp }, victory: wave === CAMPAIGN_LENGTH + 1,
       choices: researchChoices(wave, expert),
       fortress: data.research.find(id => id === "citadel" || id === "bastion") ?? null
     } satisfies Partial<GameState>;

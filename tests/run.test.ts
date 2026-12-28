@@ -14,6 +14,7 @@ test("difficulty changes enemy strength, not the daily map or draft", () => {
     assert.deepEqual(state.terrain, baseline.state.terrain);
     assert.deepEqual(state.offers, baseline.state.offers);
     assert.equal(state.wood, DIFFICULTIES[level].timber);
+    assert.equal(state.beacon.hp, 300);
     assert.equal(game.startNight(), false);
     assert.ok(game.chooseRelic(state.offers[0]));
     assert.ok(game.startNight());

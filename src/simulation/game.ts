@@ -6,7 +6,7 @@ import { makeTerrain } from "./geography.ts";
 import { createRelics } from "./relics.ts";
 import { createStrategy } from "./strategy.ts";
 import { encodeDawn, readDawn } from "./checkpoint.ts";
-import { battleXP, purchaseTech } from "./tech-tree.ts";
+import { hasTechChoices, isTechMilestone, purchaseTech, techBeaconRepair } from "./tech-tree.ts";
 import { createCombat } from "./combat.ts";
 
 function randomSeed() {
@@ -31,7 +31,7 @@ function initialState(runSeed: Seed, level: Difficulty, expert: boolean): GameSt
     score: 0,
     bloodMoon: false,
     research: new Set(),
-    xp: 0,
+    techPending: false,
     tech: new Set(),
     fortress: null,
     fortressCharge: 0,
@@ -150,7 +150,7 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
   }
 
   function startNight() {
-    if (state.phase !== "day" || state.choices.length || state.offers.length) return false;
+    if (state.phase !== "day" || state.choices.length || state.offers.length || state.techPending) return false;
     state.phase = "night";
     state.buildHistory.length = 0;
     state.notice = "";
@@ -163,8 +163,8 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
     if (state.phase !== "night" || state.incoming || state.enemies.length || !state.report) return;
     state.phase = "day";
     const kills = state.report.tower + state.report.beacon + state.report.ember + state.report.thorns;
-    state.xp += battleXP(state.report);
-    state.score += 100 * state.wave + 10 * kills + state.beacon.hp;
+    const healthScore = Math.round(100 * state.beacon.hp / BEACON_HP);
+    state.score += 100 * state.wave + 10 * kills + healthScore;
     state.lastReward = 8 + Math.min(state.wave, 6) + relics.reward();
     if (state.bloodMoon) {
       state.lastReward += 6;
@@ -176,8 +176,10 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
       state.lastReward += BUILD_ITEMS[structure.kind].income ?? 0;
     }
     state.wood += state.lastReward;
-    state.beacon.hp = Math.min(BEACON_HP, state.beacon.hp + relics.heal() + (state.research.has("sanctuary") ? 16 : 6));
+    const recovery = relics.heal() + techBeaconRepair(state.tech) + (state.research.has("sanctuary") ? 16 : 6);
+    state.beacon.hp = Math.min(BEACON_HP, state.beacon.hp + recovery);
     state.wave += 1;
+    state.techPending = isTechMilestone(state.wave) && hasTechChoices(state);
     state.notice = "";
     state.victory = state.wave === CAMPAIGN_LENGTH + 1;
     state.bloodMoon = false;

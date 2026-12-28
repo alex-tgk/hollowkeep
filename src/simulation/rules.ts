@@ -40,7 +40,8 @@ export function enemyStrength(difficulty: Difficulty, night: number) {
 export const COLS = 32;
 export const ROWS = 18;
 export const WALL_HP = 60;
-export const BEACON_HP = 100;
+export const BEACON_HP = 300;
+export const BEACON_CRITICAL_HP = BEACON_HP * 0.35;
 export const WALL_COST = 1;
 export const REPAIR_COST = 1;
 export const STEP_SECONDS = 1 / 60;

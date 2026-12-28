@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createGame, readDawn, indexOf, research, researchChoices, BASE_CLEAR_XP, TECH_TREE, battleXP, type Difficulty } from "../src/simulation/index.ts";
+import { createGame, readDawn, indexOf, research, researchChoices, BEACON_HP, type Difficulty } from "../src/simulation/index.ts";
 
 function firstDawn(difficulty: Difficulty = "casual") {
   const game = createGame(42, difficulty, true);
   const { state } = game;
   assert.equal(game.saveDawn(), null);
-  assert.equal(state.xp, 0);
+  assert.equal(state.beacon.hp, 300);
+  assert.equal(state.techPending, false);
   game.chooseRelic(state.offers[0]);
   game.build(15, 12, "tower");
   game.build(16, 10, "ember");
@@ -18,16 +19,14 @@ function firstDawn(difficulty: Difficulty = "casual") {
   assert.equal(game.saveDawn(), null);
   game.step(240);
   assert.equal(state.wave, 2);
-  assert.equal(state.xp, battleXP(state.report!));
+  assert.equal(state.techPending, false);
   return game;
 }
 
 test("dawn restores the same fort, next draft and battle without paying rewards twice", () => {
   const original = firstDawn("hard");
   assert.ok(original.state.difficultyMultiplier > 1.15 && original.state.difficultyMultiplier < 1.3);
-  const starter = TECH_TREE.find(node => node.night <= 2 && node.requires.length === 0)!;
-  assert.ok(original.learnTech(starter.id));
-  assert.ok(original.state.tech.has(starter.id));
+  assert.equal(original.learnTech("fletching"), false);
   const saved = original.saveDawn()!;
   const loaded = createGame("different");
   const reference = loaded.state;
@@ -84,13 +83,29 @@ test("bad or incompatible saves never partially replace a live run", () => {
   }
 });
 
-test("version-one dawns grant only guaranteed catch-up XP and leave the tree unspent", () => {
-  const { version, xp, tech, ...legacy } = JSON.parse(firstDawn().saveDawn()!);
+
+test("legacy dawns keep beacon health percentage and any purchased tech", () => {
+  const save = JSON.parse(firstDawn().saveDawn()!);
+  for (const version of [1, 2]) {
+    const game = createGame();
+    assert.ok(game.resumeDawn(JSON.stringify({ ...save, version, beaconHp: 55, xp: 100, tech: ["fletching"] })));
+    assert.equal(game.state.beacon.hp, BEACON_HP * 0.55);
+    assert.deepEqual([...game.state.tech], version === 2 ? ["fletching"] : []);
+    assert.equal(game.state.techPending, false);
+  }
+});
+
+test("a milestone choice survives reload and only one upgrade can be picked", () => {
+  const save = JSON.parse(firstDawn().saveDawn()!);
+  const raw = JSON.stringify({ ...save, wave: 4, research: ["salvo"], techPending: true });
   const game = createGame();
-  assert.ok(game.resumeDawn(JSON.stringify({ ...legacy, version: 1 })));
-  assert.equal(game.state.xp, BASE_CLEAR_XP);
-  assert.equal(game.state.tech.size, 0);
-  game.reset();
-  assert.equal(game.state.xp, 0);
-  assert.equal(game.state.tech.size, 0);
+  assert.ok(game.resumeDawn(raw));
+  assert.equal(game.state.techPending, true);
+  assert.ok(game.chooseRelic(game.state.offers[0]));
+  assert.equal(game.startNight(), false);
+  assert.ok(game.learnTech("fletching"));
+  assert.equal(game.state.techPending, false);
+  assert.equal(game.learnTech("survey"), false);
+  assert.ok(game.startNight());
+  assert.equal(game.learnTech("survey"), false);
 });
