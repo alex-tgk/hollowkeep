@@ -13,7 +13,6 @@ function firstDawn(difficulty: Difficulty = "casual") {
   game.build(16, 10, "ember");
   game.build(13, 7, "mill");
   game.build(15, 12, "upgrade");
-  state.priority = "support";
   state.showRoutes = false;
   assert.ok(game.startNight());
   assert.equal(game.saveDawn(), null);
@@ -145,4 +144,33 @@ test("version-four saves keep retired tech and can learn the surviving path", ()
   const reloaded = createGame();
   assert.ok(reloaded.resumeDawn(game.saveDawn()!));
   assert.deepEqual(reloaded.state.tech, game.state.tech);
+});
+
+test("legacy Cannon and Venom are refunded once with rank and specialty costs", () => {
+  const save = JSON.parse(firstDawn().saveDawn()!);
+  const cannon = { col: 14, row: 8, kind: "cannon", level: 3, cooldown: 0, path: "a" };
+  const venom = { col: 16, row: 8, kind: "venom", level: 2, cooldown: 0, path: "b" };
+  const legacy = {
+    ...save, version: 5, power: "winter", priority: "air",
+    structures: [...save.structures, cannon, venom]
+  };
+  const game = createGame();
+  assert.ok(game.resumeDawn(JSON.stringify(legacy)));
+  assert.equal(game.state.wood, save.wood + 13 + 6 + 10 + 9 + 6);
+  assert.deepEqual(game.state.materials, {
+    iron: save.materials.iron + 30 + 4,
+    fang: save.materials.fang + 16,
+    aether: save.materials.aether + 2
+  });
+  const upgraded = game.saveDawn()!;
+  const saved = JSON.parse(upgraded);
+  assert.deepEqual(saved.structures, save.structures);
+  assert.equal("power" in saved, false);
+  assert.equal("priority" in saved, false);
+  const resumed = createGame();
+  assert.ok(resumed.resumeDawn(upgraded));
+  assert.equal(resumed.state.wood, game.state.wood);
+  assert.deepEqual(resumed.state.materials, game.state.materials);
+  assert.equal(readDawn(JSON.stringify({ ...saved, structures: legacy.structures })), null);
+  assert.equal(readDawn(JSON.stringify({ ...legacy, structures: [...legacy.structures, cannon] })), null);
 });

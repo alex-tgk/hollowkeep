@@ -71,7 +71,7 @@ function crossover(id: TechId, label: string, info: string, requires: readonly [
 }
 
 const boltTowers = "Bolt Tower, Repeater & Skywatch";
-const elementalTowers = "Ember, Cannon, Venom, Storm & Prism";
+const elementalTowers = "Ember, Storm & Prism";
 
 // Older checkpoints can still contain these upgrades, including former forks.
 export const LEGACY_TECH_TREE: readonly TechNode[] = [
@@ -85,7 +85,7 @@ export const LEGACY_TECH_TREE: readonly TechNode[] = [
     { id: "first-volley", label: "First Volley", info: `+${damageBonuses["first-volley"]}% ${boltTowers} damage vs. targets at ≥${healthyFraction * 100}% HP` }),
   ...branch("artificer",
     { id: "infusion", label: "Infusion", info: `+${damageBonuses.infusion}% ${elementalTowers} damage` },
-    { id: "flashover", label: "Flashover", info: `+${damageBonuses.flashover}% Ember & Cannon damage` },
+    { id: "flashover", label: "Flashover", info: `+${damageBonuses.flashover}% Ember damage` },
     { id: "cryoconductor", label: "Cryoconductor", info: `+${damageBonuses.cryoconductor}% elemental damage vs. frost-slowed foes` },
     { id: "overcharge", label: "Overcharge", info: `+${damageBonuses.overcharge}% ${elementalTowers} damage` },
     { id: "arc-relay", label: "Arc Relay", info: `+${damageBonuses["arc-relay"]}% Storm & Prism damage` }),
@@ -111,7 +111,7 @@ export const LEGACY_TECH_TREE: readonly TechNode[] = [
     `+${damageBonuses.sleetsplit}% ${boltTowers} damage vs. frost-slowed foes`, ["fletching", "cryoconductor"]),
   crossover("focused-flak", "Focused Flak", `+${focusedFlakRange} Skywatch range`, ["flak-chaser", "survey"]),
   crossover("furnace-lanes", "Furnace Lanes",
-    `+${damageBonuses["furnace-lanes"]}% Ember & Cannon damage vs. ground foes after ${corridorTiles} wall-side tiles`, ["flashover", "kill-corridors"]),
+    `+${damageBonuses["furnace-lanes"]}% Ember damage vs. ground foes after ${corridorTiles} wall-side tiles`, ["flashover", "kill-corridors"]),
   crossover("last-watch", "Last Watch",
     `+${damageBonuses["last-watch"]}% beacon bolt damage within ${lastLineRadius} tiles`, ["last-line", "beacon-lens"]),
   crossover("frostfire-grid", "Frostfire Grid", `+${frostfireRange} Frost Ward range`, ["cryoconductor", "survey"]),

@@ -1,25 +1,23 @@
 (() => {
   "use strict";
 
-  const { powers, research, researchChoices, CAMPAIGN_LENGTH } = window.FortSimulation;
+  const { research, researchChoices, CAMPAIGN_LENGTH } = window.FortSimulation;
 
   function createOrders(game, elements, write) {
     const { state } = game;
-    const { council, blueprints, priority, routes } = elements;
+    const { council, blueprints, routes } = elements;
     const campaign = window.FortCampaign.create(state, elements, write);
-    const buttons = {};
-    for (const [mode, power] of Object.entries(powers)) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.setAttribute("aria-keyshortcuts", power.key);
-      button.textContent = `${power.label} (${power.key})`;
-      button.title = power.info;
-      button.addEventListener("click", () => game.switchPower(mode));
-      elements["power-modes"].append(button);
-      buttons[mode] = button;
+    const waveToggle = elements["wave-toggle"];
+    const waveDetails = elements["wave-details"];
+    function showWaveDetails(open) {
+      waveDetails.hidden = !open;
+      waveToggle.setAttribute("aria-expanded", String(open));
     }
+    waveToggle.addEventListener("click", () => {
+      showWaveDetails(waveDetails.hidden);
+      updateReport();
+    });
 
-    priority.addEventListener("change", () => { state.priority = priority.value; });
     routes.addEventListener("click", () => {
       state.showRoutes = !state.showRoutes;
       routes.setAttribute("aria-pressed", state.showRoutes);
@@ -73,10 +71,10 @@
       const day = state.phase === "day";
       elements.workshop.hidden = !day;
       elements["tool-info"].hidden = !day;
-      elements.tactics.hidden = state.phase === "lost";
+      waveToggle.hidden = state.phase === "lost" && !state.report;
+      showWaveDetails(false);
       elements.report.hidden = !state.report;
       write("report-label", day ? "Last night’s report" : "Battle report");
-      priority.value = state.priority;
       routes.setAttribute("aria-pressed", state.showRoutes);
       write("forecast-heading", state.mission.title);
       const { description, guard, elite } = state.mission;
@@ -88,24 +86,19 @@
       if (day && (state.victory || state.choices.length)) showCouncil();
     }
 
-    function update() {
-      campaign.charge();
-      write("round-value", state.wave > CAMPAIGN_LENGTH ? `${state.wave} · Endless` : `${state.wave} / ${CAMPAIGN_LENGTH}`);
-      if (state.report && elements.report.open) {
+    function updateReport() {
+      if (!waveDetails.hidden && state.report) {
         const { beacon, tower, ember, thorns, breaches, damage } = state.report;
         write("report-kills", `Kills: Beacon ${beacon} · Towers ${tower} · Fire ${ember} · Thorns ${thorns}`);
         write("report-loot", window.FortMaterials.list(state.report.drops));
         write("report-losses", `Breaches: ${breaches} · Beacon damage: ${damage}`);
       }
-      for (const [mode, button] of Object.entries(buttons)) {
-        button.setAttribute("aria-pressed", mode === state.power);
-        button.disabled = state.lockout > 0 && mode !== state.power;
-      }
-      const recovery = 1 + (state.relics.hourglass ?? 0) * 0.5;
-      const cooldown = state.lockout > 0
-        ? `Switch in ${Math.ceil(state.lockout / recovery)}s.`
-        : `Switching in battle locks power for ${Number((6 / recovery).toFixed(1))}s.`;
-      write("power-info", `${powers[state.power].info} ${cooldown}`);
+    }
+
+    function update() {
+      campaign.charge();
+      write("round-value", state.wave > CAMPAIGN_LENGTH ? `${state.wave} · Endless` : `${state.wave} / ${CAMPAIGN_LENGTH}`);
+      updateReport();
     }
 
     function shortcut(key) {
@@ -113,10 +106,7 @@
         routes.click();
         return true;
       }
-      const mode = Object.keys(powers).find(mode => powers[mode].key === key);
-      if (!mode) return false;
-      buttons[mode].click();
-      return true;
+      return false;
     }
     return { update, updatePhase, shortcut, showCouncil };
   }

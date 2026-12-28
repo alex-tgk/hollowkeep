@@ -109,7 +109,7 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
     if (blocksTravel(wall, type.flying) || towerBlocks(tower) || isBeacon) {
       if (enemy.attackDelay > 0 || !state.report) return;
       enemy.attackDelay = type.interval * (enemy.elite === "frenzied" ? 0.5 : 1);
-      const damageFactor = (state.difficultyMultiplier ?? 1) * (state.power === "aegis" ? 0.5 : 1);
+      const damageFactor = state.difficultyMultiplier;
       if (isBeacon) {
         const damage = Math.round((5 + state.wave) * type.attack * damageFactor * techBeaconArmor(state.tech, enemy));
         const amount = Math.min(state.beacon.hp, damage);
@@ -146,7 +146,7 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
     }
 
     const distance = Math.hypot(enemy.x - x, enemy.y - y);
-    const frost = state.power === "winter" ? 0.65 : 0.48;
+    const frost = Math.min(0.75, 0.48 + (state.relics.hourglass ?? 0) * 0.06);
     const frostSpeed = enemy.slowed ? 1 - frost * (enemy.elite === "rime" ? 0.35 : 1) : 1;
     const slow = enemy.snare ? Math.min(SNARE_SPEED, frostSpeed) : frostSpeed;
     const haste = enemy.hasted ? ENEMY_TYPES.herald.haste : 1;
@@ -185,8 +185,6 @@ export function createCombat(state: GameState, { updateRoutes, nextCell }: Comba
       nextSpawn += wavePlan[spawned - 1].delay;
     }
 
-    const recovery = 1 + (state.relics.hourglass ?? 0) * 0.5;
-    state.lockout = Math.max(0, state.lockout - dt * recovery);
     weapons.fire(dt);
     for (const enemy of state.enemies) {
       if (enemy.hp <= 0) continue;

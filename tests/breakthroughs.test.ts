@@ -24,14 +24,14 @@ test("each later council offers a permanent, exclusive choice before nightfall",
   assert.equal(state.research.size, 7);
 });
 
-test("Shrapnel widens cannon blasts while Live wire crosses gaps without losing much voltage", () => {
-  const cannon = arena("cannon");
-  cannon.state.research.add("shrapnel");
-  cannon.foe();
-  const edge = cannon.foe(3);
-  const outside = cannon.foe(3.1);
-  cannon.fire(0);
-  near(1000 - edge.hp, BUILD_ITEMS.cannon.damage);
+test("Wide embers expands blast radius while Live wire crosses gaps without losing much voltage", () => {
+  const ember = arena("ember");
+  ember.state.research.add("shrapnel");
+  ember.foe();
+  const edge = ember.foe(2.8);
+  const outside = ember.foe(3);
+  ember.fire(0);
+  near(1000 - edge.hp, BUILD_ITEMS.ember.damage);
   near(outside.hp, 1000);
 
   const storm = arena("storm");
@@ -42,7 +42,7 @@ test("Shrapnel widens cannon blasts while Live wire crosses gaps without losing 
   near(1000 - distant.hp, BUILD_ITEMS.storm.damage * 0.9);
 });
 
-test("Downdraft works alongside Starburst; barbs do not stack twice against poisoned Runners", () => {
+test("Downdraft stacks with Starburst; Barbed quarrels applies once to shielded Runners", () => {
   const sky = arena("sky", "b");
   sky.state.research.add("downdraft");
   sky.foe(1, "wisp");
@@ -55,23 +55,24 @@ test("Downdraft works alongside Starburst; barbs do not stack twice against pois
   const repeater = arena("repeater", "b");
   repeater.state.research.add("barbs");
   const runner = repeater.foe(1, "runner");
-  runner.poisoned = true;
-  const healthy = repeater.foe(2);
+  const healthy = repeater.foe(1.8);
+  const shield = repeater.foe(1.9, "shieldbearer");
+  shield.y += 1.6;
+  healthy.y -= 1.5;
   repeater.fire(0);
-  near(1000 - runner.hp, BUILD_ITEMS.repeater.damage * 1.6);
+  assert.equal(runner.shielded, true);
+  assert.equal(healthy.shielded, false);
+  near(1000 - runner.hp, BUILD_ITEMS.repeater.damage * 1.6 * 0.6);
   near(1000 - healthy.hp, BUILD_ITEMS.repeater.damage * 0.7);
 });
 
-test("Volatile venom only boosts blast damage on poisoned targets; Glacial lens doubles charge gain", () => {
-  for (const kind of ["ember", "cannon"] as const) {
-    const { state, foe, fire } = arena(kind);
-    state.research.add("volatile");
-    const primary = foe();
-    const poisoned = foe(1.5);
-    poisoned.poisoned = true;
-    fire(0);
-    near(1000 - poisoned.hp, (1000 - primary.hp) * 1.4);
-  }
+test("Heavy embers boosts damage against Brutes; Glacial lens doubles charge gain", () => {
+  const ember = arena("ember");
+  ember.state.research.add("volatile");
+  const primary = ember.foe();
+  const brute = ember.foe(1.5, "brute");
+  ember.fire(0);
+  near(1000 - brute.hp, (1000 - primary.hp) * 1.4);
   const prism = arena("prism");
   prism.addTower("frost");
   prism.state.research.add("lens");
@@ -97,8 +98,8 @@ test("Long march rewards detours; Inner sanctum covers the last three tiles", ()
   near(1000 - nearby.hp, 17 * 1.2);
 });
 
-test("Tempered springs applies at rank III only; Rallying cry respects power lockout", () => {
-  const { tower, state } = arena("cannon", "b");
+test("Tempered springs applies at rank III only; Beacon watch speeds only beacon shots", () => {
+  const { tower, state, foe, fire } = arena("tower", "b");
   const base = towerStats(tower, state);
   state.research.add("temper");
   tower.level = 2;
@@ -107,13 +108,14 @@ test("Tempered springs applies at rank III only; Rallying cry respects power loc
   near(towerStats(tower, state).interval, base.interval / 1.1);
   state.research.clear();
   state.research.add("rally");
-  const strategy = createStrategy(state);
-  tower.cooldown = 1;
-  assert.ok(strategy.switchPower("winter"));
+  const target = foe();
+  target.x = BEACON.col + 2.5;
+  target.y = BEACON.row + 0.5;
+  fire(0);
+  const hpAfterFirstBolt = target.hp;
+  fire(0.33);
+  near(target.hp, hpAfterFirstBolt - 17);
   near(tower.cooldown, 0);
-  tower.cooldown = 1;
-  assert.ok(!strategy.switchPower("barrage"));
-  near(tower.cooldown, 1);
 });
 
 test("Dethrone targets Wardens; Last rites boosts finishing blows only", () => {

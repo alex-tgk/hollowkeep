@@ -28,19 +28,13 @@ export function createWeapons(state: GameState, effect: EmitEffect) {
       if ((kind === "cannon" && flying) || (kind === "sky" && !flying)) continue;
       const distance = Math.hypot(enemy.x - x, enemy.y - y);
       if (distance > range) continue;
-      // Specialist priorities take precedence over player preferences.
-      // Apply the usual targeting rule within the preferred group.
+      // Respect the weapon's specialization, then choose the closest eligible enemy.
       const preferred = kind === "venom" && !enemy.poisoned;
       if (hasPreferred && !preferred) continue;
-      let score = distance;
-      if (state.priority === "heavy") score = -enemy.maxHp;
-      if (state.priority === "air" && ENEMY_TYPES[enemy.kind].flying) score -= range + 1;
-      if (state.priority === "support" && (enemy.kind === "herald" || enemy.kind === "shieldbearer" ||
-          (enemy.kind === "necromancer" && enemy.raises !== 0))) score -= range + 1;
-      if (score < best || (preferred && !hasPreferred)) {
+      if (distance < best || (preferred && !hasPreferred)) {
         hasPreferred = preferred;
         target = enemy;
-        best = score;
+        best = distance;
       }
     }
     return target;
@@ -79,6 +73,7 @@ export function createWeapons(state: GameState, effect: EmitEffect) {
   function ember(structure: Structure, { x, y }: Point, target: Enemy, damage: number) {
     let radius = BUILD_ITEMS.ember.radius + (state.relics.cinder ?? 0) * 0.35;
     if (structure.path === "a") radius += 0.8;
+    if (state.research.has("shrapnel")) radius += 0.6;
     if (state.research.has("wildfire")) radius *= 1.65;
     if (state.weather === "rain") radius *= 1.3;
     effect("ember", target.x, target.y, 0.45, { fromX: x, fromY: y, radius });
@@ -122,14 +117,14 @@ export function createWeapons(state: GameState, effect: EmitEffect) {
     applyAuras();
     specialists.tickPoison(dt);
     if (state.fortress) fortress.fire(dt);
-    let elapsed = state.power === "barrage" ? dt * 1.35 : dt;
+    let elapsed = dt;
     if (state.beacon.hp <= BEACON_CRITICAL_HP) elapsed *= 1 + (state.relics.resolve ?? 0) * 0.35;
     nextBolt -= elapsed;
     if (nextBolt <= 0) {
       const { x, y } = CELLS[BEACON_CELL];
       const target = targetAt(CELLS[BEACON_CELL], state.research.has("eagle") ? 5.75 : 4.25);
       if (target) {
-        nextBolt = 0.54;
+        nextBolt = state.research.has("rally") ? 0.32 : 0.4;
         bolt(target, x, y, 17, "beacon");
       }
     }

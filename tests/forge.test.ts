@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { BEACON, BUILD_ITEMS, COLS, FORT, UPGRADE_COSTS, createGame, indexOf } from "../src/simulation/index.ts";
-import { PATHS, type TowerKind } from "../src/simulation/paths.ts";
+import { isRetiredTower, PATHS, type TowerKind } from "../src/simulation/paths.ts";
 
 const col = BEACON.col + 1;
 const row = BEACON.row;
@@ -33,7 +33,7 @@ test("adjacent bolt towers can forge separate paths, locked until undo", () => {
 });
 
 test("every weapon and ward can specialize at each rank for its quoted material alone", () => {
-  for (const kind of Object.keys(PATHS) as TowerKind[]) {
+  for (const kind of (Object.keys(PATHS) as TowerKind[]).filter(kind => !isRetiredTower(kind))) {
     for (const path of ["a", "b"] as const) {
       const { cost, material } = PATHS[kind][path];
       const game = createGame(12);

@@ -10,12 +10,12 @@
   const shortcuts = {
     b: "wall", u: "bulwark", m: "mill",
     t: "tower", f: "frost", e: "ember",
-    d: "storm", c: "cannon", o: "venom",
+    d: "storm",
     i: "prism", y: "sky", x: "repeater",
     6: "snare", 7: "signal", 8: "waystone",
     v: "upgrade", s: "salvage"
   };
-  const names = { wall: "Build", mill: "Mill", tower: "Bolt", frost: "Frost", ember: "Ember", storm: "Storm", cannon: "Cannon" };
+  const names = { wall: "Build", mill: "Mill", tower: "Bolt", frost: "Frost", ember: "Ember", storm: "Storm" };
 
   function createConstruction(board, palette, game, showFeedback, inspect) {
     const utility = document.getElementById("utility-tools");

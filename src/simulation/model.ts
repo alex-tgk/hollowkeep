@@ -1,6 +1,6 @@
 import type { TechId } from "./tech-tree.ts";
 import type { RelicId } from "./relics.ts";
-import type { Power, ResearchChoice, ResearchId } from "./strategy.ts";
+import type { ResearchChoice, ResearchId } from "./strategy.ts";
 import type { BUILD_ITEMS, DIFFICULTIES, ENEMY_TYPES } from "./rules.ts";
 
 export type Material = "iron" | "fang" | "aether";
@@ -125,9 +125,6 @@ export interface GameState {
   fortress: "citadel" | "bastion" | null;
   fortressCharge: number;
   choices: readonly ResearchChoice[];
-  power: Power;
-  priority: "air" | "support" | "heavy" | "nearest";
-  lockout: number;
   weather: "clear" | "rain" | "snow" | "blood";
   bloodMoon: boolean;
   wood: number;

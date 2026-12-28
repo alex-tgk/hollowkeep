@@ -9,7 +9,6 @@ import type { TowerKind } from "../src/simulation/paths.ts";
 export function arena(kind: TowerKind, path?: Structure["path"]) {
   const { state } = createGame(11, "normal");
   state.phase = "night";
-  state.power = "aegis";
   state.weather = "clear";
   const combat = createCombat(state, { updateRoutes() {}, nextCell: () => null });
   combat.start([{ kind: "prowler", lane: 0, delay: 1, elite: null }]);

@@ -11,8 +11,6 @@
   .play-layout { grid-template-columns: minmax(0, 1fr) var(--sidebar); }
   .board-column { min-width: 0; }
   .board-footer { padding: 3px 10px; min-height: 23px; font-size: .78rem; }
-  #tactics { padding-block: 5px; gap: 3px; }
-  #route-meter { padding-block: 4px; }
   #run-bar { padding-block: 2px; }
   .hud { padding-block: 4px; }
   #map-viewport {
@@ -23,7 +21,7 @@
       url("../art/game/keep.jpg") 70% center / cover;
   }
   #battlefield { box-shadow: 0 0 0 1px #bc9454, 0 0 42px #050914; }
-  #route-meter, #run-bar, #tactics, .board-footer, .hud {
+  #run-bar, .board-footer, .hud {
     padding-inline: clamp(12px, 1.5vw, 42px);
   }
 }
@@ -31,10 +29,10 @@
   .command-panel { padding: 14px; gap: 10px; }
   .tool-icon { width: 52px; }
   .tool-copy strong, #scout-intel, #workshop button, #phase-copy, #guard, #elite, #report,
-  #tool-info, #power-info, #mission, #run-bar, #route-meter, .board-footer { font-size: .92rem; }
-  #tactics, #run-bar, .hud { justify-content: center; column-gap: clamp(18px, 3vw, 90px); }
-  .hud h1, #relic-bag, #power-modes { margin-right: auto; }
-  #restart, #score, #tactics label { margin-left: auto; }
+  #tool-info, #mission, #run-bar, .board-footer { font-size: .92rem; }
+  #run-bar, .hud { justify-content: center; column-gap: clamp(18px, 3vw, 90px); }
+  .hud h1, #relic-bag { margin-right: auto; }
+  #restart, #score { margin-left: auto; }
   .game-shell { --map-height: max(510px, 100svh - 239px); }
 }
 @media (min-aspect-ratio: 16/9) {
@@ -82,22 +80,20 @@
     position: static;
     width: 100%;
   }
-  #run-bar, #route-meter, #tactics, .board-footer {
+  #run-bar, .board-footer {
     padding: 14px;
     gap: 10px;
     justify-content: center;
   }
-  #route-meter, #run-bar { flex-direction: column; }
-  #tactics { align-content: start; text-align: center; }
-  #relic-bag, #power-modes, #score, #tactics label { margin: 0; }
-  #tactics label { flex-basis: 100%; }
+  #run-bar { flex-direction: column; }
+  #relic-bag, #score { margin: 0; }
   .board-footer { text-align: center; }
   #overview-dock h3 { font-size: 1.2rem; }
   @media (max-height: 900px) {
     #overview-dock { padding: 12px; }
     #overview-dock h3 { display: none; }
     #overview-dock #minimap { max-width: 220px; }
-    #run-bar, #route-meter, #tactics, .board-footer { padding: 7px; gap: 6px; }
+    #run-bar, .board-footer { padding: 7px; gap: 6px; }
   }
 }
 

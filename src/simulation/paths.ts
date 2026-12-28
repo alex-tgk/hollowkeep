@@ -7,6 +7,12 @@ export type TowerKind = Exclude<Structure["kind"], "mill" | UtilityKind>;
 export function isTowerKind(kind: Structure["kind"]): kind is TowerKind {
   return kind !== "mill" && !isUtilityKind(kind);
 }
+export type RetiredTowerKind = "cannon" | "venom";
+
+export function isRetiredTower(kind: string): kind is RetiredTowerKind {
+  return kind === "cannon" || kind === "venom";
+}
+
 export interface PathOption {
   label: string;
   info: string;
@@ -21,7 +27,7 @@ export const PATHS: Record<TowerKind, Record<"a" | "b", PathOption>> = {
   },
   frost: {
     a: { label: "Snowfield", info: "+1.25 ward radius.", material: "iron", cost: 3 },
-    b: { label: "Brittle Ice", info: "Catch flyers in any power. Foes inside take +15% weapon damage.", material: "aether", cost: 2 }
+    b: { label: "Brittle Ice", info: "Slow flyers. Foes inside take +15% weapon damage.", material: "aether", cost: 2 }
   },
   ember: {
     a: { label: "Firestorm", info: "+0.8 blast radius.", material: "aether", cost: 2 },
@@ -67,7 +73,7 @@ export function towerStats(structure: Structure, state: GameState, signalBonus?:
   const signal = signalBonus ?? signalRangeBonus(state.structures.values(), structure);
   let range = item.range + rangeBonus + techRange(state.tech, kind) + signal;
   let damage = (item.damage ?? 0) * rankDamage[level - 1];
-  let interval = item.interval ?? 0;
+  let interval = (item.interval ?? 0) / 1.35;
   if (kind === "tower" && state.research.has("eagle")) range += 1.5;
   if (path === "a") {
     if (kind === "tower" || kind === "sky") range += 1;

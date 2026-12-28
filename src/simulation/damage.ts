@@ -43,7 +43,9 @@ export function createDamage(state: GameState, effect: EmitEffect) {
       damage *= mazeMultiplier(target) * techDamage(state.tech, target, source);
       if (target.shielded) damage *= 0.6;
       const research = state.research;
-      if (target.poisoned && (source === "cannon" || source === "ember") && research.has("volatile")) damage *= 1.4;
+      if (source === "ember" && (target.kind === "brute" || target.kind === "breaker") && research.has("volatile")) {
+        damage *= 1.4;
+      }
       if (target.steps >= 18 && research.has("switchfire")) damage *= 1.15;
       if (research.has("sentinel")) {
         const beacon = CELLS[BEACON_CELL];
@@ -80,7 +82,6 @@ export function createDamage(state: GameState, effect: EmitEffect) {
   function applyAuras() {
     brittle.clear();
     refreshShields(state.enemies);
-    const winter = state.power === "winter";
     const herald = ENEMY_TYPES.herald;
     const heralds = state.enemies.filter(enemy => enemy.kind === "herald");
     for (const enemy of state.enemies) {
@@ -93,7 +94,7 @@ export function createDamage(state: GameState, effect: EmitEffect) {
       const { x, y } = CELLS[index];
       const { range } = towerStats(ward, state);
       for (const enemy of state.enemies) {
-        if (!winter && ward.path !== "b" && ENEMY_TYPES[enemy.kind].flying) continue;
+        if (ward.path !== "b" && ENEMY_TYPES[enemy.kind].flying) continue;
         if (Math.hypot(enemy.x - x, enemy.y - y) > range) continue;
         enemy.slowed = true;
         if (ward.path === "b") brittle.add(enemy);

@@ -3,7 +3,7 @@
 
   const { TILE, glow, polygon, ellipse, painting, paintSprite } = window.FortRendering;
   const { BEACON_CRITICAL_HP } = window.FortCore;
-  const colors = { barrage: "#ffb32a", aegis: "#58efc1", winter: "#6aceff" };
+  const beaconLight = "#ffb32a";
   const circle = Math.PI * 2;
 
   function sigil(ctx, color, t, charge) {
@@ -64,7 +64,7 @@
     const x = (beacon.col + .5) * TILE;
     const y = (beacon.row + .5) * TILE;
     const standing = beacon.hp > 0;
-    const color = beacon.hp <= BEACON_CRITICAL_HP ? "#ff482c" : colors[state.power];
+    const color = beacon.hp <= BEACON_CRITICAL_HP ? "#ff482c" : beaconLight;
     const t = time / (night ? 1900 : 1000);
     const shot = effects.find(effect => effect.kind === "bolt" && effect.source === "beacon");
     const charge = shot ? shot.life / shot.duration : 0;

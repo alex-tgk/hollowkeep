@@ -30,9 +30,7 @@ the same lane efficiently or build another tower to reach a different lane.
 | Frost (f) | 5 | — | Snowfield: wider slow | Brittle Ice: catches flyers and amplifies hits |
 | Ember (e) | 9 | — | Firestorm: wider blast | White Heat: heavier direct hit |
 | Repeater (x) | 8 | 4 Fang | Deadeye: triple every fourth shot | Twinshot: hit a second target |
-| Venom (o) | 9 | 16 Fang | Contagion: spread poison | Nightshade: longer poison |
 | Skywatch (y) | 9 | 8 Iron | Horizon: range and damage | Starburst: splash against flyers |
-| Siege Cannon (c) | 13 | 30 Iron | Sunder: remove March Guard | Salvo: faster reload |
 | Storm Spire (d) | 12 | 24 Aether | Conduit: arc to five enemies | Overload: heavier first two hits |
 | Prism (i) | 11 | 80 Aether | Sun Lance: stronger beam ramp | Refraction: split a second beam |
 
@@ -46,7 +44,7 @@ stacking with Starburst for 85% splash.
 
 ## Build the maze with towers
 
-All nine towers block ground routes, including Frost Wards and Ember Braziers.
+All seven towers block ground routes, including Frost Wards and Ember Braziers.
 Mills do not. Hover a tower build or salvage to preview the new path. Use a
 tower as the end of a wall so enemies turn inside its range.
 
@@ -72,16 +70,22 @@ for tower synergies. Signal Posts can cover several weapons from one tile.
 
 ## Read the sky
 
+Open **Wave details** for the forecast and battle report. The button opens
+both panels; closing it hides them without changing your plans. During battle,
+the report tracks the active wave. There is no manual target selection or
+beacon power switching.
+
+
 Paths (r) displays ground and air routes. Violet wing markers identify flyers.
-The route meter separates ground and air distance, including the change for a
-proposed build. Bulwarks (u) steer both. Wisps ignore towers, wooden fences and terrain,
+Build and salvage previews update the lines on the map. Bulwarks (u) steer both. Wisps ignore towers, wooden fences and terrain,
 so leave a gap in the stone where your Skywatch can cover it. Sealing off the
 beacon makes flyers breach stone. Preview a whole drag before spending timber.
 
 ## Counter the escorts
 
-**Support first** prioritizes Heralds, Shield Bearers and Necromancers with
-charges left. They follow normal routes. None attacks buildings along an open path.
+Towers aim automatically. Skywatch fires only at flyers. Heralds, Shield
+Bearers, and Necromancers follow normal routes and do not attack buildings
+along an open path. Use overlapping range and ground control to reach them.
 
 - Night 7: **Shield Bearers** cut weapon damage to other nearby ground troops
   by 40% within 2.3 tiles. Look for the gold shields. The effect does not
@@ -121,6 +125,9 @@ or wall repair, even by drawing across damaged tiles or replacing broken wood
 with stone. Intact fences still upgrade. Undo works until dusk. At night 7,
 Steel bracing (+40 HP on new Bulwarks) replaces Stonemasons. Beacon healing
 and disabled towers coming back online are unchanged. Best scores are separate.
+
+Siege Cannon and Venom are retired. Older dawn saves remove any placed copies
+and refund their timber, ranks, build materials, and bound specialty materials.
 
 The browser stores one checkpoint after rewards at dawn, before building or
 picking a relic or research. Reload and choose **Resume** to return to that

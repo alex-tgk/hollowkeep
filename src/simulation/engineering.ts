@@ -1,7 +1,7 @@
 import { BEACON_CELL, inBounds, indexOf } from "./cells.ts";
 import type { BuildHistoryEntry, BuildKind, BuildTool, GameState, Structure, Wall } from "./model.ts";
 import { constructionCost, MATERIALS } from "./materials.ts";
-import { isTowerKind, PATHS, type PathOption } from "./paths.ts";
+import { isRetiredTower, isTowerKind, PATHS, type PathOption } from "./paths.ts";
 import { BUILD_ITEMS, SPAWNS } from "./rules.ts";
 import { BRACING_HP } from "./strategy.ts";
 
@@ -20,7 +20,7 @@ function structurePlan(structure: Structure, tool: BuildTool): BuildPlan | null 
     const spent = UPGRADE_COSTS.slice(0, level - 1).reduce((sum, cost) => sum + cost, item.cost);
     return { action: "salvage", kind, cost: -Math.floor(spent / 2) };
   }
-  if (tool !== "upgrade" || !item.range || level > UPGRADE_COSTS.length) return null;
+  if (tool !== "upgrade" || isRetiredTower(kind) || !item.range || level > UPGRADE_COSTS.length) return null;
   return { action: "upgrade", structure, kind, cost: UPGRADE_COSTS[level - 1], level: level + 1 };
 }
 
@@ -38,7 +38,7 @@ export function createEngineering(state: GameState) {
   }
 
   function buildPlan(col: number, row: number, tool: BuildTool): BuildPlan | null {
-    if (!canEdit(col, row)) return null;
+    if (!canEdit(col, row) || isRetiredTower(tool)) return null;
     if (state.expert && tool === "salvage") return null;
     const index = indexOf(col, row);
     if (state.terrain.has(index)) return null;
@@ -137,7 +137,7 @@ export function createEngineering(state: GameState) {
     if (!canEdit(col, row) || (path !== "a" && path !== "b")) return false;
     const index = indexOf(col, row);
     const structure = state.structures.get(index);
-    if (!structure || !isTowerKind(structure.kind) || structure.path) return false;
+    if (!structure || !isTowerKind(structure.kind) || isRetiredTower(structure.kind) || structure.path) return false;
     const recipe = PATHS[structure.kind][path];
     if (state.materials[recipe.material] < recipe.cost) {
       state.notice = `Not enough ${recipe.material}.`;
@@ -153,7 +153,7 @@ export function createEngineering(state: GameState) {
     if (!canEdit(col, row) || (path !== undefined && path !== "a" && path !== "b")) return false;
     const index = indexOf(col, row);
     const structure = state.structures.get(index);
-    if (!structure || !isTowerKind(structure.kind) || (path && structure.path)) return false;
+    if (!structure || !isTowerKind(structure.kind) || isRetiredTower(structure.kind) || (path && structure.path)) return false;
 
     const plan = structurePlan(structure, "upgrade");
     const upgrade = plan?.action === "upgrade" ? plan : null;

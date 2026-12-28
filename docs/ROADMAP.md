@@ -15,7 +15,7 @@ is not a promise to implement it or a description of the current rules.
 | Battlefield | 32 × 18 seeded 16:9 map, three timber bridges, mountain passes, three approaches and a 17 × 13 central fort | Harvesting, height advantages, starting location choice |
 | Mazes | Ground troops go around walls and towers and breach sealed defenses. Violet paths show Wisps detouring around Bulwarks, ignoring wood. Preview routes, wall bends, tile counts and breaches while building. | Operable gates and terrain interactions |
 | Construction | Drag palisades or bulwarks along either axis or use Two taps (j). Build also repairs. Replace wood with stone, salvage, upgrade or undo a stroke. Non-blocking Snare Beds, Signal Posts, and Waystones support the maze. | Crews, material logistics and construction time |
-| Combat | [Nine towers](ARSENAL.md), 18 material paths, visible ranks, Storm Citadel and Frost Bastion. Pause and 1×/2×/3× speed. | Troops, siege engines and multi-stage bosses |
+| Combat | [Seven towers](ARSENAL.md), 14 material paths, visible ranks, Storm Citadel and Frost Bastion. Pause and 1×/2×/3× speed. | Troops, siege engines and multi-stage bosses |
 | Threats | Prowlers, Runners, Brutes, Breakers, Wisps, Heralds, Shield Bearers, Necromancers and Wardens. Forecasts show incoming lanes and enemy abilities. | Enemies adapting to previous nights |
 | Progression | Thirty nights in three realms with six boss encounters, then Endless. Casual, Normal, Hard and Nightmare. 12-node tech tree with milestone drafts and combos, optional Expert (no salvage or wall repairs), dawn saves, Daily UTC seed, local best scores, achievements and relic discovery. | Multiple save slots, deeper campaigns |
 | Presentation | Painted citadel and meadow, compass courtyard, interactive [tutorial](TUTORIAL.md), camera, minimap, nightfall, weather, Blood Moon and combat effects | Full animation sets, building destruction and soundscape |
@@ -39,10 +39,11 @@ is not a promise to implement it or a description of the current rules.
 
 ## Interface redesign
 
-See the [UI audit](UI-AUDIT.md) and its [command-room prototype](design/hollowkeep-ui-command-prototype.png).
-The proposed overhaul changes layout and information priority, not the map,
-sprites, visual identity, or gameplay. Only the tech-tree reduction has shipped
-from this redesign pass.
+The [UI audit](UI-AUDIT.md) and [command-room prototype](design/hollowkeep-ui-command-prototype.png)
+are historical explorations. Keep the current layout. Simplify by removing
+beacon power switching, manual targeting, and the route summary strip. The
+map still shows routes; **Wave details** reveals the forecast and report.
+Siege Cannon and Venom were retired.
 
 ## Design boundaries
 
@@ -102,14 +103,13 @@ in the game are listed above; unchecked items below are experiments.
   difference between a slowing tile and an impassable tile obvious.
 - [ ] Add ballistae for lines, catapults for clusters, barracks for patrols and
   archers on walls. Compare their roles with existing towers before adding more.
-- [ ] Try oil + fire, frost + cannon, lightning + water, wind + spikes, poison +
-  fire, and shield generators protecting nearby walls. Show each interaction in
+- [ ] Try oil + fire, lightning + water, wind + spikes, and shield generators protecting nearby walls. Show each interaction in
   placement previews and the battle report.
 
 ### 3. Enemy plans, sieges and bosses
 
 - [x] Necromancers raise fallen troops and Shield Bearers cover a formation.
-  Both have visible tells and respond to Support first targeting.
+  Both have visible tells and reward overlapping weapon coverage.
 - [x] Thirty nights with Warden formations and different traits every fifth night.
 - [ ] Prototype a Dragon and a Swarm Queen with distinct phase changes.
 

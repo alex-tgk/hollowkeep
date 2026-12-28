@@ -47,7 +47,7 @@ export const RELICS = {
   },
   hourglass: {
     label: "Ghost Sands", icon: "hourglass", type: "Utility",
-    info: "Recover from switching beacon powers 50% faster."
+    info: "Frost Wards slow 6 percentage points more per rank, up to 75%."
   },
   crown: {
     label: "Kingsbane", icon: "crown", type: "Offense",

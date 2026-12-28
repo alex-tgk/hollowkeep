@@ -14,7 +14,6 @@ async page => {
   const box = await el("battlefield").boundingBox();
   await page.keyboard.press("t");
   await page.mouse.click(box.x + box.width * 15.5 / 32, box.y + box.height * 12.5 / 18);
-  await el("priority").selectOption("support");
   await el("start-night").click();
   await page.keyboard.press("3");
   await el("vault").waitFor({ timeout: 60000 });
@@ -32,11 +31,10 @@ async page => {
   await el("load-dawn").click();
   await el("vault").waitFor();
   if (expected !== await snapshot()) throw Error("Resumed dawn differs from original");
-  if (await el("priority").inputValue() !== "support") throw Error("Wrong targeting");
   await el("reroll").click();
   if (rerolled !== await snapshot()) throw Error("Reroll changed on reload");
   await page.keyboard.press("1");
   if (!await page.locator('[data-tool="salvage"]').isDisabled()) throw Error("Expert lock lost");
   if (errors.length) throw Error(errors.join("; "));
-  return "Daily Expert dawn, draft, reroll, HUD, targeting and controls restored";
+  return "Daily Expert dawn, draft, reroll, HUD and controls restored";
 }

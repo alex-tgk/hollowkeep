@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { BUILD_ITEMS, PATHS, MATERIALS, COLS, UPGRADE_COSTS, towerStats } = window.FortCore;
+  const { BUILD_ITEMS, PATHS, MATERIALS, COLS, UPGRADE_COSTS, towerStats, isRetiredTower } = window.FortCore;
   const { availability } = window.FortAvailability;
   const { badge, sources, ids } = window.FortMaterials;
   const ranks = ["", "I", "II", "III"];
@@ -68,6 +68,7 @@
       body.append(node("p", "Defeat these enemies to collect materials automatically. Spend them on individual towers during the day."), deposits());
       const grid = node("div", "", "tower-catalog");
       for (const [kind, paths] of Object.entries(PATHS)) {
+        if (isRetiredTower(kind)) continue;
         const item = BUILD_ITEMS[kind];
         const entry = button("", () => inspect({ kind, level: 1 }, true));
         const label = node("div");
@@ -170,7 +171,7 @@
       if (!structure) return;
       const { col, row, kind, level, path } = structure;
       const branches = PATHS[kind];
-      if (!branches) return;
+      if (!branches || isRetiredTower(kind)) return;
       const name = preview ? BUILD_ITEMS[kind].label + " preview" : BUILD_ITEMS[kind].label;
       open(name, preview, preview ? undefined : row * COLS + col);
       const details = node("section", "", "forge-current");

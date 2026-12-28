@@ -36,9 +36,6 @@ function initialState(runSeed: Seed, level: Difficulty, expert: boolean): GameSt
     fortress: null,
     fortressCharge: 0,
     choices: [],
-    power: "barrage",
-    priority: "nearest",
-    lockout: 0,
     showRoutes: true,
     victory: false,
     report: null,
@@ -66,7 +63,7 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
   const { buildCost, canBuild } = battlefield;
   const strategy = createStrategy(state);
   const relics = createRelics(state);
-  const { switchPower, chooseResearch } = strategy;
+  const { chooseResearch } = strategy;
   let timeBank: number;
   let wavePlan: WavePlan;
 
@@ -207,7 +204,7 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
 
   startRun();
   return {
-    state, saveDawn, resumeDawn, buildCost, canBuild, previewRoutes: battlefield.projectRoutes, build, buildRun, specialize, promote, undoBuild, switchPower, chooseResearch,
+    state, saveDawn, resumeDawn, buildCost, canBuild, previewRoutes: battlefield.projectRoutes, build, buildRun, specialize, promote, undoBuild, chooseResearch,
     learnTech: (id: string) => purchaseTech(state, id),
     chooseRelic: relics.choose, reroll, toggleBloodMoon, startNight, step, reset
   };

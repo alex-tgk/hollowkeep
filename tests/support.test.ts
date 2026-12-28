@@ -21,7 +21,7 @@ test("support packs debut on nights 7 and 9 and are forecast even under Blood Mo
         const entry = state.forecast.find(foe => foe.kind === kind);
         assert.equal(entry?.count ?? 0, count);
         if (!count) continue;
-        assert.match(entry!.warning!, /Support/);
+        assert.ok(entry!.warning);
         if (!first.has(kind)) first.set(kind, wave);
       }
     }
@@ -30,15 +30,14 @@ test("support packs debut on nights 7 and 9 and are forecast even under Blood Mo
   }
 });
 
-test("Support targeting picks a bearer or active caster over a closer escort", () => {
+test("Bolt Towers fire at the closest enemy rather than skipping to supports", () => {
   for (const kind of supports) {
-    const { state, foe, fire } = arena("tower");
-    state.priority = "support";
+    const { foe, fire } = arena("tower");
     const near = foe(1);
     const support = foe(2, kind);
     fire(STEP_SECONDS);
-    assert.ok(support.hp < support.maxHp);
-    assert.equal(near.hp, near.maxHp);
+    assert.ok(near.hp < near.maxHp);
+    assert.equal(support.hp, support.maxHp);
   }
 });
 

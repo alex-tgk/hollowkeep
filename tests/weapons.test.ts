@@ -49,7 +49,7 @@ test("Longbow extends range and power; Quickdraw reduces the cooldown", () => {
   const quick = arena("tower", "b");
   quick.foe();
   quick.fire(0);
-  near(quick.tower.cooldown, 0.69 / 1.5);
+  near(quick.tower.cooldown, 0.69 / 1.35 / 1.5);
 });
 
 test("Snowfield covers distant ground; overlapping Brittle Ice catches air without stacking", () => {
@@ -96,7 +96,7 @@ test("cannons ignore air, strip guard before splash or reload faster", () => {
     targets.forEach(enemy => enemy.guard = 50);
     fire(0);
     assert.equal(wisp.hp, 1000);
-    near(tower.cooldown, path === "a" ? 1.95 : 1.95 / 1.5);
+    near(tower.cooldown, 1.95 / 1.35 / (path === "a" ? 1 : 1.5));
     assert.ok(targets.every(enemy => enemy.hp === (path === "a" ? 968 : 984)));
   }
 });
@@ -157,8 +157,7 @@ test("prisms maintain focus, split charged damage and reset after switching", ()
 });
 
 test("Skywatch only targets flyers; both paths stay air-only", () => {
-  const { state, fire, foe } = arena("sky", "b");
-  state.priority = "heavy";
+  const { fire, foe } = arena("sky", "b");
   const ground = foe();
   ground.maxHp = 5000;
   const air = [foe(1.5, "wisp"), foe(2, "wisp")];

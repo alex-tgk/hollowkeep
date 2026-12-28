@@ -73,11 +73,11 @@ export const ENEMY_TYPES = defineEnemies({
   },
   shieldbearer: {
     label: "Shield Bearer", health: 62, speed: 1.09, attack: 0.85, siege: 0.8, interval: 0.95,
-    auraRadius: 2.3, warning: "Shield Bearers cut weapon damage to nearby ground allies by 40%. Target Support."
+    auraRadius: 2.3, warning: "Shield Bearers cut weapon damage to nearby ground allies by 40%."
   },
   necromancer: {
     label: "Necromancer", health: 34, speed: 1.02, attack: 0.7, siege: 0.6, interval: 0.9,
-    auraRadius: 3.25, warning: "Necromancers raise two nearby fallen troops at 40% health. Target Support."
+    auraRadius: 3.25, warning: "Necromancers raise two nearby fallen troops at 40% health."
   },
   warden: {
     label: "Warden", health: 320, speed: 0.85, attack: 2.6, siege: 3.4, interval: 1.1,

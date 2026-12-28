@@ -106,8 +106,6 @@
     }
   }
 
-  const updateRoutes = window.FortRouteMeter.create(state, elements["route-meter"]);
-
   function selectSpeed(value) {
     speed = value;
     for (const button of speedButtons) {
@@ -185,7 +183,7 @@
     write("difficulty", window.FortCore.DIFFICULTIES[state.difficulty].label + (state.expert ? " · Expert" : ""));
     window.FortViewport.centerFort();
     previousPhase = undefined;
-    feedback = "";
+    feedback = null;
     construction.reset();
     updateHud();
     if (guided) tutorial.start();
@@ -219,7 +217,6 @@
       autoOpenTech = false;
       if (state.techPending) tech.open();
     }
-    updateRoutes(hover?.routes ?? state.routes);
     previousTime = time;
     requestAnimationFrame(frame);
   }

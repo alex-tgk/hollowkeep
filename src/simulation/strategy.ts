@@ -1,14 +1,6 @@
 import type { GameState } from "./model.ts";
 import { BEACON_HP } from "./rules.ts";
 
-export const powers = {
-  barrage: { label: "Barrage", key: "a", info: "Weapons fire 35% faster." },
-  aegis: { label: "Aegis", key: "g", info: "Halve damage to walls, towers and beacon." },
-  winter: { label: "Winter", key: "w", info: "Frost wards slow by 65% and catch flying enemies." }
-} as const;
-
-export type Power = keyof typeof powers;
-
 export const research = {
   3: [
     { id: "salvo", label: "Heavy bolts", info: "Bolt Towers and the beacon deal 30% more damage." },
@@ -31,15 +23,15 @@ export const research = {
     { id: "bastion", label: "Frost Bastion", info: "Freeze enemies for 0.6s at every bend beside a wall or tower. Stacks with Switchback. Night 21: Blizzard." }
   ],
   13: [
-    { id: "shrapnel", label: "Shrapnel", info: "Siege Cannon blasts reach 0.6 tiles farther from impact." },
+    { id: "shrapnel", label: "Wide embers", info: "Ember blasts reach 0.6 tiles farther from impact." },
     { id: "livewire", label: "Live wire", info: "Storm Spire arcs jump up to 3 tiles and retain 90% damage per jump." }
   ],
   15: [
     { id: "downdraft", label: "Downdraft", info: "Skywatch splashes 25% damage to other flyers within 1.5 tiles. Stacks with Starburst." },
-    { id: "barbs", label: "Barbed quarrels", info: "Repeaters deal 60% more damage to poisoned targets and Runners." }
+    { id: "barbs", label: "Barbed quarrels", info: "Repeaters deal 60% more damage to Runners and shielded enemies." }
   ],
   19: [
-    { id: "volatile", label: "Volatile venom", info: "Ember and Siege Cannon blasts deal 40% more damage to poisoned foes." },
+    { id: "volatile", label: "Heavy embers", info: "Ember blasts deal 40% more damage to Brutes and Breakers." },
     { id: "lens", label: "Glacial lens", info: "Prisms build charge twice as fast while locked onto a slowed enemy." }
   ],
   21: [
@@ -48,7 +40,7 @@ export const research = {
   ],
   25: [
     { id: "temper", label: "Tempered springs", info: "Rank III towers fire 10% faster." },
-    { id: "rally", label: "Rallying cry", info: "Switching beacon powers in battle instantly reloads every tower." }
+    { id: "rally", label: "Beacon watch", info: "The beacon fires 25% faster." }
   ],
   29: [
     { id: "dethrone", label: "Dethrone", info: "Weapons deal 25% more damage to Wardens." },
@@ -70,18 +62,6 @@ export function researchChoices(wave: number, expert: boolean): GameState["choic
 }
 
 export function createStrategy(state: GameState) {
-  function switchPower(mode: Power) {
-    if (!Object.hasOwn(powers, mode) || state.phase === "lost" || state.power === mode || state.lockout > 0) return false;
-    state.power = mode;
-    if (state.phase === "night") {
-      state.lockout = 6;
-      if (state.research.has("rally")) {
-        for (const tower of state.structures.values()) tower.cooldown = 0;
-      }
-    }
-    return true;
-  }
-
   function chooseResearch(id: ResearchId) {
     if (state.phase !== "day") return false;
     const choice = state.choices.find(option => option.id === id);
@@ -94,7 +74,6 @@ export function createStrategy(state: GameState) {
   }
 
   function dawn() {
-    state.lockout = 0;
     state.fortressCharge = 0;
     state.choices = researchChoices(state.wave, state.expert);
     if (!state.expert && state.research.has("mend")) {
@@ -104,5 +83,5 @@ export function createStrategy(state: GameState) {
     }
   }
 
-  return { switchPower, chooseResearch, dawn };
+  return { chooseResearch, dawn };
 }

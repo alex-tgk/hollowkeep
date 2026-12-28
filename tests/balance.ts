@@ -47,11 +47,11 @@ const builds: Record<string, Action[]> = {
     ...upgrade(1, 0), ...maxRank(-2, 0, "ember"), ...upgrade(0, 4),
     ...maxRank(0, -1, "sky"), ...upgrade(-1, 0), ...maxRank(2, 0, "ember"),
     // Cover the approach from outside the bends, never inside the corridor.
-    ...maxRank(-3, 4, "cannon"), ...maxRank(-3, 3, "venom"), ...maxRank(4, 2, "cannon"),
+    ...maxRank(-3, 4, "ember"), ...maxRank(-3, 3, "tower"), ...maxRank(4, 2, "ember"),
     ...maxRank(-1, -1, "sky"), ...maxRank(4, 3, "prism"), ...upgrade(-1, 4), ...upgrade(2, 2),
-    ...maxRank(1, -1, "storm"), ...maxRank(4, 1, "venom"), ...maxRank(3, 0, "prism"),
-    ...maxRank(-3, 0, "cannon"), ...maxRank(0, -2, "sky"), ...maxRank(2, -1, "prism"),
-    ...maxRank(-1, -2, "storm"), ...maxRank(5, 3, "cannon"), ...maxRank(5, 2, "venom")
+    ...maxRank(1, -1, "storm"), ...maxRank(4, 1, "tower"), ...maxRank(3, 0, "prism"),
+    ...maxRank(-3, 0, "ember"), ...maxRank(0, -2, "sky"), ...maxRank(2, -1, "prism"),
+    ...maxRank(-1, -2, "storm"), ...maxRank(5, 3, "ember"), ...maxRank(5, 2, "tower")
   ]
 };
 
@@ -81,8 +81,6 @@ function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 
       const pick = preferred ?? fallback?.id;
       assert.ok(pick && game.learnTech(pick), "No eligible benchmark tech at night " + state.wave);
     }
-    state.priority = state.forecast.some(({ kind }) => kind === "wisp") ? "air" : "nearest";
-    if (state.wave >= 4) game.switchPower("winter");
     while (next < build.length) {
       const [dx, dy, tool] = build[next];
       if (tool === "mill" && mills >= millLimit) {

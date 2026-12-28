@@ -9,12 +9,16 @@ export const MATERIALS = {
 // Paid once per placement. These compete with path costs from the same inventory.
 export const RECIPES: Partial<Record<BuildKind, { material: Material; amount: number }>> = {
   repeater: { material: "fang", amount: 4 },
-  venom:    { material: "fang", amount: 16 },
   sky:      { material: "iron", amount: 8 },
-  cannon:   { material: "iron", amount: 30 },
   storm:    { material: "aether", amount: 24 },
   prism:    { material: "aether", amount: 80 }
 };
+
+// These costs are only used to refund placements from older dawn saves.
+export const RETIRED_TOWER_RECIPES = {
+  cannon: { material: "iron", amount: 30 },
+  venom: { material: "fang", amount: 16 }
+} as const;
 
 export function constructionCost(state: GameState, kind: BuildKind) {
   const recipe = RECIPES[kind];

@@ -1,5 +1,20 @@
 # Hollowkeep playtest log
 
+## Less on screen
+
+The existing layout remains. Wave details collapses the forecast and report
+by default. Paths still draws ground and air lanes on the map; the summary
+strip is gone. Towers target automatically. Beacon modes are gone, with
+the former default firing cadence now built into weapon and beacon stats.
+Base Frost Wards affect ground troops; their Brittle Ice path can catch flyers.
+
+The adapted switchback benchmark uses Ember and Bolt in place of the retired
+Cannon and Venom. On seeds 0, 1, 2, and 89 all five tech plans (including
+no-tech) cleared Hard and Nightmare, with zero beacon damage. All intended
+tech plans completed. This is an adapted build, not a claim of unchanged
+difficulty. Recipe availability passed across 100 seeds. Checkpoint tests
+cover removing retired towers and refunding both construction and promotion.
+
 ## Twelve-node tech tree
 
 Foundations leads to three linear branches (Ballistics, Elemental, Maze) and

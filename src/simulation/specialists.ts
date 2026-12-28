@@ -48,7 +48,7 @@ export function createSpecialists(state: GameState, effect: EmitEffect, strike: 
   }
 
   function cannon(tower: Structure, origin: Point, target: Enemy, damage: number) {
-    const radius = BUILD_ITEMS.cannon.radius + (state.research.has("shrapnel") ? 0.6 : 0);
+    const radius = BUILD_ITEMS.cannon.radius;
     effect("cannon", target.x, target.y, 0.45, { fromX: origin.x, fromY: origin.y, radius, source: "cannon" });
     for (const enemy of state.enemies) {
       if (enemy.hp <= 0 || ENEMY_TYPES[enemy.kind].flying) continue;
@@ -139,7 +139,7 @@ export function createSpecialists(state: GameState, effect: EmitEffect, strike: 
     volleys.set(tower, volley);
     function arrow(enemy: Enemy, amount: number) {
       effect("bolt", enemy.x, enemy.y, 0.21, { fromX: origin.x, fromY: origin.y, source: "repeater" });
-      if ((enemy.poisoned || enemy.kind === "runner") && state.research.has("barbs")) amount *= 1.6;
+      if ((enemy.shielded || enemy.kind === "runner") && state.research.has("barbs")) amount *= 1.6;
       strike(enemy, amount, "tower", "repeater");
     }
     arrow(target, tower.path === "a" && volley % 4 === 0 ? damage * 3 : damage);

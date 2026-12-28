@@ -57,7 +57,6 @@ function encounter({ kind = "prowler", elite, relics = {}, weapon, attacking = f
   const { state } = createGame(33, "normal");
   state.phase = "night";
   state.wave = 8;
-  state.power = "winter";
   state.weather = "clear";
   state.relics = relics;
   state.mission.guard = 60;
@@ -136,6 +135,18 @@ test("elite movement and attack modifiers match the forecast", () => {
     return state.report.damage;
   }
   near(distance("swift") / distance(), 1.35);
-  near(distance("rime") / distance(), (1 - 0.65 * 0.35) / 0.35);
+  near(distance("rime") / distance(), (1 - 0.48 * 0.35) / 0.52);
   assert.equal(damage("frenzied"), 2 * damage());
+});
+
+test("Ghost Sands strengthens Frost Wards without slowing enemies outside them", () => {
+  function distance(rank: number, weapon?: Structure["kind"]) {
+    const { enemy, tick } = encounter({ relics: { hourglass: rank }, weapon });
+    tick();
+    return enemy.x - 8.5;
+  }
+
+  near(distance(1, "frost") / distance(0, "frost"), 0.46 / 0.52);
+  near(distance(10, "frost") / distance(0, "frost"), 0.25 / 0.52);
+  near(distance(1), distance(0));
 });

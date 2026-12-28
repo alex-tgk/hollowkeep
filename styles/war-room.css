@@ -27,29 +27,11 @@ body::before, body:not([data-phase="day"])::before {
   font-size: .73rem;
   letter-spacing: .12em;
 }
-#route-meter {
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  flex-wrap: wrap;
-  gap: 6px;
-  background: #0b1321;
-  border-block: 1px solid #a17d43;
-  color: var(--muted);
-  font-size: .82rem;
-  padding: 6px 4px;
-  font-variant-numeric: tabular-nums;
-}
-#route-meter span { color: var(--ink); }
-#route-meter .danger, #elite { color: #ff9983; }
-#route-meter .gain { color: #98ebbd; }
+#elite { color: #ff9983; }
 #guard { color: #ffdb9a; }
 #elite:not(:empty), #guard:not(:empty) { margin: 4px 0; }
-#scout-intel, #tactics { background: var(--inset); }
-#tactics { border-width: 1px; }
+#scout-intel { background: var(--inset); }
 #battlefield { background: #202e29; }
 @media (max-width: 650px) {
-  #route-meter { font-size: .72rem; gap: 4px; }
-  #route-meter span { text-align: center; flex: 1; }
   #run-bar { flex-wrap: wrap; }
 }

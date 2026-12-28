@@ -1,14 +1,17 @@
 import type { GameState, Inventory, Structure, Wall } from "./model.ts";
-import { isTowerKind } from "./paths.ts";
+import { isRetiredTower, isTowerKind, PATHS } from "./paths.ts";
+import { RETIRED_TOWER_RECIPES } from "./materials.ts";
+import { UPGRADE_COSTS } from "./engineering.ts";
 import { BEACON, BEACON_HP, BUILD_ITEMS, DIFFICULTIES } from "./rules.ts";
 import { inBounds, indexOf, BEACON_CELL } from "./cells.ts";
 import { RELICS } from "./relics.ts";
-import { BRACING_HP, powers, research, researchChoices } from "./strategy.ts";
+import { BRACING_HP, research, researchChoices } from "./strategy.ts";
 import { CAMPAIGN_LENGTH } from "./waves.ts";
 
 import { hasTechChoices, isTechMilestone, validateTech } from "./tech-tree.ts";
 
-const VERSION = 5;
+const VERSION = 6;
+const STREAMLINED_VERSION = 5;
 const FOUNDATION_VERSION = 4;
 const MILESTONE_VERSION = 3;
 const LEGACY_BEACON_HP = 100;
@@ -17,10 +20,10 @@ const LEGACY_BEACON_HP = 100;
 // Never save render effects, past undo entries or computed route caches.
 function snapshot(state: GameState, stream: number) {
   const { seed, difficulty, expert, wave, score, wood, materials, lastReward, report,
-    power, priority, showRoutes, rerolls, relics, offers } = state;
+    showRoutes, rerolls, relics, offers } = state;
   return {
     version: VERSION, seed, difficulty, expert, wave, score, wood, materials, lastReward,
-    report, power, priority, showRoutes, rerolls, relics, offers, stream,
+    report, showRoutes, rerolls, relics, offers, stream,
     beaconHp: state.beacon.hp,
     research: [...state.research],
     techPending: state.techPending,
@@ -41,11 +44,10 @@ const inventory = (bag: Inventory) => [bag.iron, bag.fang, bag.aether].every(cou
 
 function validRun(data: Save) {
   const { wave, report, research: learned, offers, relics, seed } = data;
-  if (![1, 2, MILESTONE_VERSION, FOUNDATION_VERSION, VERSION].includes(data.version) || !report || !count(wave) || wave < 2 || wave > 10000 ||
+  if (![1, 2, MILESTONE_VERSION, FOUNDATION_VERSION, STREAMLINED_VERSION, VERSION].includes(data.version) || !report || !count(wave) || wave < 2 || wave > 10000 ||
       !(typeof seed === "string" || Number.isFinite(seed)) ||
       !Object.hasOwn(DIFFICULTIES, data.difficulty) || typeof data.expert !== "boolean" ||
-      !Object.hasOwn(powers, data.power) || typeof data.showRoutes !== "boolean" ||
-      !["air", "support", "heavy", "nearest"].includes(data.priority)) return false;
+      typeof data.showRoutes !== "boolean") return false;
 
   if (![data.score, data.wood, data.lastReward, data.rerolls, data.beaconHp, data.stream,
       report.beacon, report.damage, report.breaches, report.tower, report.ember, report.thorns].every(count) ||
@@ -63,10 +65,15 @@ function validRun(data: Save) {
 function rebuildFort(data: Save) {
   const walls = new Map<number, Wall>();
   const structures = new Map<number, Structure>();
+  const occupied = new Set<number>();
+  const materials = { ...data.materials };
+  let wood = data.wood;
+  let retired = 0;
   function location({ col, row }: Wall | Structure) {
     const cell = indexOf(col, row);
     if (!count(col) || !count(row) || !inBounds(col, row) || cell === BEACON_CELL ||
-        walls.has(cell) || structures.has(cell)) throw Error("Invalid fort tile");
+        occupied.has(cell)) throw Error("Invalid fort tile");
+    occupied.add(cell);
     return cell;
   }
   for (const wall of data.walls) {
@@ -80,9 +87,21 @@ function rebuildFort(data: Save) {
     if (!Object.hasOwn(BUILD_ITEMS, kind) || BUILD_ITEMS[kind].hp || ![1, 2, 3].includes(level) ||
         !Number.isFinite(cooldown) || (path !== undefined && path !== "a" && path !== "b")) return null;
     if (!isTowerKind(kind) && (level !== 1 || path !== undefined || tower.integrity !== undefined)) return null;
-    structures.set(location(tower), tower);
+    const index = location(tower);
+    if (isRetiredTower(kind)) {
+      if (data.version >= VERSION) return null;
+      const base = RETIRED_TOWER_RECIPES[kind];
+      const specialty = path ? PATHS[kind][path] : null;
+      wood += UPGRADE_COSTS.slice(0, level - 1).reduce((total, cost) => total + cost, BUILD_ITEMS[kind].cost);
+      materials[base.material] += base.amount;
+      if (specialty) materials[specialty.material] += specialty.cost;
+      retired++;
+    } else {
+      structures.set(index, tower);
+    }
   }
-  return { walls, structures };
+  if (!count(wood) || !inventory(materials)) return null;
+  return { walls, structures, materials, wood, retired };
 }
 
 // Check the entire payload before mutating a live game. Recurring rewards and
@@ -91,23 +110,25 @@ export function readDawn(raw: string) {
   try {
     const data: Save = JSON.parse(raw);
     if (!validRun(data) || !Array.isArray(data.walls) || !Array.isArray(data.structures)) return null;
-    const fort = rebuildFort(data);
-    if (!fort) return null;
-    const { seed, difficulty, expert, wave, score, wood, materials, lastReward, report,
-      power, priority, showRoutes, rerolls, relics, offers } = data;
+    const rebuilt = rebuildFort(data);
+    if (!rebuilt) return null;
+    const { retired, ...fort } = rebuilt;
+    const { seed, difficulty, expert, wave, score, lastReward, report,
+      showRoutes, rerolls, relics, offers } = data;
     const research = new Set(data.research);
-    const tech = validateTech(data.version === 1 ? [] : data.tech, wave, data.version < FOUNDATION_VERSION, data.version < VERSION);
+    const tech = validateTech(data.version === 1 ? [] : data.tech, wave, data.version < FOUNDATION_VERSION, data.version < STREAMLINED_VERSION);
     if (!tech) return null;
     const canDraft = isTechMilestone(wave) && hasTechChoices({ wave, tech });
     const savedDraft = data.version >= MILESTONE_VERSION;
     if (savedDraft && (typeof data.techPending !== "boolean" || (data.techPending && !isTechMilestone(wave)))) return null;
-    if (data.version === VERSION && data.techPending && !canDraft) return null;
+    if (data.version >= STREAMLINED_VERSION && data.techPending && !canDraft) return null;
     // An old draft may no longer offer a pick once the new tier gates apply.
     const techPending = canDraft && (!savedDraft || data.techPending);
     const beaconHp = data.version < MILESTONE_VERSION ? data.beaconHp * BEACON_HP / LEGACY_BEACON_HP : data.beaconHp;
     const run = {
-      seed, difficulty, expert, wave, score, wood, materials, lastReward, report,
-      power, priority, showRoutes, rerolls, relics, offers, research, techPending, tech, ...fort,
+      seed, difficulty, expert, wave, score, lastReward, report,
+      showRoutes, rerolls, relics, offers, research, techPending, tech, ...fort,
+      notice: retired ? "Retired Cannon and Venom towers were removed and refunded." : "",
       beacon: { ...BEACON, hp: beaconHp }, victory: wave === CAMPAIGN_LENGTH + 1,
       choices: researchChoices(wave, expert),
       fortress: data.research.find(id => id === "citadel" || id === "bastion") ?? null

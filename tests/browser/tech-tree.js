@@ -107,7 +107,6 @@ async page => {
   // The reload starts the same night with the same fort but records the
   // learned node at the next dawn, just like other daytime purchases.
   await place("y", 16, 8);
-  await page.keyboard.press("w");
   await startNight();
   await chooseResearch();
   await page.reload();

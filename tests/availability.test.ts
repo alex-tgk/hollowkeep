@@ -9,7 +9,7 @@ const row = BEACON.row;
 const kinds = Object.keys(RECIPES) as BuildKind[];
 
 test("advanced towers require both payments and cannot charge a failed build", () => {
-  assert.equal(kinds.length, 6);
+  assert.equal(kinds.length, 4);
   for (const kind of kinds) {
     const game = createGame(42);
     const { state } = game;
@@ -53,4 +53,20 @@ test("recipes charge once, even with upgrades; undo restores both costs, salvage
     assert.equal(state.materials[material], amount);
     assert.equal(state.structures.size, 0);
   }
+});
+
+test("retired Cannon and Venom cannot be placed even with ample stock", () => {
+  const game = createGame(42);
+  const { state } = game;
+  state.wood = 101;
+  state.materials = { iron: 99, fang: 99, aether: 99 };
+  for (const kind of ["cannon", "venom"] as const) {
+    assert.equal(game.buildCost(col, row, kind), null);
+    assert.equal(game.canBuild(col, row, kind), false);
+    assert.equal(game.build(col, row, kind), false);
+  }
+  assert.equal(state.wood, 101);
+  assert.deepEqual(state.materials, { iron: 99, fang: 99, aether: 99 });
+  assert.equal(state.structures.size, 0);
+  assert.equal(state.buildHistory.length, 0);
 });
