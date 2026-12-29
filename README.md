@@ -18,10 +18,10 @@ Open `index.html` in your browser to play. No dependencies or build step require
 If you prefer a local server, run this from the `hollowkeep` folder with Python 3:
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1
+python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Press Ctrl+C in the terminal to stop the server.
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765). Press Ctrl+C in the terminal to stop the server.
 
 ## Develop
 
