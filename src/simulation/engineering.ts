@@ -1,9 +1,9 @@
 import { BEACON_CELL, inBounds, indexOf } from "./cells.ts";
 import type { BuildHistoryEntry, BuildKind, BuildTool, GameState, Structure, Wall } from "./model.ts";
-import { constructionCost, MATERIALS } from "./materials.ts";
 import { isRetiredTower, isTowerKind, PATHS, type PathOption } from "./paths.ts";
 import { BUILD_ITEMS, SPAWNS } from "./rules.ts";
 import { BRACING_HP } from "./strategy.ts";
+import { towerLocked } from "./tower-unlocks.ts";
 
 export const UPGRADE_COSTS = [6, 10];
 const spawnCells = new Set(SPAWNS.map(({ col, row }) => indexOf(col, row)));
@@ -59,8 +59,8 @@ export function createEngineering(state: GameState) {
       if (wall.hp >= wall.maxHp) return null;
       return { action: "repair", kind: wall.kind, cost: BUILD_ITEMS[wall.kind].repairCost };
     }
+    if (towerLocked(state, tool) || (wall && wall.hp > 0 && tool !== "bulwark")) return null;
     const item = BUILD_ITEMS[tool];
-    if (wall && wall.hp > 0 && tool !== "bulwark") return null;
     if (item.limit) {
       const built = [...state.structures.values()].filter(structure => structure.kind === tool);
       if (built.length >= item.limit) return null;
@@ -74,8 +74,7 @@ export function createEngineering(state: GameState) {
 
   function canBuild(col: number, row: number, tool: BuildTool = "wall") {
     const plan = buildPlan(col, row, tool);
-    return !!plan && state.wood >= plan.cost &&
-      (plan.action !== "place" || !constructionCost(state, plan.kind)?.missing);
+    return !!plan && state.wood >= plan.cost;
   }
 
   function build(col: number, row: number, tool: BuildTool = "wall", history: BuildHistoryEntry[] = []) {
@@ -87,18 +86,11 @@ export function createEngineering(state: GameState) {
       return false;
     }
     const index = indexOf(col, row);
-    const recipe = plan.action === "place" ? constructionCost(state, kind) : undefined;
-    if (recipe?.missing) {
-      state.notice = `Need ${recipe.missing} more ${MATERIALS[recipe.material].label}.`;
-      return false;
-    }
     const { label } = BUILD_ITEMS[kind];
     // Restoring the map also restores firing order after a salvage is undone.
     const structures = isWall(kind) ? null : new Map(state.structures);
     if (!history.length) state.buildHistory.push(history);
-    const materials = recipe ? { ...state.materials } : undefined;
-    history.push({ index, wall: state.walls.get(index), structures, cost, materials });
-    if (recipe) state.materials[recipe.material] -= recipe.amount;
+    history.push({ index, wall: state.walls.get(index), structures, cost });
     state.wood -= cost;
     if (plan.action === "salvage") {
       if (isWall(kind)) state.walls.delete(index);

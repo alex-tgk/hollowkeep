@@ -213,3 +213,12 @@
 #build-tools .unfunded strong { color: #b0bdcf; }
 #build-tools .short { text-decoration: underline dotted #ff9375 2px; text-underline-offset: 2px; }
 #build-tools .unfunded:hover { border-color: #c19270; }
+
+.tower-lock {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  color: var(--muted);
+  font-size: .71rem;
+  font-weight: 700;
+}

@@ -2,7 +2,7 @@
 // balance changes, not predictions of human win rates.
 import assert from "node:assert/strict";
 import {
-  createGame, DIFFICULTIES, CAMPAIGN_LENGTH, BEACON, TECH_TREE, getTechStatus,
+  createGame, DIFFICULTIES, CAMPAIGN_LENGTH, BEACON, TECH_TREE, getTechStatus, towerLocked,
   type Difficulty, type BuildTool, type RelicId, type ResearchId, type TechId
 } from "../src/simulation/index.ts";
 
@@ -55,10 +55,15 @@ const builds: Record<string, Action[]> = {
   ]
 };
 
-function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 2, techPlan: readonly TechId[] = []) {
+type CampaignOptions = { millLimit?: number; techPlan?: readonly TechId[]; oldTimber?: boolean };
+
+function campaign(seed: number, level: Difficulty, build: Action[], options: CampaignOptions = {}) {
+  const { millLimit = 2, techPlan = [], oldTimber = false } = options;
   const game = createGame(seed, level);
   const { state } = game;
-  let next = 0;
+  const pending = [...build];
+  const dawnBonus = oldTimber ? DIFFICULTIES[level].dawnTimber : 0;
+  if (oldTimber && (level === "hard" || level === "nightmare")) state.wood = 36;
   let damage = 0;
   let towers = 0;
   let mills = 0;
@@ -81,20 +86,29 @@ function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 
       const pick = preferred ?? fallback?.id;
       assert.ok(pick && game.learnTech(pick), "No eligible benchmark tech at night " + state.wave);
     }
-    while (next < build.length) {
-      const [dx, dy, tool] = build[next];
+    // Keep locked tower orders (and their own upgrades) queued for the next
+    // dawn instead of treating a milestone lock as a depleted timber budget.
+    const deferredTiles = new Set<string>();
+    for (let next = 0; next < pending.length;) {
+      const [dx, dy, tool] = pending[next];
       if (tool === "mill" && mills >= millLimit) {
+        pending.splice(next, 1);
+        continue;
+      }
+      const tile = dx + "," + dy;
+      if (deferredTiles.has(tile) || (tool !== "upgrade" && tool !== "salvage" && towerLocked(state, tool))) {
+        deferredTiles.add(tile);
         next++;
         continue;
       }
       const col = BEACON.col + dx;
       const row = BEACON.row + dy;
       const cost = game.buildCost(col, row, tool);
-      assert.ok(cost !== null, "Invalid benchmark build: " + build[next]);
+      assert.ok(cost !== null, "Invalid benchmark build: " + pending[next]);
       if (!game.canBuild(col, row, tool)) break;
       assert.ok(game.build(col, row, tool));
       if (tool === "mill") mills++;
-      next++;
+      pending.splice(next, 1);
     }
     if (build === builds.maze) {
       assert.ok(state.routes.every(route => !route.breaches), "Maze sealed on night " + state.wave);
@@ -110,6 +124,8 @@ function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 
     game.step(240);
     assert.notEqual(state.phase, "night", "Wave failed to resolve");
     if (state.phase === "day") {
+      state.wood -= dawnBonus;
+      state.lastReward -= dawnBonus;
       assert.ok(state.report);
       damage += state.report.damage;
       const { thorns, tower, beacon, ember } = state.report;
@@ -117,6 +133,26 @@ function campaign(seed: number, level: Difficulty, build: Action[], millLimit = 
     }
   }
   return { cleared: state.wave - 1, damage, towers, timber: state.wood, tech: state.tech };
+}
+
+if (process.argv.includes("--timber")) {
+  // Change only the starting timber and fixed dawn bonus; keep tower rules,
+  // build order, seed, relics and research identical across the two runs.
+  console.log("Timber comparison · matched seeds:", seeds.join(" "));
+  for (const level of ["hard", "nightmare"] as const) {
+    for (const strategy of ["cluster", "maze"] as const) {
+      for (const oldTimber of [true, false]) {
+        const runs = seeds.map(seed => campaign(seed, level, builds[strategy], { oldTimber }));
+        const wins = runs.filter(run => run.cleared === CAMPAIGN_LENGTH);
+        console.log(level, strategy, oldTimber ? "prior budget" : "new budget", {
+          wins: wins.length,
+          nightsCleared: runs.map(run => run.cleared).join(" "),
+          meanDamageInWins: wins.length ? wins.reduce((total, run) => total + run.damage, 0) / wins.length : null
+        });
+      }
+    }
+  }
+  process.exit(0);
 }
 
 if (process.argv.includes("--tech")) {
@@ -134,7 +170,7 @@ if (process.argv.includes("--tech")) {
   console.log("Tech tree comparison · matched seeds:", techSeeds.join(" "));
   for (const level of ["hard", "nightmare"] as const) {
     for (const [branch, plan] of Object.entries(plans)) {
-      const runs = techSeeds.map(seed => campaign(seed, level, builds.maze, 2, plan));
+      const runs = techSeeds.map(seed => campaign(seed, level, builds.maze, { techPlan: plan }));
       const wins = runs.filter(run => run.cleared === CAMPAIGN_LENGTH);
       console.log(level, branch, {
         nights: runs.map(run => run.cleared).join(" "),
@@ -151,7 +187,7 @@ if (process.argv.includes("--tech")) {
 if (process.argv.includes("--mills")) {
   for (const level of ["hard", "nightmare"] as const) {
     for (const mills of [0, 1, 2]) {
-      const runs = seeds.map(seed => campaign(seed, level, builds.maze, mills));
+      const runs = seeds.map(seed => campaign(seed, level, builds.maze, { millLimit: mills }));
       const wins = runs.filter(run => run.cleared === CAMPAIGN_LENGTH);
       const avg = (key: "damage" | "towers" | "timber") =>
         wins.length ? wins.reduce((sum, r) => sum + r[key], 0) / wins.length : null;

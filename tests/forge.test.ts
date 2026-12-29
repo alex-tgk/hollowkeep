@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BEACON, BUILD_ITEMS, COLS, FORT, UPGRADE_COSTS, createGame, indexOf } from "../src/simulation/index.ts";
+import { BEACON, BUILD_ITEMS, COLS, FORT, UPGRADE_COSTS, createGame, indexOf, towerUnlockNight } from "../src/simulation/index.ts";
 import { isRetiredTower, PATHS, type TowerKind } from "../src/simulation/paths.ts";
 
 const col = BEACON.col + 1;
@@ -38,7 +38,7 @@ test("every weapon and ward can specialize at each rank for its quoted material 
       const { cost, material } = PATHS[kind][path];
       const game = createGame(12);
       const { state } = game;
-      state.materials = { iron: 100, fang: 100, aether: 100 };
+      state.wave = towerUnlockNight(kind);
       assert.ok(game.build(col, row, kind));
       for (let rank = 1; rank <= 3; rank++) {
         const before = state.structures.get(cell);

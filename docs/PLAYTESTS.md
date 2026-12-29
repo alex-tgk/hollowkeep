@@ -1,5 +1,22 @@
 # Hollowkeep playtest log
 
+## Milestone towers and revised timber budgets
+
+Repeater, Skywatch, Storm Spire, and Prism unlock after Nights 1, 3, 6, and 9.
+Construction no longer consumes drops; specialty promotions still do.
+The Repeater winds up on sustained targets and Storm Spire chains can reach
+Frost-slowed enemies farther away. The Chromium run confirmed the locked
+Repeater could not be placed, then cost only timber at its dawn unlock.
+Its Twinshot promotion still spent Fang.
+
+`npm run balance -- --timber` paired the old budget (36 start, no bonus) with
+the new Hard (42, +2 at dawn) and Nightmare (48, +3) budgets, both using the
+updated roster. Across ten matched seeds per difficulty, the switchback
+cleared 10/10 at either budget with zero damage. The cluster cleared no full
+campaigns and its median stayed at 9.5 nights on Hard and 7 on Nightmare.
+These scripted build queues isolate the budget change; extra timber gives
+players options but does not guarantee a better route.
+
 ## Less on screen
 
 The existing layout remains. Wave details collapses the forecast and report

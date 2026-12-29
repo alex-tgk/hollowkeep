@@ -9,21 +9,28 @@ export function createSpecialists(state: GameState, effect: EmitEffect, strike: 
   const doses = new Map<Enemy, Map<Structure, Dose>>();
   const beams = new Map<Structure, Focus>();
   const volleys = new Map<Structure, number>();
+  const windups = new Map<Structure, Focus>();
 
   function reset() {
     doses.clear();
     beams.clear();
     volleys.clear();
+    windups.clear();
   }
 
-  function nearby(origin: Point, radius: number, excluded: Set<Enemy>) {
+  function nearby(origin: Point, radius: number, excluded: Set<Enemy>, frostReach = 0) {
     let nearest: Enemy | null = null;
+    let best = Infinity;
     for (const enemy of state.enemies) {
       if (enemy.hp <= 0 || excluded.has(enemy)) continue;
+      const chilled = frostReach > 0 && enemy.slowed;
       const gap = Math.hypot(origin.x - enemy.x, origin.y - enemy.y);
-      if (gap <= radius) {
-        radius = gap;
+      if (gap > radius + (chilled ? frostReach : 0)) continue;
+      const preferred = frostReach > 0 && nearest?.slowed;
+      if (preferred && !chilled) continue;
+      if (gap <= best || (chilled && !preferred)) {
         nearest = enemy;
+        best = gap;
       }
     }
     return nearest;
@@ -37,13 +44,13 @@ export function createSpecialists(state: GameState, effect: EmitEffect, strike: 
     const live = state.research.has("livewire");
     for (let i = 0; next && i < count; i++) {
       hit.add(next);
-      const source = i ? "lightning" : "storm";
+      const source = i === 0 ? "storm" : next.slowed ? "frost-arc" : "lightning";
       effect("lightning", next.x, next.y, 0.36, { fromX: previous.x, fromY: previous.y, source });
       const overload = tower.path === "b" && i < 2;
       strike(next, damage * (overload ? 1.75 : 1), "tower", "storm");
       damage *= live ? 0.9 : 0.75;
       previous = next;
-      next = nearby(previous, live ? 3 : 2.25, hit);
+      next = nearby(previous, live ? 3 : 2.25, hit, 0.75);
     }
   }
 
@@ -137,14 +144,23 @@ export function createSpecialists(state: GameState, effect: EmitEffect, strike: 
   function repeater(tower: Structure, origin: Point, target: Enemy, damage: number, second: Enemy | null) {
     const volley = (volleys.get(tower) ?? 0) + 1;
     volleys.set(tower, volley);
+    const focus = windups.get(tower);
+    const pulses = focus?.target === target ? Math.min(3, focus.pulses + 1) : 1;
+    windups.set(tower, { target, pulses });
+    const source = pulses > 1 ? "repeater-wound" : "repeater";
     function arrow(enemy: Enemy, amount: number) {
-      effect("bolt", enemy.x, enemy.y, 0.21, { fromX: origin.x, fromY: origin.y, source: "repeater" });
+      effect("bolt", enemy.x, enemy.y, 0.21, { fromX: origin.x, fromY: origin.y, source });
       if ((enemy.shielded || enemy.kind === "runner") && state.research.has("barbs")) amount *= 1.6;
       strike(enemy, amount, "tower", "repeater");
     }
     arrow(target, tower.path === "a" && volley % 4 === 0 ? damage * 3 : damage);
     if (second) arrow(second, damage * 0.7);
+    return 1 - (pulses - 1) * 0.1;
   }
 
-  return { reset, tickPoison, focused, storm, cannon, venom, prism, sky, repeater };
+  function clearRepeater(tower: Structure) {
+    windups.delete(tower);
+  }
+
+  return { reset, tickPoison, focused, storm, cannon, venom, prism, sky, repeater, clearRepeater };
 }

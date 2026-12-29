@@ -1,59 +1,56 @@
 (() => {
   "use strict";
 
-  const { BUILD_ITEMS, MATERIALS, constructionCost, PATHS, isUtilityKind } = window.FortSimulation;
-  const { badge, sources } = window.FortMaterials;
+  const { BUILD_ITEMS, PATHS, isUtilityKind, towerUnlockNight, towerLocked } = window.FortSimulation;
 
   function availability(state, kind) {
-    const item = BUILD_ITEMS[kind];
-    const recipe = constructionCost(state, kind);
-    const shortage = [];
-    let price = item.cost + " timber";
-    if (state.wood < item.cost) shortage.push((item.cost - state.wood) + " timber");
-    if (recipe) {
-      const { material, amount, missing } = recipe;
-      const name = MATERIALS[material].label;
-      price += " + " + amount + " " + name;
-      if (missing) shortage.push(missing + " " + name);
-    }
-    const need = shortage.length ? "Short " + shortage.join(" and ") + "." : "";
-    const hint = recipe?.missing ? " " + sources(recipe.material) : "";
-    return { recipe, price, need, reason: need + hint };
+    const cost = BUILD_ITEMS[kind].cost;
+    const night = towerUnlockNight(kind);
+    const locked = towerLocked(state, kind);
+    const short = state.wood < cost;
+    const need = locked ? `Unlocks after night ${night - 1}.`
+      : short ? `Short ${cost - state.wood} timber.` : "";
+    return { price: cost + " timber", locked, night, short, need, reason: need };
   }
 
   function create(palette, state) {
-    const tools = [...palette.querySelectorAll("[data-tool]")].filter(b => PATHS[b.dataset.tool] || isUtilityKind(b.dataset.tool));
+    const tools = [...palette.querySelectorAll("[data-tool]")]
+      .filter(button => PATHS[button.dataset.tool] || isUtilityKind(button.dataset.tool));
     const entries = tools.map(button => {
       const kind = button.dataset.tool;
-      const { recipe } = availability(state, kind);
-      const tag = recipe && badge(recipe.material, recipe.amount);
-      if (tag) button.append(tag);
+      const tag = document.createElement("span");
+      tag.className = "tower-lock";
+      tag.setAttribute("aria-hidden", "true");
+      tag.hidden = true;
+      button.append(tag);
       return { button, kind, tag, description: button.title };
     });
 
     let last;
     return selectedTool => {
-      const { iron, fang, aether } = state.materials;
-      const key = [selectedTool, state.wood, iron, fang, aether].join("/");
+      const key = [selectedTool, state.wave, state.wood].join("/");
       if (last === key) return;
       for (const { button, kind, tag, description } of entries) {
-        const { recipe, price, need, reason } = availability(state, kind);
-        const unlocked = button.classList.contains("unfunded") && !need;
-        button.classList.toggle("unfunded", !!need);
-        tag?.classList.toggle("short", !!recipe.missing);
-        button.querySelector(".tool-cost").classList.toggle("short", state.wood < BUILD_ITEMS[kind].cost);
-        button.title = [description, reason].filter(Boolean).join(" · ");
+        const { price, locked, night, short, need } = availability(state, kind);
+        const justUnlocked = button.dataset.locked === "true" && !locked;
+        button.dataset.locked = String(locked);
+        button.classList.toggle("unfunded", locked || short);
+        tag.hidden = !locked;
+        if (locked) tag.textContent = "N" + night;
+        button.querySelector(".tool-cost").classList.toggle("short", short);
+        button.title = [description, need].filter(Boolean).join(" · ");
         if (selectedTool === kind) {
-          document.getElementById("tool-info").textContent = reason
-            ? BUILD_ITEMS[kind].label + " · " + reason : description;
+          document.getElementById("tool-info").textContent = need
+            ? BUILD_ITEMS[kind].label + " · " + need : description;
         }
         button.setAttribute("aria-label", [button.querySelector("strong").textContent, price, need].filter(Boolean).join(". "));
-        if (unlocked && state.phase === "day" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (justUnlocked && state.phase === "day" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
           button.animate?.([{ boxShadow: "inset 0 0 18px #ffda69", borderColor: "#fff8cb" }, {}], 850);
         }
       }
       last = key;
     };
   }
+
   window.FortAvailability = { create, availability };
 })();

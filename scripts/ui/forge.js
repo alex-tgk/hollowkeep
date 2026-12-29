@@ -65,7 +65,7 @@
 
     function catalog() {
       open("Tower arsenal", false);
-      body.append(node("p", "Defeat these enemies to collect materials automatically. Spend them on individual towers during the day."), deposits());
+      body.append(node("p", "Towers unlock by surviving nights and cost timber to build. Spend materials from enemies on specialties."), deposits());
       const grid = node("div", "", "tower-catalog");
       for (const [kind, paths] of Object.entries(PATHS)) {
         if (isRetiredTower(kind)) continue;
@@ -73,9 +73,9 @@
         const entry = button("", () => inspect({ kind, level: 1 }, true));
         const label = node("div");
         label.append(node("strong", item.label), node("small", paths.a.label + " / " + paths.b.label));
-        const { price, need } = availability(state, kind);
+        const { price, need, locked, night } = availability(state, kind);
         entry.classList.toggle("unfunded", !!need);
-        entry.append(art({ kind, level: 1 }), label, node("span", price));
+        entry.append(art({ kind, level: 1 }), label, node("span", locked ? "From N" + night : price));
         if (need) entry.title = need;
         grid.append(entry);
       }

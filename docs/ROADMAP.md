@@ -15,7 +15,7 @@ is not a promise to implement it or a description of the current rules.
 | Battlefield | 32 × 18 seeded 16:9 map, three timber bridges, mountain passes, three approaches and a 17 × 13 central fort | Harvesting, height advantages, starting location choice |
 | Mazes | Ground troops go around walls and towers and breach sealed defenses. Violet paths show Wisps detouring around Bulwarks, ignoring wood. Preview routes, wall bends, tile counts and breaches while building. | Operable gates and terrain interactions |
 | Construction | Drag palisades or bulwarks along either axis or use Two taps (j). Build also repairs. Replace wood with stone, salvage, upgrade or undo a stroke. Non-blocking Snare Beds, Signal Posts, and Waystones support the maze. | Crews, material logistics and construction time |
-| Combat | [Seven towers](ARSENAL.md), 14 material paths, visible ranks, Storm Citadel and Frost Bastion. Pause and 1×/2×/3× speed. | Troops, siege engines and multi-stage bosses |
+| Combat | [Seven towers](ARSENAL.md), four automatic milestone unlocks, 14 material paths, visible ranks, Storm Citadel and Frost Bastion. Pause and 1×/2×/3× speed. | Troops, siege engines and multi-stage bosses |
 | Threats | Prowlers, Runners, Brutes, Breakers, Wisps, Heralds, Shield Bearers, Necromancers and Wardens. Forecasts show incoming lanes and enemy abilities. | Enemies adapting to previous nights |
 | Progression | Thirty nights in three realms with six boss encounters, then Endless. Casual, Normal, Hard and Nightmare. 12-node tech tree with milestone drafts and combos, optional Expert (no salvage or wall repairs), dawn saves, Daily UTC seed, local best scores, achievements and relic discovery. | Multiple save slots, deeper campaigns |
 | Presentation | Painted citadel and meadow, compass courtyard, interactive [tutorial](TUTORIAL.md), camera, minimap, nightfall, weather, Blood Moon and combat effects | Full animation sets, building destruction and soundscape |
@@ -115,13 +115,9 @@ in the game are listed above; unchecked items below are experiments.
 
 ### 4. Relics and events
 
-- [ ] **Milestone towers:** prototype Repeater after Night 1, Skywatch after
-  Night 3 (before Wisps), Storm Spire after Night 6, and Prism after Night 9.
-  Make the unlock automatic, not another draft. Test timber-only construction
-  with materials reserved for specialty promotions so a new unlock is usable.
-  Keep base towers worth upgrading; advanced towers should solve different
-  tactical problems rather than replace them.
-
+- [x] **Milestone towers:** Repeater after Night 1, Skywatch after Night 3,
+  Storm Spire after Night 6, and Prism after Night 9. Automatic unlocks and
+  timber-only construction; materials fund specialty promotions.
 - [ ] **Bargain relics (first prototype):** occasionally replace one of the
   three existing draft offers with a unique upside/downside relic. Keep two
   ordinary alternatives and use the existing seeded draft; no extra prompt

@@ -83,6 +83,9 @@
   }
 
   function drawLightning(ctx, effect, x, y, age) {
+    const chilled = effect.source === 'frost-arc';
+    const edge = chilled ? '#8be8ff' : '#aa80ff';
+    const glow = chilled ? '#27bdf062' : '#733fff62';
     const startX = effect.fromX * TILE;
     const startY = effect.fromY * TILE - 12;
     const dx = x - startX;
@@ -102,18 +105,18 @@
         const vy = -dx / length * side;
         const fork = [[px,py],[px+vx*14,py+vy*14],[px+vx*11+dx*0.09,py+vy*11+dy*0.09],
           [px+vx*25+dx*0.16,py+vy*25+dy*0.16]];
-        strokePath(ctx, fork, '#7f48ffad', 5);
+        strokePath(ctx, fork, chilled ? edge : '#7f48ffad', 5);
         strokePath(ctx, fork, '#eadbff', 1.6);
       }
     }
     points.push([x, y]);
     ctx.lineJoin = 'round';
-    strokePath(ctx, points, '#733fff62', 16);
-    strokePath(ctx, points, '#aa80ff', 6);
+    strokePath(ctx, points, glow, 16);
+    strokePath(ctx, points, edge, 6);
     strokePath(ctx, points, '#fffaff', 2.5);
-    halo(ctx, x, y, 44, '#9361ff');
+    halo(ctx, x, y, 44, chilled ? '#52d9ff' : '#9361ff');
     glint(ctx, x, y, 17, 22, '#faf4ff');
-    sparks(ctx, x, y, age, 38, colors.lightning, 6);
+    sparks(ctx, x, y, age, 38, chilled ? edge : colors.lightning, 6);
   }
 
   window.FortRendering.magic = { colors, reduced, halo, glint, ring, sparks, tracer, drawLightning };

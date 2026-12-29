@@ -96,7 +96,10 @@ export function createWeapons(state: GameState, effect: EmitEffect) {
     const { range, damage, interval } = towerStats(structure, state, signal);
     const focus = kind === "prism" ? specialists.focused(structure, origin, range) : null;
     const target = focus ?? targetAt(origin, range, kind);
-    if (!target) return;
+    if (!target) {
+      if (kind === "repeater") specialists.clearRepeater(structure);
+      return;
+    }
     structure.cooldown = interval;
     switch (kind) {
       case "tower":
@@ -106,7 +109,9 @@ export function createWeapons(state: GameState, effect: EmitEffect) {
       case "prism":
       case "repeater": {
         const second = structure.path === "b" ? targetAt(origin, range, kind, target) : null;
-        return specialists[kind](structure, origin, target, damage, second);
+        if (kind === "prism") return specialists.prism(structure, origin, target, damage, second);
+        structure.cooldown *= specialists.repeater(structure, origin, target, damage, second);
+        return;
       }
       default:
         return specialists[kind](structure, origin, target, damage);

@@ -3,9 +3,9 @@
 ## Spend the spoils
 
 Open **Arsenal (k)** to preview every rank-one tower and both of its paths.
-The first number on a tower's left is the material price and the number on its
-right is timber. A dim icon means you are short of one or both. Select it to see
-the shortfall and where to find the required material.
+Towers cost timber to build. Darkened cards show the night they become
+available or how much timber is still needed. Enemy drops fund specialty
+promotions, not basic tower construction.
 
 | Material | Drops on defeat |
 | --- | --- |
@@ -13,7 +13,6 @@ the shortfall and where to find the required material.
 | Fang | Runner +2 |
 | Aether | Wisp +1, Herald +2, Necromancer +2, Warden +3 |
 
-Drops are automatic. Placing an advanced tower spends the recipe **each time**.
 Click a placed tower or use Upgrade (v) to open its promotions. Rank II costs
 6 timber and rank III costs 10. Use **Promote (u)** for rank only, or choose
 a specialty promotion (1 or 2) to raise the rank and bind the path together
@@ -24,15 +23,15 @@ Offensive towers deal 1×, 1.8×, and 3.1× base damage at ranks I–III. Every
 rank extends range; Frost Wards gain 0.75 tiles per rank. Upgrade to strengthen
 the same lane efficiently or build another tower to reach a different lane.
 
-| Tower | Timber | Also costs | A | B |
+| Tower | Timber | Available | A | B |
 | --- | ---: | --- | --- | --- |
-| Bolt (t) | 8 | — | Longbow: extra range and damage | Quickdraw: faster shots |
-| Frost (f) | 5 | — | Snowfield: wider slow | Brittle Ice: catches flyers and amplifies hits |
-| Ember (e) | 9 | — | Firestorm: wider blast | White Heat: heavier direct hit |
-| Repeater (x) | 8 | 4 Fang | Deadeye: triple every fourth shot | Twinshot: hit a second target |
-| Skywatch (y) | 9 | 8 Iron | Horizon: range and damage | Starburst: splash against flyers |
-| Storm Spire (d) | 12 | 24 Aether | Conduit: arc to five enemies | Overload: heavier first two hits |
-| Prism (i) | 11 | 80 Aether | Sun Lance: stronger beam ramp | Refraction: split a second beam |
+| Bolt (t) | 8 | From start | Longbow: extra range and damage | Quickdraw: faster shots |
+| Frost (f) | 5 | From start | Snowfield: wider slow | Brittle Ice: catches flyers and amplifies hits |
+| Ember (e) | 9 | From start | Firestorm: wider blast | White Heat: heavier direct hit |
+| Repeater (x) | 8 | After Night 1 | Deadeye: triple every fourth shot | Twinshot: hit a second target |
+| Skywatch (y) | 9 | After Night 3 | Horizon: range and damage | Starburst: splash against flyers |
+| Storm Spire (d) | 12 | After Night 6 | Conduit: arc to five enemies | Overload: heavier first two hits |
+| Prism (i) | 11 | After Night 9 | Sun Lance: stronger beam ramp | Refraction: split a second beam |
 
 Towers can stand side by side. Undo (z) restores the last daytime transaction,
 including materials. Salvage (s) returns half the timber rounded down, not the
@@ -41,6 +40,12 @@ materials. At dusk the undo history clears. A new run starts with no materials.
 Skywatch only shoots flyers. Rank I deals 36 damage per hit before other
 modifiers, up from 24. Downdraft adds 25% splash to other nearby flyers,
 stacking with Starburst for 85% splash.
+
+**Repeater** winds up on one target: its next reload is 10% shorter after
+the second consecutive shot, and 20% shorter from the third. Switching targets
+or running out of targets resets it. **Storm Spire** chains favor Frost-slowed
+enemies and can reach them an extra 0.75 tiles per jump. Put a Ward where the
+storm's chain can spread, not just under the tower.
 
 ## Build the maze with towers
 
@@ -119,6 +124,9 @@ their percentage of health, and beacon health contributes the same maximum
 of 100 points per dawn toward score.
 
 ## Expert rules and dawn saves
+
+Hard starts with **42 timber** and gets **+2** extra timber each dawn.
+Nightmare starts with **48** and gets **+3**. Casual and Normal are unchanged.
 
 Check **Expert** with any difficulty, including a Daily challenge. No salvage
 or wall repair, even by drawing across damaged tiles or replacing broken wood

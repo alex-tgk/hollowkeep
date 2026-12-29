@@ -168,7 +168,7 @@ export function createGame(seed: Seed = randomSeed(), difficulty: Difficulty = "
     const kills = state.report.tower + state.report.beacon + state.report.ember + state.report.thorns;
     const healthScore = Math.round(100 * state.beacon.hp / BEACON_HP);
     state.score += 100 * state.wave + 10 * kills + healthScore;
-    state.lastReward = 8 + Math.min(state.wave, 6) + relics.reward();
+    state.lastReward = 8 + Math.min(state.wave, 6) + relics.reward() + DIFFICULTIES[state.difficulty].dawnTimber;
     if (state.bloodMoon) {
       state.lastReward += 6;
       state.score += 250;

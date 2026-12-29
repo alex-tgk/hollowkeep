@@ -17,3 +17,4 @@ export { wallStroke } from "./stroke.ts";
 export { readDawn } from "./checkpoint.ts";
 export * from "./tech-tree.ts";
 export * from "./utility.ts";
+export * from "./tower-unlocks.ts";

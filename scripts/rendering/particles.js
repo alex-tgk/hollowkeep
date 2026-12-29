@@ -15,9 +15,10 @@
 
   function drawProjectile(ctx, effect, x, y, age) {
     const ember = effect.kind === 'ember';
-    const color = colors[ember ? 'ember' : effect.source] ?? colors.beacon;
+    const wound = effect.source === 'repeater-wound';
+    const color = wound ? '#ff9d63' : colors[ember ? 'ember' : effect.source] ?? colors.beacon;
     const startX = effect.fromX * TILE;
-    const startY = effect.fromY * TILE - (ember ? 25 : muzzle[effect.source] ?? 68);
+    const startY = effect.fromY * TILE - (ember ? 25 : muzzle[wound ? 'repeater' : effect.source] ?? 68);
     const travelSeconds = ember ? 0.11 : 0.09;
     const elapsed = age * effect.duration;
     const flight = elapsed / travelSeconds;
@@ -27,7 +28,7 @@
     if (ember) {
       drawBlast(ctx, effect, x, y, impactAge);
     } else {
-      halo(ctx, x, y, 35, color);
+      halo(ctx, x, y, wound ? 43 : 35, color);
       glint(ctx, x, y, 28 * (1 - impactAge), 19 * (1 - impactAge));
       ring(ctx, x, y, 4 + impactAge * 24, color, 2);
       sparks(ctx, x, y, impactAge, 40, color, 7);

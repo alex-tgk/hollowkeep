@@ -1,4 +1,4 @@
-import type { BuildKind, Enemy, EnemyKind, GameState, Material } from "./model.ts";
+import type { Enemy, EnemyKind, GameState, Material } from "./model.ts";
 
 export const MATERIALS = {
   iron: { label: "Iron", color: "#bcdcff" },
@@ -6,26 +6,11 @@ export const MATERIALS = {
   aether: { label: "Aether", color: "#d8afff" }
 };
 
-// Paid once per placement. These compete with path costs from the same inventory.
-export const RECIPES: Partial<Record<BuildKind, { material: Material; amount: number }>> = {
-  repeater: { material: "fang", amount: 4 },
-  sky:      { material: "iron", amount: 8 },
-  storm:    { material: "aether", amount: 24 },
-  prism:    { material: "aether", amount: 80 }
-};
-
 // These costs are only used to refund placements from older dawn saves.
 export const RETIRED_TOWER_RECIPES = {
   cannon: { material: "iron", amount: 30 },
   venom: { material: "fang", amount: 16 }
 } as const;
-
-export function constructionCost(state: GameState, kind: BuildKind) {
-  const recipe = RECIPES[kind];
-  if (!recipe) return;
-  const { material, amount } = recipe;
-  return { material, amount, missing: Math.max(0, amount - state.materials[material]) };
-}
 
 export const DROPS: Partial<Record<EnemyKind, { material: Material; amount: number }>> = {
   runner:  { material: "fang",   amount: 2 },

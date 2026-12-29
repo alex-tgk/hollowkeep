@@ -22,11 +22,12 @@
     }
 
     function select(level) {
-      const { strength, timber } = DIFFICULTIES[level];
+      const { strength, timber, dawnTimber } = DIFFICULTIES[level];
       const opening = Math.round(enemyStrength(level, 1) * 100);
       const peak = Math.round(strength * 100);
       const scaling = opening === peak ? peak + "%" : opening + "% rising to " + peak + "%";
-      elements["difficulty-info"].textContent = `${timber} timber · ${scaling} enemy health & damage`;
+      const income = dawnTimber ? ` · +${dawnTimber} timber at dawn` : "";
+      elements["difficulty-info"].textContent = `${timber} starting timber${income} · ${scaling} enemy health & damage`;
       selection = level;
       for (const button of difficulties.children) {
         button.setAttribute("aria-pressed", button.value === selection);

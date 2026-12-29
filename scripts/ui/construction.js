@@ -72,6 +72,10 @@
         return `${name} · Rank ${tower.level} · Enter to inspect`;
       }
       if (action !== "salvage" && isUtilityKind(tower?.kind)) return descriptions[tower.kind];
+      if (action === "build" && PATHS[kind]) {
+        const access = availability(state, kind);
+        if (access.locked) return access.reason;
+      }
       if (cost === null) {
         const index = tile.row * COLS + tile.col;
         const wall = state.walls.get(index);

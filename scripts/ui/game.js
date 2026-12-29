@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const { BEACON_HP, createGame } = window.FortCore;
+  const { BEACON_HP, BUILD_ITEMS, TOWER_UNLOCKS, createGame } = window.FortCore;
   const { draw } = window.FortMap;
   const { createConstruction } = window.FortConstruction;
   const game = createGame();
@@ -58,9 +58,11 @@
     const dawn = day && previousPhase === "night";
     autoOpenTech = day && state.techPending;
     const saved = dawn ? saves.save(expedition.date) : "";
+    const unlock = day ? Object.keys(TOWER_UNLOCKS).find(kind => TOWER_UNLOCKS[kind] === state.wave) : null;
+    const unlockText = unlock ? BUILD_ITEMS[unlock].label + " unlocked" : "";
     if (lost) saves.defeat();
     write("phase-copy", day
-      ? opening ? "" : [`Dawn: +${state.lastReward} timber`, loot, saved].filter(Boolean).join(" · ")
+      ? opening ? "" : [`Dawn: +${state.lastReward} timber`, loot, unlockText, saved].filter(Boolean).join(" · ")
       : lost ? "The beacon has fallen." : "Your defenses fire automatically.");
     orders.updatePhase();
     refreshForecast();

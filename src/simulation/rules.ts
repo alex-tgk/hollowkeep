@@ -24,10 +24,10 @@ function defineEnemies<T extends Record<string, EnemyType>>(types: T): { [K in k
 }
 
 export const DIFFICULTIES = {
-  casual:    { label: "Casual",    strength: 0.72, timber: 42 },
-  normal:    { label: "Normal",    strength: 1,    timber: 36 },
-  hard:      { label: "Hard",      strength: 1.3, timber: 36 },
-  nightmare: { label: "Nightmare", strength: 1.9,  timber: 36 }
+  casual:    { label: "Casual",    strength: 0.72, timber: 42, dawnTimber: 0 },
+  normal:    { label: "Normal",    strength: 1,    timber: 36, dawnTimber: 0 },
+  hard:      { label: "Hard",      strength: 1.3,  timber: 42, dawnTimber: 2 },
+  nightmare: { label: "Nightmare", strength: 1.9,  timber: 48, dawnTimber: 3 }
 };
 
 export function enemyStrength(difficulty: Difficulty, night: number) {
@@ -52,12 +52,12 @@ export const BUILD_ITEMS = defineItems({
   frost: { label: "Frost Ward", cost: 5, description: "Slows nearby ground enemies", range: 1.55 },
   tower: { label: "Bolt Tower", cost: 8, description: "Long-range shots against a single target", range: 4, damage: 15, interval: 0.69 },
   ember: { label: "Ember Brazier", cost: 9, description: "Short-range damage to groups", range: 2.7, radius: 1.22, damage: 14, interval: 1.12 },
-  storm: { label: "Storm Spire", cost: 12, description: "Arcs between up to 3 enemies, losing 25% damage each jump", range: 3.25, damage: 10, interval: 1.05 },
+  storm: { label: "Storm Spire", cost: 12, description: "Chains up to 3 hits. Prefers frost-slowed foes and jumps +0.75 tiles farther to them", range: 3.25, damage: 10, interval: 1.05 },
   cannon: { label: "Siege Cannon", cost: 13, description: "Heavy area damage against ground troops only", range: 4.6, radius: 1.45, damage: 32, interval: 1.95 },
   venom: { label: "Venom", cost: 9, description: "Poisons foes for 3 seconds. Favors fresh targets", range: 3.2, damage: 8, interval: 0.85 },
   prism: { label: "Prism", cost: 11, description: "Sustained beams ramp up to triple damage on one target", range: 3.3, damage: 4, interval: 0.36 },
   sky: { label: "Skywatch", cost: 9, description: "Fires heavy bolts at flying enemies only", range: 4.7, damage: 36, interval: 0.8 },
-  repeater: { label: "Repeater", cost: 8, description: "Rapid fire for cutting down runners at close range", range: 2.8, damage: 5, interval: 0.26 },
+  repeater: { label: "Repeater", cost: 8, description: "Each follow-up shot at the same target cuts reload by 10%, up to 20%", range: 2.8, damage: 5, interval: 0.26 },
   mill: { label: "Timber Mill", cost: 7, description: "+3 timber at dawn, up to 2 mills", income: 3, limit: 2 },
   ...UTILITY_BUILDINGS
 });

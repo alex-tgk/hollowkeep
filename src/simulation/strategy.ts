@@ -24,7 +24,7 @@ export const research = {
   ],
   13: [
     { id: "shrapnel", label: "Wide embers", info: "Ember blasts reach 0.6 tiles farther from impact." },
-    { id: "livewire", label: "Live wire", info: "Storm Spire arcs jump up to 3 tiles and retain 90% damage per jump." }
+    { id: "livewire", label: "Live wire", info: "Storm Spire arcs gain 3-tile base reach and retain 90% damage per jump." }
   ],
   15: [
     { id: "downdraft", label: "Downdraft", info: "Skywatch splashes 25% damage to other flyers within 1.5 tiles. Stacks with Starburst." },
