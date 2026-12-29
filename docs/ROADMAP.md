@@ -115,6 +115,13 @@ in the game are listed above; unchecked items below are experiments.
 
 ### 4. Relics and events
 
+- [ ] **Milestone towers:** prototype Repeater after Night 1, Skywatch after
+  Night 3 (before Wisps), Storm Spire after Night 6, and Prism after Night 9.
+  Make the unlock automatic, not another draft. Test timber-only construction
+  with materials reserved for specialty promotions so a new unlock is usable.
+  Keep base towers worth upgrading; advanced towers should solve different
+  tactical problems rather than replace them.
+
 - [ ] **Bargain relics (first prototype):** occasionally replace one of the
   three existing draft offers with a unique upside/downside relic. Keep two
   ordinary alternatives and use the existing seeded draft; no extra prompt
