@@ -52,7 +52,6 @@
     elements["start-night"].hidden = !day;
     elements.pause.hidden = day || lost;
     elements["loss-panel"].hidden = !lost;
-    elements["board-help"].hidden = !day;
     board.tabIndex = day ? 0 : -1;
     const loot = day && state.report ? window.FortMaterials.list(state.report.drops) : "";
     const dawn = day && previousPhase === "night";

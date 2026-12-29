@@ -125,8 +125,8 @@ of 100 points per dawn toward score.
 
 ## Expert rules and dawn saves
 
-Hard starts with **42 timber** and gets **+2** extra timber each dawn.
-Nightmare starts with **48** and gets **+3**. Casual and Normal are unchanged.
+Hard starts with **42 timber** and gets **+4** extra timber each dawn.
+Nightmare starts with **48** and gets **+6**. Casual and Normal are unchanged.
 
 Check **Expert** with any difficulty, including a Daily challenge. No salvage
 or wall repair, even by drawing across damaged tiles or replacing broken wood

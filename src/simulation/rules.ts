@@ -26,8 +26,8 @@ function defineEnemies<T extends Record<string, EnemyType>>(types: T): { [K in k
 export const DIFFICULTIES = {
   casual:    { label: "Casual",    strength: 0.72, timber: 42, dawnTimber: 0 },
   normal:    { label: "Normal",    strength: 1,    timber: 36, dawnTimber: 0 },
-  hard:      { label: "Hard",      strength: 1.3,  timber: 42, dawnTimber: 2 },
-  nightmare: { label: "Nightmare", strength: 1.9,  timber: 48, dawnTimber: 3 }
+  hard:      { label: "Hard",      strength: 1.3,  timber: 42, dawnTimber: 4 },
+  nightmare: { label: "Nightmare", strength: 1.9,  timber: 48, dawnTimber: 6 }
 };
 
 export function enemyStrength(difficulty: Difficulty, night: number) {

@@ -87,9 +87,3 @@
   #mentor [role=status] { padding-left: .5em; }
   #mentor .speaker { letter-spacing: .09em; }
 }
-@media (min-width: 841px) {
-  .game-shell:has(#mentor) > .play-layout { --map-height: max(342px, 100svh - 347px); }
-}
-@media (min-width: 1700px) and (min-aspect-ratio: 2/1) and (min-height: 760px) {
-  .game-shell:has(#mentor) > .play-layout { --map-height: calc(100svh - 196px); }
-}

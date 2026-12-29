@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#141713">
   <title>Hollowkeep</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2320241b'/%3E%3Cpath d='m11 8 10 0-1 5 2 10-2 2h-8l-2-2 2-10zM12 13h8m-4 2 2 5-2 2-2-2z' fill='none' stroke='%23eec478' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles/layout.css?v=32261a44d800">
+  <link rel="stylesheet" href="styles/layout.css?v=4516065d022a">
   <link rel="stylesheet" href="styles/controls.css?v=d6f1f21aaea7">
   <link rel="stylesheet" href="styles/tech-tree.css?v=03cfa6c2d563">
   <link rel="stylesheet" href="styles/strategy.css?v=aed9b14582e1">
@@ -14,13 +14,13 @@
   <link rel="stylesheet" href="styles/viewport.css?v=8be221409671">
   <link rel="stylesheet" href="styles/launcher.css?v=0919f0ec1f5d">
   <link rel="stylesheet" href="styles/war-room.css?v=f4a57167a8bf">
-  <link rel="stylesheet" href="styles/widescreen.css?v=dd6a2095731c">
+  <link rel="stylesheet" href="styles/widescreen.css?v=4e9e0643dfa3">
   <link rel="stylesheet" href="styles/regalia.css?v=38020f55b503">
-  <link rel="stylesheet" href="styles/dialogue.css?v=c800b5b1bcd9">
+  <link rel="stylesheet" href="styles/dialogue.css?v=3f15a704c4d3">
   <link rel="stylesheet" href="styles/tutorial.css?v=c9fdae6de3f1">
   <link rel="stylesheet" href="styles/campaign.css?v=d2137765ae60">
   <link rel="stylesheet" href="styles/forge.css?v=db26deae3832">
-  <script defer src="scripts/generated/simulation.js?v=4d1c1f354abf"></script>
+  <script defer src="scripts/generated/simulation.js?v=abf033b9faea"></script>
   <script defer src="scripts/rendering/canvas-art.js?v=2b3937790859"></script>
   <script defer src="scripts/rendering/terrain.js?v=9deaad4c7779"></script>
   <script defer src="scripts/rendering/courtyard.js?v=3c1c2a6a9694"></script>
@@ -66,7 +66,7 @@
   <script defer src="scripts/ui/tutorial.js?v=164516e599fe"></script>
   <script defer src="scripts/ui/tech-map.js?v=07642e5ba688"></script>
   <script defer src="scripts/ui/tech-tree.js?v=adf5678b6e5d"></script>
-  <script defer src="scripts/ui/game.js?v=0f20179899b3"></script>
+  <script defer src="scripts/ui/game.js?v=4a000235781b"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -152,6 +152,7 @@
       <div class="board-column">
         <div class="board-frame">
           <div id="map-viewport">
+            <span id="board-help" class="board-instructions">Drag walls or use arrows and Enter. Zoom, then Shift-drag to pan.</span>
             <canvas id="battlefield" tabindex="0" aria-label="Fort battlefield" aria-describedby="board-help"></canvas>
             <div id="watch-title" aria-hidden="true">
               <span id="watch-number"></span><strong id="watch-mission"></strong>
@@ -178,10 +179,6 @@
             <button id="zoom" type="button" aria-keyshortcuts="q" aria-pressed="false">Zoom (q)</button>
             <button id="pan" type="button" aria-pressed="false" hidden>Pan</button>
           </div>
-        </div>
-        <div class="board-footer">
-          <span id="board-help">Drag walls or use arrows + <kbd>Enter</kbd>. Zoom, then Shift-drag to pan.</span>
-          <span id="game-notice" role="status"></span>
         </div>
       </div>
       <aside class="command-panel" aria-label="Fort controls">
@@ -210,6 +207,7 @@
           <button id="two-tap" type="button" aria-pressed="false" aria-keyshortcuts="j"
             title="Tap a start tile, then an end tile instead of dragging. Escape cancels.">Two taps (j)</button>
         </div>
+        <p id="game-notice" role="status"></p>
         <div id="defense-tools" hidden>
           <img src="art/game/shadow.png" alt="">
           <p><strong id="wave-value">0</strong> enemies remaining</p>

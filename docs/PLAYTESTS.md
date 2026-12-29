@@ -1,6 +1,19 @@
 # Hollowkeep playtest log
 
-## Milestone towers and revised timber budgets
+## Taller desktop layout and extra dawn timber
+
+The map footer is gone; build feedback is next to the tools. Chromium
+kept the full map visible at 1280×720, 1600×900, and 1920×1080, capped
+the frame at 1920px on wider displays, and preserved the phone layout.
+
+Hard now gets +4 timber at dawn (was +2), and Nightmare gets +6 (was
++3). In 80 paired simulations with the same starting timber, the switchback
+still cleared all ten seeds on each difficulty with no beacon damage.
+The cluster still did not clear a campaign; on Nightmare, it lasted one
+night longer on two seeds. The additional timber gives players more
+room to build without reducing enemy strength.
+
+## Milestone towers and revised timber budgets (previous pass)
 
 Repeater, Skywatch, Storm Spire, and Prism unlock after Nights 1, 3, 6, and 9.
 Construction no longer consumes drops; specialty promotions still do.

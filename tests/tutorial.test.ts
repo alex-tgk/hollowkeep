@@ -57,7 +57,7 @@ for (const level of Object.keys(DIFFICULTIES) as Difficulty[]) {
       assert.equal(state.wave, 2);
       assert.equal(state.phase, "day");
       assert.equal(state.report?.damage, 0);
-      const dawnBonus = level === "hard" ? 2 : level === "nightmare" ? 3 : 0;
+      const dawnBonus = level === "hard" ? 4 : level === "nightmare" ? 6 : 0;
       assert.equal(state.lastReward, 12 + 2 * (state.relics.harvest ?? 0) + dawnBonus);
       assert.equal(state.offers.length, 3);
       assert.deepEqual(state.materials, { iron: 2, fang: 4, aether: 0 });

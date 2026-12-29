@@ -1,39 +1,45 @@
 #overview-dock { display: none; }
 
-/* Fit the complete 16:9 field. On wider monitors move orders to a left rail
-   and give the map the full height beneath the resource bar. */
+/* Fill the desktop window without cropping or stretching the battlefield. */
 @media (min-width: 841px) {
   .game-shell {
-    --map-height: max(440px, 100svh - 231px);
-    --sidebar: clamp(277px, 19vw, 366px);
-    max-width: calc(var(--map-height) * 16 / 9 + var(--sidebar));
+    --sidebar: clamp(245px, 19vw, 366px);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: max(520px, calc(100svh - 14px));
   }
-  .play-layout { grid-template-columns: minmax(0, 1fr) var(--sidebar); }
-  .board-column { min-width: 0; }
-  .board-footer { padding: 3px 10px; min-height: 23px; font-size: .78rem; }
-  #run-bar { padding-block: 2px; }
-  .hud { padding-block: 4px; }
-  #map-viewport {
-    max-height: var(--map-height);
-    width: 100%;
-    background:
-      linear-gradient(90deg, #0a1222aa, #0c1427b3),
+  .play-layout { grid-template-columns: minmax(0, 1fr) var(--sidebar); min-height: 0; }
+  .board-column {
+    min-width: 0;
+    min-height: 0;
+    align-self: stretch;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .board-frame {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(90deg, #0a1222b5, #0c1427be),
       url("../art/game/keep.jpg") 70% center / cover;
   }
+  #map-viewport { width: 100%; max-height: 100%; min-height: 0; }
+  #mentor { width: 100%; flex-shrink: 0; }
+  #run-bar { padding-block: 2px; }
+  .hud { padding-block: 4px; }
   #battlefield { box-shadow: 0 0 0 1px #bc9454, 0 0 42px #050914; }
-  #run-bar, .board-footer, .hud {
-    padding-inline: clamp(12px, 1.5vw, 42px);
-  }
+  #run-bar, .hud { padding-inline: clamp(12px, 1.5vw, 42px); }
 }
 @media (min-width: 1550px) {
   .command-panel { padding: 14px; gap: 10px; }
   .tool-icon { width: 52px; }
   .tool-copy strong, #scout-intel, #workshop button, #phase-copy, #guard, #elite, #report,
-  #tool-info, #mission, #run-bar, .board-footer { font-size: .92rem; }
-  #run-bar, .hud { justify-content: center; column-gap: clamp(18px, 3vw, 90px); }
+  #tool-info, #mission, #run-bar { font-size: .92rem; }
+  #run-bar, .hud { justify-content: center; column-gap: clamp(18px, 3vw, 54px); }
   .hud h1, #relic-bag { margin-right: auto; }
   #restart, #score { margin-left: auto; }
-  .game-shell { --map-height: max(510px, 100svh - 239px); }
 }
 @media (min-aspect-ratio: 16/9) {
   .horizon {
@@ -54,66 +60,33 @@
   }
 }
 
-/* On ultrawides, put the overview and orders beside the map.
-   The full height stays available for the field without hiding any tiles. */
+/* A narrower overview rail fits the 1920px cap on ultrawides. */
 @media (min-width: 1700px) and (min-aspect-ratio: 2/1) and (min-height: 760px) {
-  .game-shell {
-    --map-height: calc(100svh - 76px);
-    --sidebar: clamp(325px, 12vw, 465px);
-    max-width: calc(var(--map-height) * 16 / 9 + var(--sidebar) * 2);
-  }
   .board-column {
-    display: grid;
-    grid-template-columns: var(--sidebar) minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr auto;
-    align-self: start;
+    grid-template-columns: clamp(148px, 10vw, 210px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
-  .board-frame { grid-area: 1 / 2 / 6 / 3; }
+  .board-frame { grid-area: 1 / 2 / 3 / 3; }
   #overview-dock {
     display: grid;
     justify-items: center;
-    gap: 1em;
-    padding: 20px;
+    gap: .75em;
+    padding: 12px;
     color: var(--gold);
   }
-  #overview-dock #minimap {
-    position: static;
-    width: 100%;
-  }
-  #run-bar, .board-footer {
-    padding: 14px;
-    gap: 10px;
-    justify-content: center;
-  }
-  #run-bar { flex-direction: column; }
+  #overview-dock #minimap { position: static; width: 100%; }
+  #run-bar { flex-direction: column; justify-content: center; padding: 9px; }
   #relic-bag, #score { margin: 0; }
-  .board-footer { text-align: center; }
-  #overview-dock h3 { font-size: 1.2rem; }
-  @media (max-height: 900px) {
-    #overview-dock { padding: 12px; }
-    #overview-dock h3 { display: none; }
-    #overview-dock #minimap { max-width: 220px; }
-    #run-bar, .board-footer { padding: 7px; gap: 6px; }
-  }
+  #overview-dock h3 { font-size: 1.12rem; }
 }
 
-/* Reserve the commander's row from the first draft to the final lesson.
-   Keep the field steady while descriptions and highlighted tools change. */
 @media (min-width: 841px) {
-  .game-shell:has(#mentor) {
-    --map-height: max(367px, 100svh - 321px);
-  }
-  .game-shell:has(#mentor) .board-footer { display: none; }
-  .game-shell:has(#mentor) #board-help { display: none; }
   .command-panel {
-    max-height: max(640px, 100svh - 70px);
+    min-height: 0;
     overflow-y: auto;
     scrollbar-color: #806544 #081525;
     scrollbar-width: thin;
   }
   .command-panel > * { flex-shrink: 0; }
   #start-night, #pause { position: sticky; bottom: 0; z-index: 1; }
-}
-@media (min-width: 1700px) and (min-aspect-ratio: 2/1) and (min-height: 760px) {
-  .game-shell:has(#mentor) { --map-height: calc(100svh - 171px); }
 }

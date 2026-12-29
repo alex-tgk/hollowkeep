@@ -62,8 +62,8 @@ function campaign(seed: number, level: Difficulty, build: Action[], options: Cam
   const game = createGame(seed, level);
   const { state } = game;
   const pending = [...build];
-  const dawnBonus = oldTimber ? DIFFICULTIES[level].dawnTimber : 0;
-  if (oldTimber && (level === "hard" || level === "nightmare")) state.wood = 36;
+  const priorDawn = level === "hard" ? 2 : level === "nightmare" ? 3 : 0;
+  const dawnBonus = oldTimber ? DIFFICULTIES[level].dawnTimber - priorDawn : 0;
   let damage = 0;
   let towers = 0;
   let mills = 0;
@@ -136,7 +136,7 @@ function campaign(seed: number, level: Difficulty, build: Action[], options: Cam
 }
 
 if (process.argv.includes("--timber")) {
-  // Change only the starting timber and fixed dawn bonus; keep tower rules,
+  // Change only the dawn timber bonus; keep starting timber, tower rules,
   // build order, seed, relics and research identical across the two runs.
   console.log("Timber comparison · matched seeds:", seeds.join(" "));
   for (const level of ["hard", "nightmare"] as const) {
