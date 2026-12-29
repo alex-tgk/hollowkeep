@@ -115,6 +115,16 @@ in the game are listed above; unchecked items below are experiments.
 
 ### 4. Relics and events
 
+- [ ] **Bargain relics (first prototype):** occasionally replace one of the
+  three existing draft offers with a unique upside/downside relic. Keep two
+  ordinary alternatives and use the existing seeded draft; no extra prompt
+  or persistent power. Test Close Quarters (+30% tower damage within 2.5
+  tiles, −15% farther away) and Glass Lantern (+60% beacon bolt damage,
+  +25% beacon damage taken). Check whether each leads to a different maze.
+- [ ] **Seeded starting layouts:** test a few recognizable approaches (a broad
+  front, one obvious choke, or split lanes) rather than changing every tile.
+  Keep Daily layouts reproducible and check each has an affordable opening.
+
 - [ ] Compare the current Blood Moon (extra raiders, +6 timber and +250 points)
   with an opt-in extreme variant: double enemies and triple rewards.
 - [ ] Prototype Architect’s Hammer (every fifth eligible build free). Test grouped
